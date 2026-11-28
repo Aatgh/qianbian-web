@@ -232,6 +232,18 @@
   font-size: 12px;
 }
 
+/* 原生壳里关闭 overscroll 链式回弹与高开销毛玻璃，避免拖动滚动时抖动 */
+#mobile-login-gate {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+#mobile-login-gate .mobile-auth-form {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: #ffffff;
+}
+
 /* ---------- 手机端视口锁定：只允许内容区纵向滚动 ---------- */
 @media (max-width: 820px) {
   html,
@@ -316,19 +328,25 @@
 #phone-screen .top-progress-ring {
   width: 44px;
   height: 44px;
+  padding: 4px;
+  background: conic-gradient(
+    from -90deg,
+    var(--training-color) 0% var(--agent-progress, 30%),
+    color-mix(in srgb, var(--phone-ink) 22%, transparent) var(--agent-progress, 30%) 100%
+  );
 }
 
 #phone-screen .top-progress-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
 #phone-screen .top-progress-logo img {
   width: 100%;
   height: 100%;
-  border-radius: 11px;
+  border-radius: 10px;
 }
 
 #phone-screen .new-chat-slogan {
@@ -704,4 +722,284 @@
 }
 .care-page .phone-toggle.is-loading {
   opacity: 0.45;
+}
+
+/* 固定 ICP 页脚会压住关心页最后一块内容，给滚动区留出底部空间 */
+.care-page .phone-scroll {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+}
+
+/* 键盘弹出时整体缩短手机壳，输入区始终留在键盘上方 */
+@media (max-width: 820px) {
+  #phone-screen {
+    bottom: var(--keyboard-height, 0px);
+    height: auto;
+  }
+
+  .mobile-auth-gate {
+    bottom: var(--keyboard-height, 0px);
+    height: auto;
+  }
+
+  /* 备案号只做展示，避免误触跳转 */
+  .icp-footer {
+    pointer-events: none;
+  }
+}
+
+html.is-native-app .icp-footer {
+  display: none;
+}
+
+/* 语音对话全屏层 */
+/* 首页空状态必须纵向排列，否则关心卡会把 slogan 挤成一列 */
+.chat-empty {
+  flex-direction: column;
+}
+
+.chat-empty .care-home-card {
+  flex: 0 0 auto;
+}
+
+/* 主动关心直接以一条消息出现，不再用卡片 */
+.care-message {
+  width: 100%;
+  max-width: 340px;
+  margin: 22px auto 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.care-message:active {
+  opacity: 0.72;
+}
+
+.care-message .assistant-text {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.care-message-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--phone-muted);
+  font-size: 12px;
+}
+
+.care-home-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(155, 36, 107, 0.18);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 30px rgba(155, 36, 107, 0.08);
+  text-align: left;
+}
+
+.care-home-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(155, 36, 107, 0.1);
+  color: #9b246b;
+}
+
+.care-home-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.care-home-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.care-home-copy strong {
+  color: var(--phone-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.care-home-copy small {
+  overflow: hidden;
+  color: var(--phone-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.care-home-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--phone-muted);
+}
+
+.care-home-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.voice-overlay {
+  position: fixed;
+  inset: 0 0 var(--keyboard-height, 0px) 0;
+  z-index: 2800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: rgba(251, 250, 247, 0.97);
+  color: var(--phone-ink);
+  text-align: center;
+}
+
+.voice-orb {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(155, 36, 107, 0.1);
+  color: #9b246b;
+  box-shadow: 0 16px 40px rgba(155, 36, 107, 0.18);
+  animation: voice-pulse 1.8s ease-in-out infinite;
+}
+
+.voice-orb.is-speaking {
+  animation-duration: 0.9s;
+}
+
+.voice-orb svg {
+  width: 38px;
+  height: 38px;
+}
+
+.voice-status {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.voice-asr {
+  min-height: 24px;
+  max-width: 320px;
+  color: var(--phone-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.voice-reply {
+  max-width: 320px;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.voice-error {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.voice-stop {
+  min-width: 180px;
+  height: 48px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #9b246b;
+  color: #fff;
+  font-size: 15px;
+}
+
+@keyframes voice-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.phone-chip {
+  border: 1px solid var(--phone-line);
+  border-radius: 999px;
+  background: var(--phone-surface);
+  color: var(--phone-ink);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.phone-chip.is-danger {
+  color: var(--phone-danger, #b42318);
+}
+
+/* 登录页在 360×800 级别手机上略微收紧，避免底部按钮被裁掉；
+   键盘弹出时由 Android adjustPan 保持布局不缩放，这里只做静态适配。 */
+@media (max-height: 860px) {
+  #mobile-login-gate .mobile-auth-page {
+    padding-top: 12px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+
+  #mobile-login-gate .mobile-auth-topbar {
+    padding-bottom: 8px;
+  }
+
+  #mobile-login-gate .mobile-auth-stage {
+    gap: 18px;
+    padding-top: 14px;
+  }
+
+  #mobile-login-gate .mobile-auth-intro h1 {
+    margin: 8px 0;
+    font-size: clamp(28px, 8vw, 34px);
+  }
+
+  #mobile-login-gate .mobile-auth-signal {
+    margin-bottom: 10px;
+  }
+
+  #mobile-login-gate .mobile-auth-form {
+    margin-top: 0;
+    padding: 16px 18px;
+  }
+
+  #mobile-login-gate .mobile-auth-form-head {
+    margin-bottom: 12px;
+  }
+
+  #mobile-login-gate .mobile-auth-field {
+    margin-bottom: 10px;
+  }
+}
+
+/* 更矮的屏幕优先保证登录表单完整可见，隐藏非必要的状态块 */
+@media (max-height: 820px) {
+  #mobile-login-gate .mobile-auth-signal {
+    display: none;
+  }
+
+  #mobile-login-gate .mobile-auth-intro h1 {
+    margin-bottom: 4px;
+  }
 }

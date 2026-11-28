@@ -3067,6 +3067,12 @@
           value: "设置",
           nav: "care-settings",
         }),
+        row("千变眼中的你", {
+          icon: "user-round",
+          description: "它记得的作息、习惯和偏好，可确认、否认或删除。",
+          value: "查看",
+          nav: "profile",
+        }),
       ]),
       section("技能", [
         row("技能空间", {
@@ -3129,6 +3135,16 @@
       icon: "heart-handshake",
       summary: "本地新闻、天气和作息提醒。",
       path: ["设置", "主动关心"],
+    })
+  );
+
+  addPage(
+    hosts,
+    generic("profile", "千变眼中的你", {
+      kind: "profile",
+      icon: "user-round",
+      summary: "它对你的理解，可确认、否认或删除。",
+      path: ["设置", "千变眼中的你"],
     })
   );
 

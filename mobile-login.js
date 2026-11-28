@@ -329,7 +329,12 @@
         const next = new URL(location.href);
         next.searchParams.delete("auth");
         next.hash = "/home";
-        location.replace(next.href);
+        // 目标 URL 与当前 URL 相同时 location.replace 可能不触发导航，
+        // 会把页面永久留在「身份已确认」状态；这里直接解锁并清理地址。
+        try {
+          history.replaceState(null, "", next.href);
+        } catch {}
+        unlockApp();
       },
       reduceMotion.matches ? 120 : 920,
     );

@@ -191,6 +191,18 @@
     careTesting: false,
     careError: "",
     careMessage: "",
+    profileData: null,
+    profileLoaded: false,
+    profileLoading: false,
+    profileError: "",
+    careUnread: null,
+    careUnreadLoaded: false,
+    careUnreadLoading: false,
+    voiceActive: false,
+    voiceStatus: "",
+    voiceAsr: "",
+    voiceReply: "",
+    voiceError: "",
     lastActivityAt: null,
     devices: [],
     devicesLoaded: false,
@@ -1520,6 +1532,9 @@
     state.backendApprovals = [];
     state.backendInputs = [];
     state.backendTyping = Boolean(api && state.backendConnected);
+    if (session.name === "千变的关心" && state.careUnread?.unread) {
+      markCareUnreadRead();
+    }
     state.historyOpen = false;
     navigate("chat");
     if (api && state.backendConnected) {
@@ -1689,6 +1704,9 @@
     const same = state.current === target.id;
     state.current = target.id;
     state.page = target;
+    if (target.id === "care-settings") {
+      markCareUnreadRead();
+    }
     state.sheet = target.kind === "sheet" ? target.sheetType || "default" : null;
     state.dialog = null;
     state.catalogOpen = false;
@@ -1893,15 +1911,25 @@
 
   function showToast(message, iconName = "circle-check") {
     state.toast = { message, icon: iconName, id: Date.now() };
-    renderToast();
-    updateIcons(toastRegion);
-    if (state.page) renderPhone();
+    // 手机端只渲染 phone-toast；不要再往全局 toast-region 写一份，否则会看到两条叠在一起。
+    if (state.page) {
+      toastRegion.innerHTML = "";
+      renderPhone();
+      updateIcons();
+    } else {
+      renderToast();
+      updateIcons(toastRegion);
+    }
     window.clearTimeout(showToast.timer);
     showToast.timer = window.setTimeout(() => {
       if (state.toast) {
         state.toast = null;
-        renderToast();
-        if (state.page) renderPhone();
+        if (state.page) {
+          renderPhone();
+          updateIcons();
+        } else {
+          renderToast();
+        }
       }
     }, 2600);
   }
@@ -2373,6 +2401,7 @@
         ? `${signal.region || ""}${signal.region && signal.region !== signal.city ? " · " : ""}${signal.city}`
         : "尚未获取，使用「当前定位」或等待 App 上报";
     const events = state.careEvents || [];
+    const deviceBridge = window.Capacitor?.Plugins?.DeviceBridge || null;
     const quietOptions = (selected) =>
       ["22:00", "23:00", "00:00", "07:00", "08:00", "09:00"]
         .map((value) => `<option value="${value}" ${value === selected ? "selected" : ""}>${value}</option>`)
@@ -2413,7 +2442,7 @@
               <span class="row-glyph">${icon("moon")}</span>
               <span class="phone-row-main">
                 <span class="phone-row-label">免打扰</span>
-                <span class="phone-row-description">这个时间段不发主动消息</span>
+                <span class="phone-row-description">时段内不打扰</span>
               </span>
               <span class="phone-row-trailing care-quiet">
                 <select class="phone-row-select" data-care-quiet-start aria-label="免打扰开始" ${disabledAttr}>${quietOptions(quietStart)}</select>
@@ -2433,6 +2462,12 @@
             <button class="phone-primary-button" data-action="care-locate" type="button" ${disabledAttr}>${icon("map-pin")}使用当前定位</button>
             <button class="phone-primary-button" data-action="care-test" type="button" ${disabledAttr || (state.careTesting ? "disabled" : "")}>${icon("sparkles")}${state.careTesting ? "正在找附近的消息…" : "试一条关心"}</button>
           </div>
+          ${deviceBridge ? `
+            <div class="phone-body"><div class="phone-notice">${icon("activity")}<span>允许千变在后台更新步数和位置，用于更准时的主动关心。</span></div></div>
+            <div class="care-actions">
+              <button class="phone-primary-button" data-action="care-battery" type="button">${icon("battery-charging")}后台运行设置</button>
+            </div>
+          ` : ""}
           ${state.careMessage ? `<div class="phone-body"><div class="phone-notice">${icon("message-circle")}<span>${escapeHtml(state.careMessage)}</span></div></div>` : ""}
           <div class="account-section-heading">最近的关心</div>
           <div class="phone-list" style="margin:0 14px 14px">
@@ -2528,6 +2563,358 @@
     }
     renderPhone();
     updateIcons();
+  }
+
+  async function loadCareUnread() {
+    if (!api || state.careUnreadLoading) return;
+    state.careUnreadLoading = true;
+    try {
+      state.careUnread = await api.careUnread();
+      state.careUnreadLoaded = true;
+      if (state.page) {
+        renderPhone();
+        updateIcons();
+      }
+    } catch {
+      // 未读数失败不影响主流程
+    } finally {
+      state.careUnreadLoading = false;
+    }
+  }
+
+  async function markCareUnreadRead() {
+    if (!api) return;
+    const latest = state.careUnread?.latestEventId;
+    try {
+      state.careUnread = await api.markCareRead(latest || null);
+      renderPhone();
+      updateIcons();
+    } catch {}
+  }
+
+  function voicePlugin() {
+    return window.Capacitor?.Plugins?.VoiceChat || null;
+  }
+
+  let voiceListenerBound = false;
+  let voiceRenderTimer = null;
+
+  function bindVoicePlugin() {
+    const voice = voicePlugin();
+    if (!voice || voiceListenerBound) return;
+    voiceListenerBound = true;
+    try {
+      const listener = voice.addListener("voiceEvent", handleVoiceEvent);
+      if (listener && listener.catch) listener.catch(() => {});
+    } catch {}
+  }
+
+  function scheduleVoiceRender() {
+    if (voiceRenderTimer) return;
+    voiceRenderTimer = window.setTimeout(() => {
+      voiceRenderTimer = null;
+      renderPhone();
+      updateIcons();
+    }, 120);
+  }
+
+  function handleVoiceEvent(event) {
+    if (!event) return;
+    const type = event.type;
+    if (type === "ready") {
+      state.voiceStatus = "我在听";
+      state.voiceError = "";
+    } else if (type === "asr_text") {
+      if (event.text) state.voiceAsr = event.text;
+      state.voiceStatus = event.interim ? "我在听" : "听到了";
+    } else if (type === "asr_ended") {
+      state.voiceStatus = "我在想…";
+    } else if (type === "chat_text") {
+      state.voiceReply = (state.voiceReply || "") + (event.content || "");
+      state.voiceStatus = "千变在说…";
+    } else if (type === "tts_start") {
+      state.voiceStatus = "千变在说…";
+    } else if (type === "tts_ended") {
+      state.voiceStatus = "我在听";
+    } else if (type === "interrupt_audio") {
+      state.voiceStatus = "我在听";
+    } else if (type === "chat_reset") {
+      state.voiceReply = "";
+    } else if (type === "tool_filler") {
+      state.voiceReply = event.text || "";
+      state.voiceStatus = "我在找…";
+    } else if (type === "tool_answer") {
+      state.voiceReply = event.text || state.voiceReply;
+      state.voiceStatus = "千变在说…";
+    } else if (type === "tool_answer_end") {
+      state.voiceStatus = "我在听";
+    } else if (type === "error") {
+      state.voiceError = event.message || "语音出错";
+      state.voiceStatus = "语音中断";
+      showToast(state.voiceError, "circle-alert");
+    } else if (type === "closed" || type === "stopped") {
+      stopVoiceLocal();
+      return;
+    }
+    scheduleVoiceRender();
+  }
+
+  async function toggleVoice() {
+    if (state.voiceActive) {
+      await stopVoice();
+      return;
+    }
+    const voice = voicePlugin();
+    if (!voice) {
+      showToast("仅 Android App 支持语音对话", "circle-alert");
+      return;
+    }
+    bindVoicePlugin();
+    document.activeElement?.blur?.();
+    state.voiceActive = true;
+    state.voiceStatus = "正在连接…";
+    state.voiceAsr = "";
+    state.voiceReply = "";
+    state.voiceError = "";
+    renderPhone();
+    updateIcons();
+    let city = state.careSignal?.city || "";
+    let region = state.careSignal?.region || "";
+    if (!city && api) {
+      try {
+        const place = await api.location();
+        if (place?.city) {
+          city = place.city;
+          region = place.region || place.city;
+        }
+      } catch {}
+    }
+    try {
+      const started = await voice.start({ city, region });
+      if (started && started.started === false) {
+        state.voiceError = "语音启动失败";
+        state.voiceStatus = "语音不可用";
+        scheduleVoiceRender();
+      }
+    } catch (error) {
+      state.voiceError = error.message || "语音启动失败";
+      state.voiceStatus = "语音不可用";
+      scheduleVoiceRender();
+    }
+  }
+
+  async function stopVoice() {
+    const voice = voicePlugin();
+    if (voice) {
+      try {
+        await voice.stop();
+      } catch {}
+    }
+    stopVoiceLocal();
+  }
+
+  function stopVoiceLocal() {
+    state.voiceActive = false;
+    state.voiceStatus = "";
+    state.voiceAsr = "";
+    state.voiceReply = "";
+    state.voiceError = "";
+    renderPhone();
+    updateIcons();
+  }
+
+  function renderVoiceOverlay() {
+    const speaking = state.voiceStatus === "千变在说…";
+    return `
+      <div class="voice-overlay">
+        <div class="voice-orb ${speaking ? "is-speaking" : ""}">${icon("audio-lines")}</div>
+        <div class="voice-status">${escapeHtml(state.voiceStatus || "正在连接…")}</div>
+        <div class="voice-asr">${escapeHtml(state.voiceAsr || "你可以直接说话，我在这儿。")}</div>
+        ${state.voiceReply ? `<div class="voice-reply">${escapeHtml(state.voiceReply)}</div>` : ""}
+        ${state.voiceError ? `<div class="voice-error">${escapeHtml(state.voiceError)}</div>` : ""}
+        <button class="voice-stop" data-action="voice-toggle" type="button">结束语音</button>
+      </div>
+    `;
+  }
+
+  function profileDimensionLabel(dimension) {
+    const labels = {
+      activity: "生活节奏",
+      schedule: "作息",
+      interest: "兴趣",
+      tone: "语气",
+      goal: "目标",
+      occupation: "职业",
+      birthday: "生日",
+      age: "年龄",
+      gender: "性别",
+      zodiac: "星座",
+      relationship: "关系",
+      city: "城市",
+      name: "称呼",
+      habit: "习惯",
+    };
+    return labels[dimension] || "了解";
+  }
+
+  function profileDimensionIcon(dimension) {
+    const icons = {
+      activity: "activity",
+      schedule: "moon",
+      interest: "sparkles",
+      tone: "message-circle",
+      goal: "target",
+      occupation: "briefcase",
+      birthday: "cake",
+      age: "calendar-days",
+      gender: "user-round",
+      zodiac: "sparkles",
+      relationship: "users",
+      city: "map-pin",
+      name: "user-round",
+      habit: "repeat",
+    };
+    return icons[dimension] || "user-round";
+  }
+
+  function renderProfileSettings(page) {
+    if (!state.profileLoaded && !state.profileLoading && !state.profileError && api && state.backendConnected) {
+      setTimeout(() => loadProfileSettings(), 0);
+    }
+    const data = state.profileData || { profiles: [], questionsAskedToday: 0, maxQuestionsPerDay: 1 };
+    const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+    const loading = !state.profileLoaded && !state.profileError;
+    return `
+      <div class="phone-page settings-page care-page">
+        ${statusBar()}
+        ${phonePageHeader(page, { hideSubtitle: true })}
+        <div class="phone-scroll">
+          <div class="phone-body">
+            <div class="phone-notice">${icon("user-round")}<span>这些是千变从步数、聊天时段和你的反馈里得出的理解。你可以确认、否认或删除；每天最多问你 1 个问题，不会反复追问。</span></div>
+            ${state.profileError ? `
+              <div class="phone-notice phone-notice-error">${icon("circle-alert")}<span>${escapeHtml(state.profileError)}</span></div>
+              <div class="care-actions"><button class="phone-primary-button" data-action="profile-retry" type="button">重新加载</button></div>
+            ` : ""}
+          </div>
+          <div class="account-section-heading">它对你的理解</div>
+          <div class="phone-list" style="margin:0 14px 14px">
+            ${loading ? `
+              <div class="phone-row">
+                <span class="row-glyph">${icon("sparkles")}</span>
+                <span class="phone-row-main">
+                  <span class="phone-row-label">正在整理…</span>
+                  <span class="phone-row-description">基于最近的步数和聊天时段</span>
+                </span>
+              </div>
+            ` : profiles.length ? profiles.map((item) => {
+              const confidence = Math.round(Number(item.confidence || 0) * 100);
+              const statusLabel = item.status === "confirmed" ? "已确认" : "待确认";
+              return `
+                <div class="phone-row care-event">
+                  <span class="row-glyph">${icon(profileDimensionIcon(item.dimension))}</span>
+                  <span class="phone-row-main">
+                    <span class="phone-row-label">${escapeHtml(profileDimensionLabel(item.dimension))} · ${escapeHtml(item.value || "")}</span>
+                    <span class="phone-row-description">把握 ${confidence}% · ${statusLabel} · ${Number(item.evidenceCount || 0)} 条依据</span>
+                    <span class="profile-actions">
+                      <button class="phone-chip" data-action="profile-confirm" data-id="${item.id}" type="button">是这样</button>
+                      <button class="phone-chip" data-action="profile-reject" data-id="${item.id}" type="button">不太对</button>
+                      <button class="phone-chip is-danger" data-action="profile-delete" data-id="${item.id}" type="button">删除</button>
+                    </span>
+                  </span>
+                </div>
+              `;
+            }).join("") : `
+              <div class="phone-row">
+                <span class="row-glyph">${icon("user-round")}</span>
+                <span class="phone-row-main">
+                  <span class="phone-row-label">还没有足够了解你</span>
+                  <span class="phone-row-description">多聊聊、用几天，它会慢慢记下你的作息和习惯</span>
+                </span>
+              </div>
+            `}
+          </div>
+          <div class="care-actions">
+            <button class="phone-primary-button" data-action="profile-refresh" type="button" ${loading || state.profileError ? "disabled" : ""}>${icon("refresh-cw")}重新整理</button>
+          </div>
+          <div style="height:20px"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadProfileSettings() {
+    if (!api || state.profileLoading) return;
+    state.profileLoading = true;
+    state.profileError = "";
+    try {
+      state.profileData = await api.profile();
+      state.profileLoaded = true;
+    } catch (error) {
+      state.profileError = error.message || "画像加载失败";
+      showToast(state.profileError, "circle-alert");
+    } finally {
+      state.profileLoading = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  async function refreshProfileSettings() {
+    if (!api) return;
+    state.profileError = "";
+    try {
+      state.profileData = await api.refreshProfile();
+      state.profileLoaded = true;
+      showToast("已重新整理", "sparkles");
+    } catch (error) {
+      showToast(error.message || "整理失败", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
+  }
+
+  async function submitProfileFeedback(element, value) {
+    if (!api) return;
+    const id = element.dataset.id;
+    try {
+      state.profileData = value === "confirm"
+        ? await api.feedbackProfile(id, "confirm")
+        : await api.feedbackProfile(id, "reject");
+      state.profileLoaded = true;
+      showToast(value === "confirm" ? "记下了" : "已忽略这条", value === "confirm" ? "check" : "x");
+    } catch (error) {
+      showToast(error.message || "反馈失败", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
+  }
+
+  async function deleteProfileItem(element) {
+    if (!api) return;
+    const id = element.dataset.id;
+    if (!window.confirm("删除这条理解？之后不会再基于它关心你。")) return;
+    try {
+      state.profileData = await api.deleteProfile(id);
+      state.profileLoaded = true;
+      showToast("已删除", "trash-2");
+    } catch (error) {
+      showToast(error.message || "删除失败", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
+  }
+
+  async function openCareBatterySettings() {
+    const bridge = window.Capacitor?.Plugins?.DeviceBridge;
+    if (!bridge) {
+      showToast("仅 Android App 支持后台同步设置", "circle-alert");
+      return;
+    }
+    try {
+      await bridge.openBatterySettings();
+    } catch (error) {
+      showToast("暂时无法打开系统设置", "circle-alert");
+    }
   }
 
   async function useCurrentLocationForCare() {
@@ -3762,12 +4149,16 @@
     const leftButton = embedded
       ? `<button class="composer-plus composer-close" data-action="close-sheet" type="button" aria-label="关闭添加内容">${icon("x")}</button>`
       : `<button class="composer-plus" data-sheet="plus" type="button" aria-label="添加内容">${icon("plus")}</button>`;
+    const voiceButton = window.Capacitor?.Plugins?.VoiceChat
+      ? `<button class="composer-voice" data-action="voice-toggle" type="button" aria-label="语音对话">${icon("mic")}</button>`
+      : "";
     return `
       <div class="phone-composer">
         ${leftButton}
         <textarea class="composer-input" id="chat-input" rows="1" placeholder="发消息给千变">${escapeHtml(
           state.chatDraft,
         )}</textarea>
+        ${voiceButton}
         <button class="composer-send" data-action="send-message" type="button" aria-label="发送">${icon("arrow-up")}</button>
       </div>
     `;
@@ -3861,6 +4252,46 @@
     `;
   }
 
+  function renderCareHomeMessage() {
+    const care = state.careUnread;
+    const text = String(care?.latestMessage || "").trim();
+    if (!care?.unread || !text) return "";
+    return `
+      <div class="assistant-message care-message" data-action="open-care" role="button" tabindex="0" aria-label="打开千变的关心">
+        <div class="assistant-meta">
+          <span class="assistant-avatar">${icon("sparkles")}</span>
+          <strong>千变</strong>
+          <span>${escapeHtml(formatChatTime(care.latestAt))}</span>
+        </div>
+        <div class="assistant-text"><p>${escapeHtml(text).replaceAll("\n", "<br>")}</p></div>
+        <span class="care-message-hint">在「千变的关心」里，点开回复</span>
+      </div>
+    `;
+  }
+
+  async function openCareConversation() {
+    if (!api) return;
+    try {
+      let care = state.backendSessions.find((item) => item.name === "千变的关心");
+      if (!care && state.backendConnected) {
+        const payload = await api.sessions();
+        if (Array.isArray(payload?.sessions)) {
+          state.backendSessions = payload.sessions.map(mapBackendSession);
+          state.backendSessionsLoaded = true;
+          care = state.backendSessions.find((item) => item.name === "千变的关心");
+        }
+      }
+      if (care) {
+        await selectMobileSession(care.id);
+        markCareUnreadRead();
+        return;
+      }
+      navigate("care-settings");
+    } catch (error) {
+      showToast(error.message || "关心会话打开失败", "circle-alert");
+    }
+  }
+
   function renderChat(page) {
     const mode = page.mode || "active";
     const isBot = mode === "bot" || mode === "room";
@@ -3902,6 +4333,7 @@
                   <h1>一句话，千变万化。</h1>
                   <p class="slogan-note">说出想法，千变会把它一步步变成你要的样子。</p>
                 </div>
+                ${renderCareHomeMessage()}
               </div>
             </div>
             ${renderComposer(page)}
@@ -7592,6 +8024,8 @@ export async function run(input, context) {
         return renderAccount(page);
       case "care-settings":
         return renderCareSettings(page);
+      case "profile":
+        return renderProfileSettings(page);
       case "settings":
         return renderSettings(page);
       case "all-features":
@@ -7694,6 +8128,9 @@ export async function run(input, context) {
     if (state.devicesOpen) html += renderMobileDevicesOverlay();
     if (state.uiWidgetActiveId) html += renderMobileUiWidgetOverlay();
     if (state.dialog) html += renderDialog();
+    if (state.voiceActive) {
+      html += renderVoiceOverlay();
+    }
     if (state.toast) {
       html += `<div class="phone-toast">${icon(state.toast.icon)}${escapeHtml(state.toast.message)}</div>`;
     }
@@ -8491,7 +8928,19 @@ export async function run(input, context) {
       else if (action === "care-toggle") saveCareSettings({ enabled: !state.carePrefs?.enabled });
       else if (action === "care-test") testCare();
       else if (action === "care-locate") useCurrentLocationForCare();
+      else if (action === "care-battery") openCareBatterySettings();
       else if (action === "care-retry") retryCareSettings();
+      else if (action === "voice-toggle") toggleVoice();
+      else if (action === "open-care") openCareConversation();
+      else if (action === "profile-confirm") submitProfileFeedback(actionTarget, "confirm");
+      else if (action === "profile-reject") submitProfileFeedback(actionTarget, "reject");
+      else if (action === "profile-delete") deleteProfileItem(actionTarget);
+      else if (action === "profile-refresh") refreshProfileSettings();
+      else if (action === "profile-retry") {
+        state.profileError = "";
+        state.profileLoaded = false;
+        loadProfileSettings();
+      }
       else if (action === "close-dialog") closeDialog();
       else if (action === "new-chat") {
         resetBackendChat();
@@ -9027,6 +9476,15 @@ export async function run(input, context) {
 
   function bindEvents() {
     document.addEventListener("click", handleDocumentClick);
+    bindVoicePlugin();
+    window.addEventListener("qianbian:mobile-auth-success", () => loadCareUnread());
+    window.setInterval(() => {
+      if (!document.hidden) loadCareUnread();
+    }, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadCareUnread();
+    });
+    window.setTimeout(loadCareUnread, 2500);
     document.addEventListener("keydown", handleKeydown);
     document.addEventListener("contextmenu", (event) => {
       if (event.target.closest("input, textarea, [contenteditable='true']")) {
@@ -9126,7 +9584,8 @@ export async function run(input, context) {
         preview: null,
         width: phoneScreen.clientWidth,
       };
-      phoneScreen.setPointerCapture?.(event.pointerId);
+      // 注意：不要在 pointerdown 就捕获指针；纵向滚动时捕获会让原生滚动抖动。
+      // 只有确认是横向滑动并打开预览后再捕获。
       swipeHoldTimer = window.setTimeout(() => {
         if (!swipeStart || swipeStart.preview) return;
         swipeStart = null;
@@ -9147,6 +9606,7 @@ export async function run(input, context) {
       ) {
         window.clearTimeout(swipeHoldTimer);
         swipeStart.preview = dx < 0 ? "nav" : "history";
+        phoneScreen.setPointerCapture?.(event.pointerId);
         state.mainNavOpen = swipeStart.preview === "nav";
         state.historyOpen = swipeStart.preview === "history";
         renderPhone();

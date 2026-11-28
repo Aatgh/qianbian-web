@@ -329,6 +329,38 @@
     careEvents(params = {}, signal) {
       return request(`/care/events${query(params)}`, { signal, timeoutMs: 20000 });
     },
+    careUnread(signal) {
+      return request("/care/unread", { signal, timeoutMs: 20000 });
+    },
+    markCareRead(eventId, signal) {
+      return request("/care/read", {
+        method: "POST",
+        body: { eventId },
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    profile(signal) {
+      return request("/profile", { signal, timeoutMs: 20000 });
+    },
+    refreshProfile(signal) {
+      return request("/profile/refresh", { method: "POST", signal, timeoutMs: 30000 });
+    },
+    feedbackProfile(id, value, signal) {
+      return request(`/profile/${encodeURIComponent(id)}/feedback`, {
+        method: "POST",
+        body: { signal: value },
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    deleteProfile(id, signal) {
+      return request(`/profile/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        signal,
+        timeoutMs: 20000,
+      });
+    },
     uiData(widgetId, signal) {
       return request(`/ui/widgets/${encodeURIComponent(widgetId)}/data`, {
         signal,

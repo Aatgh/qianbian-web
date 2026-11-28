@@ -913,7 +913,8 @@ html.mobile-login-pending body {
   }
 }
 
-@media (max-height: 730px) {
+/* 常见手机（360×800 左右）提前紧凑，避免一屏放不下和键盘弹出时剧烈跳变 */
+@media (max-height: 860px) {
   .mobile-auth-stage {
     gap: 24px;
     padding-top: 24px;
