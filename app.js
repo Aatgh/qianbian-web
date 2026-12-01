@@ -198,6 +198,9 @@
     careUnread: null,
     careUnreadLoaded: false,
     careUnreadLoading: false,
+    testModeData: null,
+    testModeLoaded: false,
+    testModeLoading: false,
     voiceActive: false,
     voiceStatus: "",
     voiceAsr: "",
@@ -2381,6 +2384,9 @@
     if (!state.careLoaded && !state.careLoading && !state.careError && api && state.backendConnected) {
       setTimeout(() => loadCareSettings(), 0);
     }
+    if (!state.testModeLoaded && !state.testModeLoading && api && state.backendConnected) {
+      setTimeout(() => loadTestMode(), 0);
+    }
     const prefs = state.carePrefs || {
       enabled: false,
       mode: "normal",
@@ -2415,6 +2421,16 @@
             <div class="phone-notice">${icon("heart-handshake")}<span>千变会在合适的时候，基于你所在的城市和最近状态，发来一条关心。默认每天最多 1 条，23:00–08:00 不打扰。位置只用于本地新闻和天气，不做轨迹追踪。</span></div>
           </div>
           <div class="phone-list" style="margin:0 14px 14px">
+            <div class="phone-row">
+              <span class="row-glyph">${icon("flask-conical")}</span>
+              <span class="phone-row-main">
+                <span class="phone-row-label">测试模式</span>
+                <span class="phone-row-description">${state.testModeData?.enabled ? `已开启，约 ${Math.max(1, Number(state.testModeData.minutesLeft || 120))} 分钟后自动关闭；不写记忆/画像，不创建提醒或定时任务` : "开启后可把手机交给朋友测试，不影响你的画像和记忆"}</span>
+              </span>
+              <span class="phone-row-trailing">
+                <button class="phone-toggle ${state.testModeData?.enabled ? "is-on" : ""} ${state.testModeLoading ? "is-loading" : ""}" data-action="test-mode-toggle" type="button" aria-label="测试模式" aria-pressed="${Boolean(state.testModeData?.enabled)}" aria-busy="${state.testModeLoading}" ${state.testModeLoading ? "disabled" : ""}><span></span></button>
+              </span>
+            </div>
             <div class="phone-row">
               <span class="row-glyph">${icon("sparkles")}</span>
               <span class="phone-row-main">
@@ -2563,6 +2579,47 @@
     }
     renderPhone();
     updateIcons();
+  }
+
+  async function loadTestMode() {
+    if (!api || state.testModeLoading) return;
+    state.testModeLoading = true;
+    try {
+      state.testModeData = await api.testMode();
+    } catch {
+      state.testModeData = { enabled: false };
+    } finally {
+      state.testModeLoaded = true;
+      state.testModeLoading = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  async function toggleTestMode() {
+    if (!api || state.testModeLoading) return;
+    const enabled = !state.testModeData?.enabled;
+    const previous = state.testModeData;
+    state.testModeData = { ...(state.testModeData || {}), enabled };
+    state.testModeLoading = true;
+    renderPhone();
+    updateIcons();
+    try {
+      state.testModeData = await api.updateTestMode({ enabled, minutes: 120 });
+      state.testModeLoaded = true;
+      window.qianbianSyncLocalNotifications?.();
+      showToast(
+        enabled ? "测试模式已开启，约 2 小时后自动关闭" : "测试模式已关闭",
+        "check",
+      );
+    } catch (error) {
+      state.testModeData = previous || { enabled: false };
+      showToast(error.message || "测试模式切换失败", "circle-alert");
+    } finally {
+      state.testModeLoading = false;
+      renderPhone();
+      updateIcons();
+    }
   }
 
   async function loadCareUnread() {
@@ -2753,6 +2810,16 @@
       city: "城市",
       name: "称呼",
       habit: "习惯",
+      personality: "人格类型",
+      trait: "性格特质",
+      decision_style: "决策方式",
+      social_style: "社交方式",
+      work_style: "工作学习",
+      stress_response: "压力反应",
+      organization: "条理习惯",
+      value: "价值观",
+      communication: "沟通方式",
+      leisure: "休闲偏好",
     };
     return labels[dimension] || "了解";
   }
@@ -2773,6 +2840,16 @@
       city: "map-pin",
       name: "user-round",
       habit: "repeat",
+      personality: "brain",
+      trait: "sparkles",
+      decision_style: "scale",
+      social_style: "users",
+      work_style: "briefcase",
+      stress_response: "heart",
+      organization: "list-checks",
+      value: "compass",
+      communication: "message-circle",
+      leisure: "smile",
     };
     return icons[dimension] || "user-round";
   }
@@ -8925,6 +9002,7 @@ export async function run(input, context) {
       if (action === "back") back();
       else if (action === "close-sheet") closeSheet();
       else if (action === "open-affinity") showAffinityDialog();
+      else if (action === "test-mode-toggle") toggleTestMode();
       else if (action === "care-toggle") saveCareSettings({ enabled: !state.carePrefs?.enabled });
       else if (action === "care-test") testCare();
       else if (action === "care-locate") useCurrentLocationForCare();
@@ -9757,6 +9835,10 @@ export async function run(input, context) {
       backendInitStarted = false;
     });
     initializeMobileBackend();
+    window.__qianbianBooted = true;
+    if (window.__qianbianBootTimer) {
+      clearTimeout(window.__qianbianBootTimer);
+    }
     if (window.lucide) {
       window.lucide.createIcons({
         attrs: {

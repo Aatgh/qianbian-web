@@ -5,6 +5,8 @@
   let started = false;
   let syncing = false;
   let registered = false;
+  let notificationsReady = false;
+  let notificationsSyncing = false;
 
   function plugin() {
     return window.Capacitor && window.Capacitor.Plugins
@@ -96,6 +98,60 @@
     }
   }
 
+  async function syncLocalNotifications() {
+    const notifications = window.Capacitor?.Plugins?.LocalNotifications;
+    if (!notifications || notificationsSyncing) return;
+    if (!(await isLoggedIn())) return;
+    notificationsSyncing = true;
+    try {
+      if (!notificationsReady) {
+        try {
+          const permission = await notifications.checkPermissions();
+          if (permission.display !== "granted") {
+            await notifications.requestPermissions();
+          }
+        } catch {}
+        notificationsReady = true;
+      }
+      const response = await request("/api/upcoming");
+      if (!response.ok) return;
+      const payload = await response.json();
+      const data = payload && payload.data ? payload.data : payload;
+      const items = [...(data.reminders || []), ...(data.tasks || [])];
+      try {
+        const pending = await notifications.getPending();
+        const old = (pending.notifications || [])
+          .filter((item) => Number(item.id) >= 9000)
+          .map((item) => ({ id: item.id }));
+        if (old.length) await notifications.cancel({ notifications: old });
+      } catch {}
+      const scheduled = [];
+      items.forEach((item, index) => {
+        const at = new Date(String(item.runAt || "").replace(" ", "T"));
+        if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now() + 1000) return;
+        const schedule = { at, allowWhileIdle: true };
+        if (item.scheduleType === "daily") {
+          schedule.repeats = true;
+          schedule.every = "day";
+        }
+        scheduled.push({
+          id: 9000 + index,
+          title: item.type === "task" ? "千变简报" : "千变提醒",
+          body: String(item.content || "").slice(0, 160),
+          schedule,
+        });
+      });
+      if (scheduled.length) {
+        await notifications.schedule({ notifications: scheduled });
+      }
+    } catch {
+      // 通知权限/调度失败不影响设备同步
+    } finally {
+      notificationsSyncing = false;
+    }
+  }
+  window.qianbianSyncLocalNotifications = syncLocalNotifications;
+
   async function resolvePlace() {
     try {
       const response = await request("/api/location");
@@ -127,6 +183,7 @@
     try {
       await ensurePermissions(bridge);
       await ensureDeviceRegistration(bridge);
+      syncLocalNotifications();
       const [snapshot, place] = await Promise.all([
         bridge.getSnapshot().catch(() => null),
         resolvePlace(),

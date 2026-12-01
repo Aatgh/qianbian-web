@@ -332,6 +332,17 @@
     careUnread(signal) {
       return request("/care/unread", { signal, timeoutMs: 20000 });
     },
+    testMode(signal) {
+      return request("/test-mode", { signal, timeoutMs: 20000 });
+    },
+    updateTestMode(payload, signal) {
+      return request("/test-mode", {
+        method: "POST",
+        body: payload,
+        signal,
+        timeoutMs: 20000,
+      });
+    },
     markCareRead(eventId, signal) {
       return request("/care/read", {
         method: "POST",
