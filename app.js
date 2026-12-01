@@ -201,6 +201,9 @@
     testModeData: null,
     testModeLoaded: false,
     testModeLoading: false,
+    phoneStatus: null,
+    phoneLoaded: false,
+    phoneLoading: false,
     voiceActive: false,
     voiceStatus: "",
     voiceAsr: "",
@@ -2387,6 +2390,41 @@
     if (!state.testModeLoaded && !state.testModeLoading && api && state.backendConnected) {
       setTimeout(() => loadTestMode(), 0);
     }
+    if (window.QianbianPhone?.available?.() && !state.phoneLoaded && !state.phoneLoading) {
+      setTimeout(() => loadPhoneStatus(), 0);
+    }
+    const phoneStatus = state.phoneStatus || {};
+    const phoneStateText = (value) =>
+      value === "granted" ? "已授权" : value === "denied" ? "已拒绝" : value ? "未授权" : "—";
+    const smsState = phoneStatus.smsRead === "granted" && phoneStatus.smsSend === "granted"
+      ? "granted"
+      : phoneStatus.smsRead === "denied" || phoneStatus.smsSend === "denied"
+        ? "denied"
+        : phoneStatus.smsRead || phoneStatus.smsSend ? "prompt" : null;
+    const locationState = state.careSignal?.city ? "granted" : "prompt";
+    const capabilityRow = (label, glyph, description, value, alias) => {
+      if (!window.QianbianPhone?.available?.()) {
+        return `
+          <div class="phone-row">
+            <span class="row-glyph">${icon(glyph)}</span>
+            <span class="phone-row-main"><span class="phone-row-label">${label}</span><span class="phone-row-description">${description}</span></span>
+            <span class="phone-row-trailing"><span class="phone-row-value">仅 App 可用</span></span>
+          </div>`;
+      }
+      const granted = value === "granted";
+      const denied = value === "denied";
+      const action = alias === "location" ? "phone-location" : denied ? "phone-settings" : "phone-grant";
+      const buttonText = granted ? "已开启" : denied ? "去设置" : "授权";
+      return `
+        <div class="phone-row">
+          <span class="row-glyph">${icon(glyph)}</span>
+          <span class="phone-row-main"><span class="phone-row-label">${label}</span><span class="phone-row-description">${description}</span></span>
+          <span class="phone-row-trailing">
+            <span class="phone-row-value">${phoneStateText(value)}</span>
+            <button class="phone-primary-button" style="padding:6px 12px;font-size:13px" data-action="${action}" type="button" ${granted ? "disabled" : ""}>${buttonText}</button>
+          </span>
+        </div>`;
+    };
     const prefs = state.carePrefs || {
       enabled: false,
       mode: "normal",
@@ -2466,6 +2504,13 @@
                 <select class="phone-row-select" data-care-quiet-end aria-label="免打扰结束" ${disabledAttr}>${quietOptions(quietEnd)}</select>
               </span>
             </div>
+          </div>
+          <div class="account-section-heading">千变能做什么</div>
+          <div class="phone-list" style="margin:0 14px 14px">
+            ${capabilityRow("联系人", "users", "查找联系人并拨号；匹配只在本机完成", phoneStatus.contacts, "contacts")}
+            ${capabilityRow("通话记录", "phone-call", "读取未接来电；只上报数量与称呼摘要", phoneStatus.callLog, "callLog")}
+            ${capabilityRow("短信", "message-square", "读取重要短信类别；代发前必须确认内容", smsState, "sms")}
+            ${capabilityRow("定位", "map-pin", "用于本地新闻、天气和出行建议", locationState, "location")}
           </div>
           <div class="phone-body">
             <div class="phone-notice">${icon("map-pin")}<span>当前定位：${escapeHtml(locationText)}</span></div>
@@ -2596,6 +2641,50 @@
     }
   }
 
+  async function loadPhoneStatus() {
+    if (!window.QianbianPhone?.available?.() || state.phoneLoading) return;
+    state.phoneLoading = true;
+    try {
+      state.phoneStatus = await window.QianbianPhone.status();
+    } catch {
+      state.phoneStatus = null;
+    } finally {
+      state.phoneLoaded = true;
+      state.phoneLoading = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  async function requestPhonePermissions() {
+    if (!window.QianbianPhone?.available?.()) {
+      showToast("电话能力仅 App 内可用", "smartphone");
+      return;
+    }
+    try {
+      state.phoneStatus = await window.QianbianPhone.requestPermissions();
+      state.phoneLoaded = true;
+      showToast("权限状态已更新", "shield-check");
+    } catch (error) {
+      showToast(error.message || "授权失败", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
+  }
+
+  async function requestLocationPermission() {
+    const bridge = window.Capacitor?.Plugins?.DeviceBridge;
+    if (!bridge) return;
+    try {
+      await bridge.requestPermissions();
+      showToast("系统权限已更新", "map-pin");
+    } catch (error) {
+      showToast(error.message || "定位授权失败", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
+  }
+
   async function toggleTestMode() {
     if (!api || state.testModeLoading) return;
     const enabled = !state.testModeData?.enabled;
@@ -2683,6 +2772,21 @@
       state.voiceError = "";
     } else if (type === "asr_text") {
       if (event.text) state.voiceAsr = event.text;
+      if (!event.interim && event.text && window.QianbianPhone?.available?.()) {
+        window.QianbianPhone.handleVoiceCommand(event.text)
+          .then((handled) => {
+            if (handled) {
+              try {
+                voicePlugin()?.stop();
+              } catch {}
+              state.voiceStatus = "交给电话…";
+              scheduleVoiceRender();
+            }
+          })
+          .catch((error) => {
+            showToast(error.message || "电话操作失败", "circle-alert");
+          });
+      }
       state.voiceStatus = event.interim ? "我在听" : "听到了";
     } else if (type === "asr_ended") {
       state.voiceStatus = "我在想…";
@@ -8544,6 +8648,21 @@ export async function run(input, context) {
       showToast("先输入一条消息", "info");
       return;
     }
+    if (window.QianbianPhone?.available?.()) {
+      try {
+        const handled = await window.QianbianPhone.handleTextCommand(draftText);
+        if (handled) {
+          state.chatDraft = "";
+          if (input) input.value = "";
+          showToast("已交给电话能力", "phone");
+          renderPhone();
+          return;
+        }
+      } catch (error) {
+        showToast(error.message || "电话操作失败", "circle-alert");
+        return;
+      }
+    }
     const quotedText = state.quotedMessage?.text.trim();
     const text = quotedText
       ? `> ${quotedText.replaceAll("\n", "\n> ")}\n\n${draftText}`
@@ -9003,6 +9122,9 @@ export async function run(input, context) {
       else if (action === "close-sheet") closeSheet();
       else if (action === "open-affinity") showAffinityDialog();
       else if (action === "test-mode-toggle") toggleTestMode();
+      else if (action === "phone-grant") requestPhonePermissions();
+      else if (action === "phone-settings") window.QianbianPhone?.openSettings?.();
+      else if (action === "phone-location") requestLocationPermission();
       else if (action === "care-toggle") saveCareSettings({ enabled: !state.carePrefs?.enabled });
       else if (action === "care-test") testCare();
       else if (action === "care-locate") useCurrentLocationForCare();
