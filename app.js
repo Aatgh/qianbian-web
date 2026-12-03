@@ -10764,9 +10764,9 @@ export async function run(input, context) {
     );
   }
 
-  function rememberRecentImage(url, name) {
+  function rememberRecentImage(url, name, description = "") {
     if (!url) return;
-    const item = { url, name: name || "图片" };
+    const item = { url, name: name || "图片", description: description || "" };
     state.recentImages = [
       item,
       ...(state.recentImages || []).filter((entry) => entry.url !== url),
@@ -10813,6 +10813,7 @@ export async function run(input, context) {
           dataBase64: base64,
         });
         if (!uploaded?.url) throw new Error("附件地址缺失");
+        const description = String(uploaded.description || "").trim();
         state.attachments.push({
           id: uploaded.id || `${Date.now()}-${file.name}`,
           url: uploaded.url,
@@ -10822,8 +10823,11 @@ export async function run(input, context) {
           isImage,
           previewUrl,
           text,
+          description,
         });
-        if (isImage) rememberRecentImage(uploaded.url, uploaded.name || file.name);
+        if (isImage) {
+          rememberRecentImage(uploaded.url, uploaded.name || file.name, description);
+        }
       }
       closeSheet();
       showToast("附件已添加", "check");
@@ -10844,14 +10848,18 @@ export async function run(input, context) {
     items.forEach((item) => {
       if (item.isImage) {
         lines.push(`[图片: ${item.url}]`);
+        if (item.description) hidden.push(`【图片内容】${item.description}`);
       } else {
         lines.push(`[文件: ${item.name} ${item.url}]`);
         if (item.text) hidden.push(`【${item.name}】\n${item.text}`);
       }
     });
-    if (items.some((item) => item.isImage)) {
+    const unreadableImages = items.filter(
+      (item) => item.isImage && !item.description,
+    ).length;
+    if (unreadableImages) {
       hidden.unshift(
-        "图片已上传，但当前模型不能识别图像内容；如需要，请让用户描述图片。",
+        `${unreadableImages} 张图片仅上传，未能生成图像描述；如需要，请让用户描述图片。`,
       );
     }
     return `${lines.join("\n")}${
@@ -11028,12 +11036,16 @@ export async function run(input, context) {
       event.preventDefault();
       const url = recentAttach.dataset.attachRecent;
       if (!url) return;
+      const recentItem = (state.recentImages || []).find(
+        (item) => item.url === url,
+      );
       state.attachments.push({
         id: url,
         url,
         name: recentAttach.dataset.attachName || "图片",
         isImage: true,
         previewUrl: url,
+        description: recentItem?.description || "",
       });
       closeSheet();
       showToast("已添加到待发送", "check");

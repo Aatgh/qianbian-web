@@ -233,6 +233,7 @@ async function mockBackend(page, calls, options = {}) {
           name: "photo.png",
           mimeType: "image/png",
           size: 68,
+          description: "一只橘猫趴在窗台上。",
         },
       });
     }
@@ -1607,6 +1608,8 @@ test("composer plus panel uploads an image and sends its reference", async ({
   expect(turn.body.text).toContain(
     "[图片: http://backend.test/api/uploads/u1.png]",
   );
+  expect(turn.body.text).toContain("【图片内容】一只橘猫趴在窗台上。");
+  expect(turn.body.text).not.toContain("未能生成图像描述");
   expect(turn.body.text).toContain("看看这张图");
   await expect(page.locator(".user-bubble-images img")).toBeVisible();
 });
