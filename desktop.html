@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9b246b" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="theme-color" content="#a62466" />
     <meta
       name="description"
       content="千变电脑端工作区：对话、技能、自动化与上下文协作。"
@@ -17,29 +20,14 @@
       } catch {}
     </script>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
-    <link rel="stylesheet" href="tokens.css?v=20261126p1" />
-    <link rel="stylesheet" href="desktop.css?v=20261126p1" />
-    <link rel="stylesheet" href="desktop-refresh.css?v=20261127p1" />
-    <link rel="stylesheet" href="desktop-workspace.css?v=20261126p1" />
-    <link rel="stylesheet" href="desktop-login.css?v=20261126p1" />
+    <link rel="stylesheet" href="tokens.css?v=20261203p1" />
+    <link rel="stylesheet" href="desktop.css?v=20261203p1" />
+    <link rel="stylesheet" href="desktop-login.css?v=20261201p2" />
     <link rel="stylesheet" href="typography.css?v=20261126p1b" />
     <link rel="stylesheet" href="redesign.css?v=20261126p2c" />
   </head>
   <body class="desktop-reference">
     <div class="login-gate login-starfield-preview login-box-open" id="login-gate" hidden>
-      <div class="login-atmosphere" aria-hidden="true">
-        <div class="login-grid"></div>
-        <div class="login-beam login-beam-a"></div>
-        <div class="login-beam login-beam-b"></div>
-        <div class="login-vignette"></div>
-      </div>
-      <canvas id="login-three-canvas" class="login-three-canvas" aria-hidden="true"></canvas>
-      <canvas
-        class="login-galaxy-canvas"
-        id="login-galaxy-canvas"
-        aria-hidden="true"
-      ></canvas>
-
       <header class="login-masthead">
         <div class="login-secure-status">
           <i data-lucide="shield-check"></i>
@@ -50,21 +38,6 @@
 
       <main class="login-layout">
         <section class="login-visual" aria-label="千变品牌展示">
-          <div class="login-orbit" aria-hidden="true">
-            <span class="login-orbit-ring login-orbit-ring-a"></span>
-            <span class="login-orbit-ring login-orbit-ring-b"></span>
-            <span class="login-orbit-ring login-orbit-ring-c"></span>
-            <span class="login-orbit-scan"></span>
-            <span class="login-prism">
-              <span class="login-prism-glass">
-                <img src="assets/brand/qianbian-tile.png" alt="" />
-              </span>
-            </span>
-            <span class="login-orbit-label login-orbit-label-a">理解</span>
-            <span class="login-orbit-label login-orbit-label-b">创造</span>
-            <span class="login-orbit-label login-orbit-label-c">协作</span>
-          </div>
-
           <div class="login-visual-copy">
             <span class="login-kicker">A workspace that moves with you</span>
             <h1>让每一次意图<br /><em>自然成形。</em></h1>
@@ -174,7 +147,7 @@
       </main>
 
       <footer class="login-footer">
-        <span><i data-lucide="lock-keyhole"></i>连接由本地工作区保护</span>
+        <span><i data-lucide="lock-keyhole"></i>连接由账号安全保护</span>
         <span class="login-footer-pulse" aria-hidden="true"></span>
         <span>千变桌面端 · 安全登录</span>
       </footer>
@@ -274,7 +247,7 @@
               <h1 id="page-title">新对话</h1>
               <span class="header-environment" id="header-environment">
                 <i data-lucide="monitor"></i>
-                本机工作区
+                千变工作区
               </span>
             </div>
           </div>
@@ -347,17 +320,15 @@
     </a>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="assets/login-three-scene.min.js?v=20261123o"></script>
-    <script src="assets/mobile-qr.min.js?v=20261125stagea"></script>
+<script src="assets/mobile-qr.min.js?v=20261125stagea"></script>
     <script src="device-tasks.js?v=20261125stageb4"></script>
     <script src="device-settings.js?v=20261125stageb5"></script>
-    <script src="data.js?v=20261127p10"></script>
-    <script src="desktop-api.js?v=20261128p20"></script>
+    <script src="data.js?v=20261203p1"></script>
+    <script src="desktop-api.js?v=20261203p1"></script>
     <script src="assets/chat-timeline.js?v=20261125stagea"></script>
     <script src="assets/markdown.min.js?v=20261126chat1"></script>
     <script src="src/agent-workspace-ui.js?v=20261126f0"></script>
-    <script src="desktop-app.js?v=20261127p1"></script>
-    <script src="assets/login-galaxy.min.js?v=20261125login14"></script>
-    <script src="desktop-login.js?v=20261126chat2"></script>
+    <script src="desktop-app.js?v=20261201p2"></script>
+<script src="desktop-login.js?v=20261126chat2"></script>
   </body>
 </html>

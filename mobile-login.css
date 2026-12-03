@@ -4,14 +4,14 @@ html.mobile-login-pending body {
 }
 
 .mobile-auth-gate {
-  --auth-ink: #15201b;
-  --auth-ink-soft: #59645e;
-  --auth-paper: #f3f6f1;
+  --auth-ink: #1c1b18;
+  --auth-ink-soft: #4a4741;
+  --auth-paper: #fbfaf7;
   --auth-surface: rgba(255, 255, 255, 0.96);
-  --auth-line: rgba(21, 32, 27, 0.12);
-  --auth-line-strong: rgba(21, 32, 27, 0.2);
+  --auth-line: rgba(28, 27, 24, 0.1);
+  --auth-line-strong: rgba(28, 27, 24, 0.16);
   --auth-accent: #a62466;
-  --auth-accent-deep: #7d174c;
+  --auth-accent-deep: #7c174c;
   --auth-accent-soft: rgba(166, 36, 102, 0.1);
   --auth-mint: #dce9df;
   --auth-gold: #e7bc78;

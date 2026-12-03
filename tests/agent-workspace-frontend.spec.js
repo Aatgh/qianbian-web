@@ -276,9 +276,8 @@ test("mobile renders generic widget navigation in a full-screen drawer", async (
 
   await page.locator("[data-close-ui-widget]").click();
   await expect(page.locator(".mobile-ui-widget-layer")).toHaveCount(0);
-  await page
-    .locator('.conversation-nav-action[data-action="open-main-nav"]')
-    .click();
+  // 关闭模块后回到技能空间（主菜单保持打开），可直接打开下一个模块
+  await expect(page.locator(".main-nav-screen")).toBeVisible();
   await host.locator('[data-ui-widget-open="102"]').click();
   await expect(page.locator(".ui-widget-error")).toContainText(
     "数据源暂时不可用",

@@ -62,9 +62,9 @@ test("first visit shows the redesigned login gate", async ({ page }) => {
 
   await expect(page.locator("body")).toHaveClass(/login-locked/);
   await expect(page.locator("#app-shell")).toHaveAttribute("inert", "");
-  await expect(page.locator("#login-three-canvas")).toBeHidden();
-  await expect(page.locator("#login-galaxy-canvas")).toBeHidden();
-  await expect(page.locator(".login-orbit")).toBeHidden();
+  await expect(page.locator("#login-three-canvas")).toHaveCount(0);
+  await expect(page.locator("#login-galaxy-canvas")).toHaveCount(0);
+  await expect(page.locator(".login-orbit")).toHaveCount(0);
 });
 
 test("phone code login enters the desktop workspace", async ({ page }) => {
@@ -322,41 +322,14 @@ test.skip("login keeps only the fixed default starfield theme", async ({
   await expect(page.locator(".login-panel-wrap")).toBeVisible();
 });
 
-test("default starfield animates as a single theme", async ({ page }) => {
-  await page.setViewportSize({ width: 480, height: 270 });
+test("legacy starfield and orbit assets are removed", async ({ page }) => {
   await openFreshDesktop(page, { starfieldPreview: true });
-  await expect(page.locator("#login-three-canvas")).toHaveAttribute(
-    "data-scene-ready",
-    "true",
+  await expect(page.locator("#login-three-canvas")).toHaveCount(0);
+  await expect(page.locator("#login-galaxy-canvas")).toHaveCount(0);
+  await expect(page.locator(".login-orbit")).toHaveCount(0);
+  await expect(page.locator(".login-visual-copy h1")).toContainText(
+    "让每一次意图",
   );
-
-  const frameBefore = await page.evaluate(
-    () => window.__qianbianLoginScene.stats().frame,
-  );
-  await page.waitForTimeout(250);
-  const frameAfter = await page.evaluate(
-    () => window.__qianbianLoginScene.stats().frame,
-  );
-  expect(frameAfter).toBeGreaterThan(frameBefore);
-
-  const result = await page.evaluate(() => {
-    const api = window.QianbianLoginBackground;
-    const scene = window.__qianbianLoginScene;
-    const signatures = [];
-    api.themes.forEach((theme) => {
-      api.setTheme(theme.id);
-      signatures.push(scene.signature());
-    });
-    return {
-      total: signatures.length,
-      unique: new Set(signatures).size,
-      pixels: scene.samplePixels(),
-    };
-  });
-
-  expect(result.total).toBe(1);
-  expect(result.unique).toBe(1);
-  expect(result.pixels.maxChannel).toBeGreaterThan(24);
 });
 
 test.skip("login background contains a zoomable particle galaxy", async ({ page }) => {

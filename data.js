@@ -3055,54 +3055,61 @@
       section("账号", [
         row("账号与个人资料", {
           icon: "circle-user-round",
-          description: "查看和编辑头像、昵称、邮箱、手机号与地区。",
-          value: "已登录",
+          description: "头像、昵称、手机号与地区",
           nav: "account",
         }),
       ]),
       section("Agent", [
         row("主动关心", {
           icon: "heart-handshake",
-          description: "本地新闻、天气和作息提醒，默认关闭。",
-          value: "设置",
+          description: "本地新闻、天气与作息提醒",
           nav: "care-settings",
+        }),
+        row("语音回复", {
+          icon: "volume-2",
+          description: "自动、始终语音或只用文字",
+          control: "segment",
+          options: ["自动", "始终语音", "只用文字"],
+          selected: 0,
         }),
         row("千变眼中的你", {
           icon: "user-round",
-          description: "它记得的作息、习惯和偏好，可确认、否认或删除。",
-          value: "查看",
+          description: "它记住的作息、习惯与偏好",
           nav: "profile",
+        }),
+        row("千变记得的", {
+          icon: "brain",
+          description: "事实、偏好与片段，可置顶或删除",
+          nav: "memory-hub",
         }),
       ]),
       section("技能", [
         row("技能空间", {
           icon: "puzzle",
-          description: "查看热门技能、我发布的技能、已安装技能和冲突设置。",
-          value: "打开",
+          description: "热门、已发布与已安装技能",
           action: "open-main-nav",
         }),
         row("发布技能", {
           icon: "upload-cloud",
-          description: "填写技能资料与资源包，发布到技能空间。",
+          description: "填写资料并发布到技能空间",
           nav: "publish-skill",
         }),
       ]),
       section("外观", [
-        row("主题与外观", { icon: "palette", description: "设置浅色、深色、主题色和玻璃效果。", value: "选择配色", nav: "appearance" }),
+        row("主题与外观", { icon: "palette", description: "主题、配色与显示效果", nav: "appearance" }),
         row("壁纸", {
           icon: "image",
-          description: "选择或编辑对话页背景。",
+          description: "对话页背景",
           nav: "wallpaper",
         }),
         row("桌面图标", {
           icon: "app-window",
-          description: "使用千变默认品牌 Logo。",
-          value: "默认 Logo",
+          description: "品牌图标样式",
           nav: "app-icon",
         }),
         row("对话字号", {
           icon: "text-cursor-input",
-          description: "选择消息正文的显示字号。",
+          description: "消息正文字号",
           control: "select",
           options: ["小", "标准", "大", "特大"],
           values: ["small", "standard", "large", "xlarge"],
@@ -3113,7 +3120,7 @@
       section("通用", [
         row("语言", {
           icon: "languages",
-          description: "选择界面显示语言。",
+          description: "界面显示语言",
           control: "select",
           options: ["简体中文", "English"],
           values: ["zh", "en"],
@@ -3150,21 +3157,21 @@
 
   addPage(
     hosts,
+    generic("memory-hub", "千变记得的", {
+      kind: "memory-hub",
+      icon: "brain",
+      summary: "长期记忆：事实、偏好与片段。",
+      path: ["设置", "千变记得的"],
+    })
+  );
+
+  addPage(
+    hosts,
     generic("account", "账号", {
       kind: "account",
       icon: "circle-user-round",
       summary: "个人资料、登录状态与账号切换。",
       path: ["设置", "账号"],
-      profile: {
-        nickname: "林澈",
-        accountId: "lj_20261117",
-        email: "lin@example.com",
-        phone: "138****8021",
-        region: "中国 · 上海",
-      },
-      actions: [
-        { label: "切换账号", icon: "users-round", action: "switch-account" },
-      ],
     })
   );
 

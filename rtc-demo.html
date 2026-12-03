@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>千变 · RTC 内测</title>
+  <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.23.0/AgoraRTC_N-production.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #fbf8f3; color: #2b2a27; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .card { width: min(440px, 100%); background: #fffdf9; border-radius: 24px; padding: 22px 20px; box-shadow: 0 18px 60px rgba(80, 50, 30, .12); }
+    h1 { font-size: 22px; margin: 0; }
+    .sub { color: #9a938a; font-size: 13px; margin-top: 6px; line-height: 1.6; }
+    .status { margin-top: 18px; background: #fbf4ee; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.7; min-height: 54px; }
+    .row { display: flex; gap: 10px; margin-top: 16px; }
+    button { flex: 1; border: 0; border-radius: 999px; padding: 13px; font-size: 16px; font-weight: 600; }
+    #start { background: #a62466; color: #fff; }
+    #stop { background: #c0392b; color: #fff; }
+    button:disabled { opacity: .55; }
+    pre { margin: 14px 0 0; padding: 12px; background: #f6f1ea; border-radius: 12px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; max-height: 180px; overflow: auto; }
+    a { color: #a62466; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>千变 · RTC 内测</h1>
+    <div class="sub">这是不接电话线路的内测：你和「千变」在同一个声网频道里直接说话，验证 AI 能否听、能否打断、能否回答。</div>
+    <div class="status" id="status">点击下方按钮加入频道。需要声网 App ID/证书，以及 AI Studio 的 Pipeline ID。</div>
+    <div class="row">
+      <button id="start" type="button">开始和千变语音对话</button>
+      <button id="stop" type="button" hidden>结束</button>
+    </div>
+    <pre id="log"></pre>
+    <div class="sub" style="margin-top:14px;">返回 <a href="/">千变</a></div>
+  </main>
+  <script>
+    (() => {
+      const statusEl = document.getElementById("status");
+      const logEl = document.getElementById("log");
+      const startBtn = document.getElementById("start");
+      const stopBtn = document.getElementById("stop");
+      let client = null;
+      let mic = null;
+      let callId = null;
+
+      const log = (message) => {
+        statusEl.textContent = message;
+        const time = new Date().toLocaleTimeString();
+        logEl.textContent = `[${time}] ${message}\n` + logEl.textContent;
+      };
+
+      async function start() {
+        startBtn.disabled = true;
+        try {
+          log("正在申请频道…");
+          const response = await fetch("/api/ai-call/rtc-demo/start", {
+            method: "POST",
+            credentials: "same-origin",
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(data.error || `请求失败（${response.status}）`);
+          }
+          if (data.mock) {
+            log(data.message || "声网未配置，暂时无法加入频道");
+            startBtn.disabled = false;
+            return;
+          }
+          if (!window.AgoraRTC) {
+            throw new Error("声网 Web SDK 加载失败，请检查网络");
+          }
+          callId = data.callId;
+          client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+          client.on("user-published", async (user, mediaType) => {
+            await client.subscribe(user, mediaType);
+            if (mediaType === "audio") {
+              user.audioTrack.play();
+              log("千变已进入频道，直接说话即可");
+            }
+          });
+          client.on("user-left", () => log("千变离开了频道"));
+          client.on("connection-state-changed", (state) => {
+            if (state === "DISCONNECTED") log("连接已断开");
+          });
+          await client.join(data.appId, data.channel, data.userToken, data.uid);
+          mic = await AgoraRTC.createMicrophoneAudioTrack();
+          await client.publish([mic]);
+          log("已加入频道，等待千变…");
+          startBtn.hidden = true;
+          stopBtn.hidden = false;
+        } catch (error) {
+          log(`失败：${error.message || error}`);
+          startBtn.disabled = false;
+        }
+      }
+
+      async function stop() {
+        stopBtn.disabled = true;
+        try {
+          if (mic) await mic.stop();
+          if (mic) mic.close();
+          if (client) await client.leave();
+        } catch {}
+        mic = null;
+        client = null;
+        if (callId) {
+          try {
+            await fetch("/api/ai-call/rtc-demo/stop", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ callId }),
+            });
+          } catch {}
+        }
+        callId = null;
+        startBtn.hidden = false;
+        startBtn.disabled = false;
+        stopBtn.hidden = true;
+        stopBtn.disabled = false;
+        log("已结束");
+      }
+
+      startBtn.addEventListener("click", start);
+      stopBtn.addEventListener("click", stop);
+      window.addEventListener("beforeunload", () => {
+        if (callId) {
+          fetch("/api/ai-call/rtc-demo/stop", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ callId }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -20,4 +20,61 @@
   --type-weight-regular: 400;
   --type-weight-medium: 500;
   --type-weight-strong: 600;
+
+  /* 颜色 / 间距 / 圆角 / 阴影单一真源（新代码优先使用） */
+  --color-paper: #fbfaf7;
+  --color-surface: #fffdfa;
+  --color-surface-soft: #f4f1eb;
+  --color-ink: #1c1b18;
+  --color-ink-soft: #4a4741;
+  --color-muted: #6f6a63;
+  --color-line: #eee6dc;
+  --color-hairline: #f1eae1;
+  --color-accent: #a62466;
+  --color-accent-deep: #7c174c;
+  --color-accent-soft: rgba(166, 36, 102, 0.08);
+  --color-success: #287052;
+  --color-warning: #b47418;
+  --color-danger: #b9323b;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 24px rgba(72, 45, 60, 0.06);
+  --shadow-float: 0 10px 26px rgba(72, 45, 60, 0.09);
+
+  /* 手机端重构层兼容别名 */
+  --qb-card-bg: var(--color-surface);
+  --qb-card-border: var(--color-line);
+  --qb-hairline: var(--color-hairline);
+  --qb-shadow: var(--shadow-card);
+
+  /* 连接器页兼容变量（原 connectors.css :root，迁移中） */
+  --canvas: #f4f3ef;
+  --surface: #ffffff;
+  --surface-soft: #eeece7;
+  --ink: #18201c;
+  --ink-soft: #3d4943;
+  --muted: #69746e;
+  --faint: #8c9690;
+  --line: rgba(24, 32, 28, 0.12);
+  --line-strong: rgba(24, 32, 28, 0.2);
+  --accent: var(--color-accent);
+  --accent-rgb: 166, 36, 102;
+  --accent-ink: var(--color-accent-deep);
+  --accent-soft: rgba(166, 36, 102, 0.09);
+  --accent-on: #ffffff;
+  --success: #176d60;
+  --success-soft: rgba(23, 109, 96, 0.1);
+  --warning: #986817;
+  --warning-soft: rgba(152, 104, 23, 0.09);
 }

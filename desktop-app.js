@@ -628,6 +628,15 @@
     },
   ];
 
+  // 生产环境只展示后端真实数据；内置演示数据只在 file:// 离线原型/测试里保留。
+  const IS_FILE_PREVIEW = location.protocol === "file:";
+  if (!IS_FILE_PREVIEW) {
+    MARKET_SKILLS.length = 0;
+    SKILLS.length = 0;
+    FEED_ITEMS.length = 0;
+    SESSIONS.length = 0;
+  }
+
   const AUTOMATIONS = [
     {
       id: "weekly-brief",
@@ -662,6 +671,8 @@
       enabled: false,
     },
   ];
+
+  if (!IS_FILE_PREVIEW) AUTOMATIONS.length = 0;
 
   const COMPOSE_ACTIONS = [
     {
@@ -867,13 +878,7 @@
     "qianbian-desktop-market-installed",
     [],
   );
-  const storedPublishedSkillsValue = readStoredJson(
-    "qianbian-desktop-published-skills",
-    DEFAULT_PUBLISHED_SKILLS,
-  );
-  const storedPublishedSkills = Array.isArray(storedPublishedSkillsValue)
-    ? storedPublishedSkillsValue
-    : DEFAULT_PUBLISHED_SKILLS;
+  const storedPublishedSkills = [];
   const initialGoals = [...GOALS, ...storedCustomGoals]
     .filter((goal) => goal && goal.id && goal.title)
     .map((goal) => ({
@@ -1958,7 +1963,7 @@
     const marketSkills = Array.isArray(market?.skills)
       ? market.skills.map((skill) => normalizeBackendSkill(skill, "market"))
       : [];
-    if (marketSkills.length) {
+    if (Array.isArray(market?.skills)) {
       MARKET_SKILLS.splice(0, MARKET_SKILLS.length, ...marketSkills);
     }
     state.marketInstalled = new Set(
@@ -3245,29 +3250,6 @@
   }
 
   function renderModelDetail() {
-    const fallbackModels = [
-      {
-        modelId: "2",
-        name: "通用模型 V4",
-        description: "日常任务、工具调用与稳定输出",
-        meta: "128k 上下文",
-        icon: "sparkles",
-      },
-      {
-        modelId: "3",
-        name: "推理模型",
-        description: "复杂分析、规划与多步骤问题",
-        meta: "64k 上下文",
-        icon: "brain",
-      },
-      {
-        modelId: "4",
-        name: "快速模型",
-        description: "短对话、信息整理与快速草稿",
-        meta: "32k 上下文",
-        icon: "zap",
-      },
-    ];
     const models = state.models.length
       ? state.models.map((model) => ({
           modelId: model.modelId,
@@ -3278,7 +3260,7 @@
           meta: `ID ${model.modelId}`,
           icon: model.isDefault ? "sparkles" : "brain",
         }))
-      : fallbackModels;
+      : [];
     const selectedModel =
       models.find((model) => model.modelId === state.modelId) ||
       models.find((model) => model.name === state.model) ||
@@ -3290,9 +3272,11 @@
         <section class="detail-block">
           <div class="detail-block-head"><strong>可用模型</strong><span>${models.length} 个</span></div>
           <div class="choice-list">
-            ${models
-              .map(
-                (model) => `
+            ${
+              models.length
+                ? models
+                    .map(
+                      (model) => `
                   <button class="choice-row ${selectedModel?.modelId === model.modelId ? "is-selected" : ""}" data-select-model="${escapeHtml(model.modelId)}" type="button">
                     <span class="choice-icon">${icon(model.icon)}</span>
                     <span class="choice-copy"><strong>${escapeHtml(model.name)}</strong><small>${escapeHtml(model.description)}</small></span>
@@ -3300,15 +3284,17 @@
                     ${selectedModel?.modelId === model.modelId ? icon("check", "choice-check") : ""}
                   </button>
                 `,
-              )
-              .join("")}
+                    )
+                    .join("")
+                : `<div class="workspace-panel-empty">${icon("brain")}<strong>还没有读到可用模型</strong><span>连接后端后会自动加载。</span></div>`
+            }
           </div>
         </section>
         <section class="detail-block">
           <div class="detail-block-head"><strong>能力设置</strong><span>当前对话</span></div>
           <div class="detail-list">
             <div class="detail-row">${icon("wrench")}<span>工具调用</span><strong>已启用</strong></div>
-            <div class="detail-row">${icon("route")}<span>运行位置</span><strong>本地工作区</strong></div>
+            <div class="detail-row">${icon("route")}<span>运行位置</span><strong>${escapeHtml(currentEnvironment().name)}</strong></div>
             <div class="detail-row">${icon("shield-check")}<span>权限</span><strong>工作区内修改</strong></div>
             <label class="detail-row">
               ${icon("badge-check")}
@@ -6116,53 +6102,14 @@ export const skill = {
 
   function renderFeedPanel() {
     if (!feedPanelHost) return;
-    const active = state.panelFilters.feed;
-    const visible = FEED_ITEMS.filter(
-      (item) => active === "all" || item.category === active,
-    );
     feedPanelHost.innerHTML = `
       <div class="workspace-panel-shell">
         ${renderWorkspacePanelHead({
           title: "动态",
           eyebrow: "为你筛选",
-          count: `${visible.length} 条`,
+          count: "",
         })}
-        <div class="workspace-filter-row" aria-label="动态分类">
-          ${renderWorkspaceFilters(
-            "feed",
-            [
-              ["all", "全部"],
-              ["产品", "产品"],
-              ["AI", "AI"],
-              ["行业", "行业"],
-            ],
-            active,
-          )}
-        </div>
-        <div class="workspace-panel-scroll">
-          ${visible
-            .map((item) => {
-              const read = state.readFeed.has(item.id);
-              return `
-                <article class="workspace-card feed-card ${read ? "is-read" : ""}" data-feed-id="${item.id}">
-                  <div class="feed-source">
-                    <span>${icon(item.icon)}${escapeHtml(item.source)}</span>
-                    <small>${escapeHtml(item.time)}</small>
-                  </div>
-                  <h3>${escapeHtml(item.title)}</h3>
-                  <p>${escapeHtml(item.description)}</p>
-                  <div class="workspace-card-actions">
-                    <span class="workspace-tag">${escapeHtml(item.category)}</span>
-                    <div>
-                      <button class="workspace-text-button" data-feed-prompt="${item.id}" type="button">讨论</button>
-                      <button class="workspace-text-button ${read ? "is-active" : ""}" data-feed-read="${item.id}" type="button" aria-pressed="${read}">${read ? "已读" : "标记已读"}</button>
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("")}
-        </div>
+        <div class="workspace-panel-empty">${icon("rss")}<strong>动态还没接入</strong><span>接入真实信息源后，这里会显示为你筛选的内容。</span></div>
       </div>
     `;
     updateIcons(feedPanelHost);

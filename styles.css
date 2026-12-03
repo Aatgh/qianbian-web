@@ -17,18 +17,15 @@
   --faint: #929b96;
   --line: rgba(24, 32, 29, 0.12);
   --line-strong: rgba(24, 32, 29, 0.2);
-  --accent: #a62466;
-  --accent-rgb: 166, 36, 102;
+  /* accent / accent-rgb / accent-ink / accent-on 由 tokens.css 提供 */
   --accent-soft: rgba(166, 36, 102, 0.12);
-  --accent-ink: #7c174c;
-  --accent-on: #ffffff;
   --warm: #e56f57;
   --success: #168566;
   --warning: #c7841c;
   --danger: #c44d55;
   --shadow-lg: 0 34px 100px rgba(25, 33, 30, 0.22), 0 10px 28px rgba(25, 33, 30, 0.12);
   --shadow-sm: 0 4px 16px rgba(20, 27, 24, 0.08);
-  --radius-sm: 8px;
+  /* --radius-sm 与 tokens.css 等值 */
   --radius-md: 8px;
   --device-scale: 1;
   --device-width: 390px;
@@ -1086,14 +1083,16 @@ svg {
 
 /* Phone: shared primitives */
 .phone-page {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   overflow: hidden;
   overflow-anchor: none;
+  background: var(--phone-bg);
   contain: layout paint;
-  animation: page-in 120ms ease-out both;
 }
 
 .phone-scroll {
@@ -10905,4 +10904,87 @@ svg {
 
 .icp-footer:hover {
   color: var(--phone-ink);
+}
+
+/* 页面间转场：只在新页面导航时播放，避免每次重渲染都闪一下 */
+.phone-page.is-page-enter-forward {
+  animation: qb-page-in-forward 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.phone-page.is-page-enter-back {
+  animation: qb-page-in-back 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.page-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--phone-bg);
+  pointer-events: none;
+  contain: layout paint;
+  will-change: transform, opacity;
+}
+
+.page-ghost.is-page-leave-forward {
+  animation: qb-page-out-forward 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.page-ghost.is-page-leave-back {
+  animation: qb-page-out-back 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes qb-page-in-forward {
+  from {
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qb-page-out-forward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0.45;
+    transform: translate3d(-16px, 0, 0);
+  }
+}
+
+@keyframes qb-page-in-back {
+  from {
+    transform: translate3d(-22px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qb-page-out-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0.45;
+    transform: translate3d(16px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-page.is-page-enter-forward,
+  .phone-page.is-page-enter-back,
+  .page-ghost.is-page-leave-forward,
+  .page-ghost.is-page-leave-back {
+    animation: none !important;
+  }
 }

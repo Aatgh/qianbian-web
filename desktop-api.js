@@ -289,6 +289,12 @@
     sessions(params = {}, signal) {
       return request(`/sessions${query(params)}`, { signal });
     },
+    deleteSession(sessionId, signal) {
+      return request(`/sessions/${encodeURIComponent(sessionId)}`, {
+        method: "DELETE",
+        signal,
+      });
+    },
     location(signal) {
       return request("/location", { signal });
     },
@@ -329,8 +335,44 @@
     careEvents(params = {}, signal) {
       return request(`/care/events${query(params)}`, { signal, timeoutMs: 20000 });
     },
+    upcoming(signal) {
+      return request("/upcoming", { signal, timeoutMs: 20000 });
+    },
+    cancelReminder(id, signal) {
+      return request(`/reminders/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    cancelScheduledTask(id, signal) {
+      return request(`/scheduled-tasks/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        signal,
+        timeoutMs: 20000,
+      });
+    },
     careUnread(signal) {
       return request("/care/unread", { signal, timeoutMs: 20000 });
+    },
+    dailyGreeting(signal) {
+      return request("/greeting", { signal, timeoutMs: 20000 });
+    },
+    transcribeVoice(payload, signal) {
+      return request("/voice/transcribe", {
+        method: "POST",
+        body: payload,
+        signal,
+        timeoutMs: 40000,
+      });
+    },
+    speakText(payload, signal) {
+      return request("/voice/tts", {
+        method: "POST",
+        body: payload,
+        signal,
+        timeoutMs: 40000,
+      });
     },
     testMode(signal) {
       return request("/test-mode", { signal, timeoutMs: 20000 });
@@ -367,6 +409,35 @@
     },
     deleteProfile(id, signal) {
       return request(`/profile/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    memories(params = {}, signal) {
+      return request(`/memory${query(params)}`, {
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    addMemory(payload, signal) {
+      return request("/memory", {
+        method: "POST",
+        body: payload,
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    updateMemory(id, payload, signal) {
+      return request(`/memory/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: payload,
+        signal,
+        timeoutMs: 20000,
+      });
+    },
+    deleteMemory(id, signal) {
+      return request(`/memory/${encodeURIComponent(id)}`, {
         method: "DELETE",
         signal,
         timeoutMs: 20000,

@@ -135,16 +135,39 @@
   const maskedMobilePhone = storedMobileAccount?.phone
     ? storedMobileAccount.phone.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2")
     : "";
+  const greetingDateKey = (() => {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+      date.getDate(),
+    ).padStart(2, "0")}`;
+  })();
+  const greetingCacheOwner =
+    storedMobileAccount?.accountId ||
+    storedMobileAccount?.username ||
+    storedMobileAccount?.phone ||
+    "guest";
+  const initialGreetingCacheKey = `qianbian-daily-greeting-${greetingCacheOwner}-${greetingDateKey}`;
+  const storedVoiceMeta = (() => {
+    try {
+      const list = JSON.parse(localStorage.getItem("qianbian-voice-meta") || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const state = {
     current: "home",
     page: null,
     history: ["home"],
+    pageTransition: null,
+    resetHomeScroll: true,
     catalogSearch: "",
     collapsedGroups: new Set(),
     theme: localStorage.getItem("dshgo-atlas-theme") || "light",
     accent: ACCENT_IDS.includes(storedAccent) ? storedAccent : "a62466",
     agentTraining: 0,
+    affinityData: null,
     glass: localStorage.getItem("dshgo-atlas-glass") !== "false",
     reducedMotion: localStorage.getItem("dshgo-atlas-motion") === "true",
     engine: localStorage.getItem("dshgo-atlas-engine") || "running",
@@ -183,6 +206,7 @@
     backendTyping: false,
     backendModelId: null,
     backendModelLabel: "",
+    backendModels: [],
     carePrefs: null,
     careEvents: [],
     careSignal: null,
@@ -191,10 +215,23 @@
     careTesting: false,
     careError: "",
     careMessage: "",
+    upcoming: { reminders: [], tasks: [] },
+    upcomingLoaded: false,
+    upcomingLoading: false,
+    upcomingError: "",
     profileData: null,
     profileLoaded: false,
     profileLoading: false,
     profileError: "",
+    memoryHubData: [],
+    memoryHubLoaded: false,
+    memoryHubLoading: false,
+    memoryHubError: "",
+    memoryFormOpen: false,
+    memoryDraft: "",
+    memoryKind: "fact",
+    memoryEditingId: null,
+    memoryFilter: "all",
     careUnread: null,
     careUnreadLoaded: false,
     careUnreadLoading: false,
@@ -208,7 +245,34 @@
     voiceStatus: "",
     voiceAsr: "",
     voiceReply: "",
+    voiceTranscript: [],
     voiceError: "",
+    voiceMeta: storedVoiceMeta,
+    voiceNoteActive: false,
+    voiceNoteAction: "send",
+    voiceNoteStartedAt: 0,
+    voiceNoteDuration: 0,
+    voiceNoteOverlay: null,
+    voiceNoteTimer: 0,
+    voicePlaying: null,
+    voicePlayingKey: "",
+    voicePlaybackSeq: 0,
+    lastVoiceSeekAt: 0,
+    lastVoiceLongPressAt: 0,
+    voiceReplyMode:
+      localStorage.getItem("qianbian-voice-reply-mode") || "auto",
+    voiceReplyPending: false,
+    voiceReplyPendingAt: 0,
+    voiceReplyForce: false,
+    voiceReplyPreparing: "",
+    dailyGreeting: (() => {
+      try {
+        return localStorage.getItem(initialGreetingCacheKey) || "";
+      } catch {
+        return "";
+      }
+    })(),
+    dailyGreetingCacheKey: initialGreetingCacheKey,
     lastActivityAt: null,
     devices: [],
     devicesLoaded: false,
@@ -502,16 +566,29 @@
     state.backendTyping = false;
   }
 
+  function stripVoiceDirective(text) {
+    const value = String(text || "");
+    // 完整标记
+    const complete = value.replace(/^\s*\[\[voice\]\]\s*/i, "");
+    if (complete !== value) return complete;
+    // 流式输出时可能只到达标记的一部分，先隐藏，避免用户看到 [[vo…
+    return value.replace(/^\s*\[\[(?:v(?:o(?:i(?:c(?:e)?)?)?)?)?$/i, "");
+  }
+
   function mapBackendTimelineItem(item) {
     if (!item) return null;
     if (["userMessage", "agentMessage"].includes(item.kind)) {
+      const rawText = item.text || "";
+      const voiceHint =
+        item.kind === "agentMessage" && /^\s*\[\[voice\]\]/i.test(rawText);
       return {
         kind: item.kind,
         itemId: item.itemId ? String(item.itemId) : "",
         turnId: item.turnId ? String(item.turnId) : "",
         createdAt: item.createdAt || "",
         role: item.kind === "userMessage" ? "user" : "assistant",
-        text: item.text || "",
+        text: stripVoiceDirective(rawText),
+        voiceHint,
         status: item.status || "completed",
         done:
           item.done === undefined
@@ -1004,6 +1081,9 @@
     }
     if (mapped.kind === "agentMessage" && mapped.done) {
       state.backendTyping = false;
+      maybeSpeakAssistantReply(mapped.text, {
+        agentVoice: mapped.voiceHint === true,
+      });
     }
     renderPhone();
     updateIcons();
@@ -1073,13 +1153,17 @@
           createdAt: new Date().toISOString(),
           role: "assistant",
           text: "",
+          rawText: "",
+          voiceHint: false,
           status: "inProgress",
           done: false,
         };
         state.backendTimeline.push(message);
         created = true;
       }
-      message.text += params.delta || "";
+      message.rawText = `${message.rawText ?? message.text ?? ""}${params.delta || ""}`;
+      message.voiceHint = /^\s*\[\[voice\]\]/i.test(message.rawText);
+      message.text = stripVoiceDirective(message.rawText);
       message.status = "inProgress";
       state.backendTyping = false;
       if (created) renderPhone();
@@ -1180,6 +1264,7 @@
   function applyMobileAffinity(payload) {
     const score = Number(payload?.score);
     if (!Number.isFinite(score)) return;
+    state.affinityData = payload;
     state.agentTraining = Math.min(
       AFFINITY_MAX,
       Math.max(0, Math.round(score)),
@@ -1310,7 +1395,6 @@
     const widget = getMobileUiWidget(widgetId);
     if (!widget) return;
     state.uiWidgetActiveId = String(widget.id);
-    state.mainNavOpen = false;
     renderPhone();
     updateIcons();
     loadMobileUiWidgetData(widget.id);
@@ -1363,7 +1447,7 @@
     const renderer = window.QianbianAgentWorkspace;
     const payload = dataState.payload || {};
     return `
-      <section class="mobile-ui-widget-layer" role="dialog" aria-modal="true" aria-label="${escapeHtml(
+      <section class="mobile-ui-widget-layer ${state.overlaySettled?.uiWidget ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(
         widget.title,
       )}">
         <header class="mobile-ui-widget-head">
@@ -1395,6 +1479,66 @@
   }
 
   let backendInitStarted = false;
+
+  async function loadDailyGreeting() {
+    if (!api || !state.backendConnected) return;
+    const owner =
+      state.accountProfile?.accountId ||
+      state.accountProfile?.username ||
+      state.accountProfile?.phone ||
+      "guest";
+    const key = `qianbian-daily-greeting-${owner}-${greetingDateKey}`;
+    if (state.dailyGreetingCacheKey !== key) {
+      state.dailyGreetingCacheKey = key;
+      state.dailyGreeting = "";
+      try {
+        const cached = localStorage.getItem(key);
+        if (cached) state.dailyGreeting = cached;
+      } catch {}
+      if (state.current === "home") {
+        renderPhone();
+        updateIcons();
+      }
+    }
+    // 每次新开窗口都可以重新生成；失败就沿用缓存/本地模板
+    try {
+      const data = await api.dailyGreeting();
+      const text = String(data?.text || "").trim();
+      if (!text) return;
+      state.dailyGreeting = text;
+      try {
+        localStorage.setItem(key, text);
+      } catch {}
+      if (state.current === "home") {
+        renderPhone();
+        updateIcons();
+      }
+    } catch {}
+  }
+
+  function applyStoredMobileAccount() {
+    try {
+      const profile = JSON.parse(
+        localStorage.getItem("qianbian-mobile-profile") || "{}",
+      );
+      if (!profile || profile.loggedIn === false) return;
+      state.accountProfile = {
+        ...state.accountProfile,
+        nickname: profile.nickname || state.accountProfile.nickname,
+        accountId: profile.accountId || state.accountProfile.accountId,
+        phone: profile.phone
+          ? String(profile.phone).replace(
+              /^(\d{3})\d{4}(\d{4})$/,
+              "$1****$2",
+            )
+          : state.accountProfile.phone,
+      };
+      if (state.current === "account") {
+        renderPhone();
+        updateIcons();
+      }
+    } catch {}
+  }
 
   function mobileAuthenticated() {
     try {
@@ -1443,11 +1587,21 @@
         window.dispatchEvent(new Event("qianbian:mobile-auth-required"));
         return;
       }
+      const user = me.user || me.account || {};
+      state.accountProfile = {
+        ...state.accountProfile,
+        nickname: user.nickname || user.name || state.accountProfile.nickname,
+        accountId: user.username || state.accountProfile.accountId,
+        phone: user.phone
+          ? String(user.phone).replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2")
+          : state.accountProfile.phone,
+      };
     }
     try {
       await api.health();
       state.backendConnected = true;
       state.network = "online";
+      loadDailyGreeting();
       const [
         sessions,
         environments,
@@ -1494,6 +1648,7 @@
           ? String(selected.modelId ?? selected.id)
           : null;
         state.backendModelLabel = selected?.label || selected?.name || "";
+        state.backendModels = modelList;
       }
       applyMobileSkills({
         market: market.status === "fulfilled" ? market.value : undefined,
@@ -1559,6 +1714,32 @@
         renderPhone();
         updateIcons();
       }
+    }
+  }
+
+  async function deleteMobileSession(sessionId) {
+    const session = state.backendSessions.find(
+      (item) => item.id === String(sessionId),
+    );
+    if (!session) return;
+    if (!api || !state.backendConnected) {
+      showToast("离线状态无法删除对话", "circle-alert");
+      return;
+    }
+    try {
+      await api.deleteSession(session.id);
+      state.backendSessions = state.backendSessions.filter(
+        (item) => item.id !== session.id,
+      );
+      if (state.backendSessionId === session.id) {
+        resetBackendChat();
+      }
+      state.historyOpen = true;
+      renderPhone();
+      updateIcons();
+      showToast("已删除对话", "trash-2");
+    } catch (error) {
+      showToast(error.message || "删除失败", "circle-alert");
     }
   }
 
@@ -1708,6 +1889,10 @@
     const target = isPageVisible(id) ? getPage(id) : getPage("home");
     if (!target) return;
     const same = state.current === target.id;
+    state.pageTransition = same
+      ? null
+      : { direction: options.direction === "back" ? "back" : "forward" };
+    if (target.id === "home" && !same) state.resetHomeScroll = true;
     state.current = target.id;
     state.page = target;
     if (target.id === "care-settings") {
@@ -1778,6 +1963,8 @@
     if (state.history.length > 1) {
       state.history.pop();
       const target = state.history[state.history.length - 1];
+      state.pageTransition = { direction: "back" };
+      if (target === "home") state.resetHomeScroll = true;
       state.current = target;
       state.page = getPage(target);
       state.sheet = null;
@@ -1786,7 +1973,9 @@
       announce(`返回 ${getPage(target).title}`);
       return;
     }
-    if (state.current !== "home") navigate("home", { replace: true });
+    if (state.current !== "home") {
+      navigate("home", { replace: true, direction: "back" });
+    }
   }
 
   function openSheet(type) {
@@ -2015,13 +2204,15 @@
     const [width, height] = size.split("x").map(Number);
     root.style.setProperty("--device-width", `${width}px`);
     root.style.setProperty("--device-height", `${height}px`);
-    document.getElementById("device-size").value = size;
+    const deviceSelect = document.getElementById("device-size");
+    if (deviceSelect) deviceSelect.value = size;
     fitDevice();
     renderPhone();
     updateIcons();
   }
 
   function fitDevice() {
+    if (!phoneFit) return;
     const rect = phoneFit.getBoundingClientRect();
     const styles = window.getComputedStyle(phoneFit);
     const horizontalPadding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
@@ -2093,10 +2284,19 @@
     return row.checked;
   }
 
+  function voiceReplyModeIndex() {
+    const index = ["auto", "always", "text"].indexOf(state.voiceReplyMode);
+    return index >= 0 ? index : 0;
+  }
+
   function rowSegment(pageId, row) {
     const key = segmentKey(pageId, row.label);
     if (Object.prototype.hasOwnProperty.call(state.segments, key)) {
       return state.segments[key];
+    }
+    // 语音回复偏好以 state.voiceReplyMode / localStorage 为真源，避免内存段位覆盖
+    if (pageId === "settings" && row.label === "语音回复") {
+      return voiceReplyModeIndex();
     }
     return row.selected || 0;
   }
@@ -2393,6 +2593,9 @@
     if (window.QianbianPhone?.available?.() && !state.phoneLoaded && !state.phoneLoading) {
       setTimeout(() => loadPhoneStatus(), 0);
     }
+    if (!state.upcomingLoaded && !state.upcomingLoading && !state.upcomingError && api && state.backendConnected) {
+      setTimeout(() => loadUpcoming(), 0);
+    }
     const phoneStatus = state.phoneStatus || {};
     const phoneStateText = (value) =>
       value === "granted" ? "已授权" : value === "denied" ? "已拒绝" : value ? "未授权" : "—";
@@ -2445,6 +2648,36 @@
         ? `${signal.region || ""}${signal.region && signal.region !== signal.city ? " · " : ""}${signal.city}`
         : "尚未获取，使用「当前定位」或等待 App 上报";
     const events = state.careEvents || [];
+    const upcoming = state.upcoming || { reminders: [], tasks: [] };
+    const upcomingItems = [
+      ...(upcoming.reminders || []).map((item) => ({ ...item, kind: "reminder" })),
+      ...(upcoming.tasks || []).map((item) => ({ ...item, kind: "task" })),
+    ];
+    const upcomingLoading =
+      !state.upcomingLoaded && !state.upcomingError && !state.upcomingLoading;
+    const upcomingMeta = (item) => {
+      if (item.kind === "reminder") return { icon: "bell", label: "提醒" };
+      const taskMeta = {
+        news: { icon: "newspaper", label: "新闻简报" },
+        weather: { icon: "cloud-sun", label: "天气" },
+        fortune: { icon: "sparkles", label: "运势" },
+      };
+      return taskMeta[item.taskType] || { icon: "calendar-clock", label: "定时任务" };
+    };
+    const upcomingSchedule = (item) => {
+      const raw = String(item.runAt || "").replace("T", " ");
+      const time = raw.slice(11, 16);
+      if (item.scheduleType === "daily") return time ? `每天 ${time}` : "每天";
+      if (item.scheduleType === "weekly") {
+        const weekdays = String(item.weekdays || "")
+          .split(",")
+          .filter(Boolean)
+          .map((day) => "日一二三四五六"[Number(day)] || day)
+          .join("、");
+        return `${weekdays ? `每周${weekdays}` : "每周"}${time ? ` ${time}` : ""}`;
+      }
+      return raw.slice(0, 16) || "一次";
+    };
     const deviceBridge = window.Capacitor?.Plugins?.DeviceBridge || null;
     const quietOptions = (selected) =>
       ["22:00", "23:00", "00:00", "07:00", "08:00", "09:00"]
@@ -2511,6 +2744,16 @@
             ${capabilityRow("通话记录", "phone-call", "读取未接来电；只上报数量与称呼摘要", phoneStatus.callLog, "callLog")}
             ${capabilityRow("短信", "message-square", "读取重要短信类别；代发前必须确认内容", smsState, "sms")}
             ${capabilityRow("定位", "map-pin", "用于本地新闻、天气和出行建议", locationState, "location")}
+            <div class="phone-row">
+              <span class="row-glyph">${icon("phone-call")}</span>
+              <span class="phone-row-main">
+                <span class="phone-row-label">AI 代打电话（云端 · 内测）</span>
+                <span class="phone-row-description">未配置线路时只演示确认流程，不会真实外呼</span>
+              </span>
+              <span class="phone-row-trailing">
+                <button class="phone-primary-button" style="padding:6px 12px;font-size:13px" data-action="ai-call-open" type="button">内测体验</button>
+              </span>
+            </div>
           </div>
           <div class="phone-body">
             <div class="phone-notice">${icon("map-pin")}<span>当前定位：${escapeHtml(locationText)}</span></div>
@@ -2530,23 +2773,67 @@
             </div>
           ` : ""}
           ${state.careMessage ? `<div class="phone-body"><div class="phone-notice">${icon("message-circle")}<span>${escapeHtml(state.careMessage)}</span></div></div>` : ""}
-          <div class="account-section-heading">最近的关心</div>
+          <div class="account-section-heading care-heading">
+            <span>提醒与定时任务</span>
+            <button data-action="upcoming-refresh" type="button">刷新</button>
+          </div>
           <div class="phone-list" style="margin:0 14px 14px">
-            ${events.length ? events.map((item) => `
-              <div class="phone-row care-event">
-                <span class="row-glyph">${icon("heart")}</span>
+            ${upcomingItems.length
+              ? upcomingItems
+                  .map((item) => {
+                    const meta = upcomingMeta(item);
+                    return `
+              <div class="phone-row">
+                <span class="row-glyph">${icon(meta.icon)}</span>
                 <span class="phone-row-main">
-                  <span class="phone-row-label">${escapeHtml(item.careType === "local_news" ? "本地新闻" : item.careType || "关心")}</span>
+                  <span class="phone-row-label">${meta.label}</span>
+                  <span class="phone-row-description">${escapeHtml(item.content || item.label || "")} · ${escapeHtml(upcomingSchedule(item))}</span>
+                </span>
+                <span class="phone-row-trailing">
+                  <button class="phone-primary-button" style="padding:6px 12px;font-size:13px" data-action="cancel-upcoming" data-kind="${item.kind}" data-id="${escapeHtml(String(item.rawId ?? ""))}" type="button" ${item.rawId ? "" : "disabled"}>取消</button>
+                </span>
+              </div>`;
+                  })
+                  .join("")
+              : `<div class="phone-row"><span class="row-glyph">${icon("clock")}</span><span class="phone-row-main"><span class="phone-row-label">${upcomingLoading ? "正在加载提醒…" : state.upcomingError ? "加载失败" : "还没有定时提醒"}</span><span class="phone-row-description">${upcomingLoading ? "请稍候" : state.upcomingError ? escapeHtml(state.upcomingError) : "聊天里说「每天 8 点提醒我」就会出现在这里"}</span></span></div>`}
+          </div>
+          <div class="account-section-heading care-heading">
+            <span>最近的关心</span>
+            <button data-action="open-care" type="button">打开关心会话</button>
+          </div>
+          <div class="phone-list care-timeline" style="margin:0 14px 14px">
+            ${events.length ? events.map((item) => {
+              const meta = careEventMeta(item.careType);
+              return `
+              <div class="phone-row care-event">
+                <span class="row-glyph care-type-glyph">${icon(meta.icon)}</span>
+                <span class="phone-row-main">
+                  <span class="phone-row-label">${escapeHtml(meta.label)}</span>
                   <span class="phone-row-description">${escapeHtml(item.message || "")}</span>
                 </span>
                 <span class="phone-row-trailing"><span class="phone-row-value">${escapeHtml(formatCareTime(item.sentAt || item.createdAt))}</span></span>
               </div>
-            `).join("") : `<div class="phone-row"><span class="row-glyph">${icon("clock")}</span><span class="phone-row-main"><span class="phone-row-label">${loading ? "正在加载最近的关心…" : state.careError ? "加载失败" : "还没有关心记录"}</span><span class="phone-row-description">${loading ? "请稍候" : state.careError ? "请点击上方「重新加载」" : "开启后会在这里看到发过的消息"}</span></span></div>`}
+            `;
+            }).join("") : `<div class="phone-row"><span class="row-glyph">${icon("clock")}</span><span class="phone-row-main"><span class="phone-row-label">${loading ? "正在加载最近的关心…" : state.careError ? "加载失败" : "还没有关心记录"}</span><span class="phone-row-description">${loading ? "请稍候" : state.careError ? "请点击上方「重新加载」" : "开启后会在这里看到发过的消息"}</span></span></div>`}
           </div>
           <div style="height:20px"></div>
         </div>
       </div>
     `;
+  }
+
+  function careEventMeta(type) {
+    const value = String(type || "").toLowerCase();
+    if (value.includes("news")) return { icon: "newspaper", label: "本地新闻" };
+    if (value.includes("rain")) return { icon: "cloud-rain", label: "降雨提醒" };
+    if (value.includes("fog")) return { icon: "cloud-fog", label: "大雾提醒" };
+    if (value.includes("cool") || value.includes("weather"))
+      return { icon: "cloud-sun", label: "天气提醒" };
+    if (value.includes("phone")) return { icon: "phone-call", label: "电话关心" };
+    if (value.includes("birthday")) return { icon: "cake", label: "生日" };
+    if (value.includes("reminder")) return { icon: "bell", label: "提醒" };
+    if (value.includes("task")) return { icon: "calendar-clock", label: "定时任务" };
+    return { icon: "heart", label: type || "关心" };
   }
 
   function formatCareTime(value) {
@@ -2584,6 +2871,47 @@
     state.careError = "";
     state.careLoaded = false;
     loadCareSettings();
+  }
+
+  async function loadUpcoming() {
+    if (!api || state.upcomingLoading) return;
+    state.upcomingLoading = true;
+    state.upcomingError = "";
+    try {
+      const data = await api.upcoming();
+      state.upcoming = {
+        reminders: Array.isArray(data?.reminders) ? data.reminders : [],
+        tasks: Array.isArray(data?.tasks) ? data.tasks : [],
+      };
+      state.upcomingLoaded = true;
+    } catch (error) {
+      state.upcomingError = error.message || "提醒加载失败";
+    } finally {
+      state.upcomingLoading = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  async function cancelUpcoming(kind, id) {
+    if (!api || !id) return;
+    const isTask = kind === "task";
+    try {
+      if (isTask) await api.cancelScheduledTask(id);
+      else await api.cancelReminder(id);
+      const key = isTask ? "tasks" : "reminders";
+      state.upcoming = {
+        ...state.upcoming,
+        [key]: (state.upcoming?.[key] || []).filter(
+          (item) => String(item.rawId ?? item.id) !== String(id),
+        ),
+      };
+      showToast(isTask ? "定时任务已取消" : "提醒已取消", "check");
+    } catch (error) {
+      showToast(error.message || "取消失败，请稍后再试", "circle-alert");
+    }
+    renderPhone();
+    updateIcons();
   }
 
   function careReasonText(reason) {
@@ -2764,6 +3092,38 @@
     }, 120);
   }
 
+  function pushVoiceTranscript(role, text) {
+    const value = String(text || "").trim();
+    if (!value) return;
+    const last = state.voiceTranscript.at(-1);
+    if (last && last.role === role && last.text === value) return;
+    state.voiceTranscript.push({ role, text: value });
+    if (state.voiceTranscript.length > 24) {
+      state.voiceTranscript.splice(0, state.voiceTranscript.length - 24);
+    }
+  }
+
+  function flushVoiceReply() {
+    const text = String(state.voiceReply || "").trim();
+    if (!text) return;
+    pushVoiceTranscript("assistant", text);
+    state.voiceReply = "";
+  }
+
+  function voiceToolMeta(intent, text) {
+    const value = `${intent || ""} ${text || ""}`.toLowerCase();
+    if (/weather|天气|下雨|降雨|起雾|降温|气温/.test(value))
+      return { icon: "cloud-sun", label: "天气" };
+    if (/news|新闻|资讯|简报/.test(value))
+      return { icon: "newspaper", label: "新闻" };
+    if (/reminder|提醒|日程|闹钟/.test(value))
+      return { icon: "bell", label: "提醒" };
+    if (/fortune|运势|黄历|算命|命理/.test(value))
+      return { icon: "sparkles", label: "运势" };
+    if (/skill|技能/.test(value)) return { icon: "puzzle", label: "技能" };
+    return { icon: "wrench", label: "工具" };
+  }
+
   function handleVoiceEvent(event) {
     if (!event) return;
     const type = event.type;
@@ -2771,7 +3131,14 @@
       state.voiceStatus = "我在听";
       state.voiceError = "";
     } else if (type === "asr_text") {
-      if (event.text) state.voiceAsr = event.text;
+      if (event.text) {
+        if (event.interim) {
+          state.voiceAsr = event.text;
+        } else {
+          pushVoiceTranscript("user", event.text);
+          state.voiceAsr = "";
+        }
+      }
       if (!event.interim && event.text && window.QianbianPhone?.available?.()) {
         window.QianbianPhone.handleVoiceCommand(event.text)
           .then((handled) => {
@@ -2794,10 +3161,13 @@
       state.voiceReply = (state.voiceReply || "") + (event.content || "");
       state.voiceStatus = "千变在说…";
     } else if (type === "tts_start") {
+      flushVoiceReply();
       state.voiceStatus = "千变在说…";
     } else if (type === "tts_ended") {
+      flushVoiceReply();
       state.voiceStatus = "我在听";
     } else if (type === "interrupt_audio") {
+      flushVoiceReply();
       state.voiceStatus = "我在听";
     } else if (type === "chat_reset") {
       state.voiceReply = "";
@@ -2805,7 +3175,17 @@
       state.voiceReply = event.text || "";
       state.voiceStatus = "我在找…";
     } else if (type === "tool_answer") {
-      state.voiceReply = event.text || state.voiceReply;
+      const pendingReply = state.voiceReply;
+      flushVoiceReply();
+      const answer = String(event.text || pendingReply || "").trim();
+      if (answer) {
+        state.voiceTranscript.push({
+          role: "tool",
+          intent: event.intent || "",
+          text: answer,
+        });
+      }
+      state.voiceReply = "";
       state.voiceStatus = "千变在说…";
     } else if (type === "tool_answer_end") {
       state.voiceStatus = "我在听";
@@ -2830,12 +3210,14 @@
       showToast("仅 Android App 支持语音对话", "circle-alert");
       return;
     }
+    stopVoicePlayback();
     bindVoicePlugin();
     document.activeElement?.blur?.();
     state.voiceActive = true;
     state.voiceStatus = "正在连接…";
     state.voiceAsr = "";
     state.voiceReply = "";
+    state.voiceTranscript = [];
     state.voiceError = "";
     renderPhone();
     updateIcons();
@@ -2886,12 +3268,53 @@
 
   function renderVoiceOverlay() {
     const speaking = state.voiceStatus === "千变在说…";
+    const transcript = (state.voiceTranscript || []).map((entry) => {
+      if (entry.role === "tool") {
+        const meta = voiceToolMeta(entry.intent, entry.text);
+        return `
+          <div class="voice-tool-card">
+            <span class="voice-tool-icon">${icon(meta.icon)}</span>
+            <span class="voice-tool-copy">
+              <strong>${escapeHtml(meta.label)}</strong>
+              <span>${escapeHtml(entry.text || "").replaceAll("\n", "<br>")}</span>
+            </span>
+          </div>
+        `;
+      }
+      const role = entry.role === "user" ? "你" : "千变";
+      return `
+        <div class="voice-bubble ${entry.role}">
+          <span class="voice-bubble-label">${role}</span>
+          <span>${escapeHtml(entry.text || "").replaceAll("\n", "<br>")}</span>
+        </div>
+      `;
+    }).join("");
     return `
-      <div class="voice-overlay">
+      <div class="voice-overlay ${state.overlaySettled?.voice ? "is-settled" : ""}">
         <div class="voice-orb ${speaking ? "is-speaking" : ""}">${icon("audio-lines")}</div>
         <div class="voice-status">${escapeHtml(state.voiceStatus || "正在连接…")}</div>
-        <div class="voice-asr">${escapeHtml(state.voiceAsr || "你可以直接说话，我在这儿。")}</div>
-        ${state.voiceReply ? `<div class="voice-reply">${escapeHtml(state.voiceReply)}</div>` : ""}
+        <div class="voice-transcript" role="log" aria-live="polite">
+          ${transcript}
+          ${
+            state.voiceReply
+              ? `<div class="voice-bubble assistant is-live"><span class="voice-bubble-label">千变</span><span>${escapeHtml(
+                  state.voiceReply,
+                ).replaceAll("\n", "<br>")}</span></div>`
+              : ""
+          }
+          ${
+            state.voiceAsr
+              ? `<div class="voice-bubble user is-interim"><span class="voice-bubble-label">你</span><span>${escapeHtml(
+                  state.voiceAsr,
+                )}</span></div>`
+              : ""
+          }
+          ${
+            !transcript && !state.voiceReply && !state.voiceAsr
+              ? `<div class="voice-empty">你可以直接说话，我在这儿。</div>`
+              : ""
+          }
+        </div>
         ${state.voiceError ? `<div class="voice-error">${escapeHtml(state.voiceError)}</div>` : ""}
         <button class="voice-stop" data-action="voice-toggle" type="button">结束语音</button>
       </div>
@@ -2958,12 +3381,265 @@
     return icons[dimension] || "user-round";
   }
 
+  const PROFILE_GROUPS = [
+    {
+      title: "身份",
+      dims: ["name", "birthday", "age", "gender", "zodiac", "city", "occupation"],
+    },
+    { title: "作息与状态", dims: ["activity", "schedule", "habit"] },
+    {
+      title: "兴趣与目标",
+      dims: ["interest", "goal", "leisure", "value", "personality", "trait"],
+    },
+    {
+      title: "沟通方式",
+      dims: [
+        "tone",
+        "communication",
+        "decision_style",
+        "social_style",
+        "work_style",
+        "stress_response",
+        "organization",
+        "relationship",
+      ],
+    },
+  ];
+
+  function groupProfileItems(profiles) {
+    const groups = PROFILE_GROUPS.map((group) => ({
+      title: group.title,
+      items: profiles.filter((item) => group.dims.includes(item.dimension)),
+    }));
+    const used = new Set(
+      groups.flatMap((group) => group.items.map((item) => item.id)),
+    );
+    const rest = profiles.filter((item) => !used.has(item.id));
+    if (rest.length) groups.push({ title: "其他", items: rest });
+    return groups.filter((group) => group.items.length);
+  }
+
+  function renderProfileItem(item) {
+    const confidence = Math.round(Number(item.confidence || 0) * 100);
+    const statusLabel = item.status === "confirmed" ? "已确认" : "待确认";
+    return `
+      <div class="phone-row care-event profile-row">
+        <span class="row-glyph">${icon(profileDimensionIcon(item.dimension))}</span>
+        <span class="phone-row-main">
+          <span class="phone-row-label">${escapeHtml(profileDimensionLabel(item.dimension))} · ${escapeHtml(item.value || "")}</span>
+          <span class="phone-row-description">把握 ${confidence}% · ${statusLabel} · ${Number(item.evidenceCount || 0)} 条依据</span>
+          <span class="profile-confidence-track"><span style="width:${confidence}%"></span></span>
+          <span class="profile-actions">
+            <button class="phone-chip" data-action="profile-confirm" data-id="${item.id}" type="button">是这样</button>
+            <button class="phone-chip" data-action="profile-reject" data-id="${item.id}" type="button">不太对</button>
+            <button class="phone-chip is-danger" data-action="profile-delete" data-id="${item.id}" type="button">删除</button>
+          </span>
+        </span>
+      </div>
+    `;
+  }
+
+  const MEMORY_KINDS = {
+    fact: "事实",
+    preference: "偏好",
+    episode: "片段",
+  };
+
+  function memoryKindLabel(kind) {
+    return MEMORY_KINDS[kind] || "记忆";
+  }
+
+  function memoryIsPinned(item) {
+    return item?.pinned === true || item?.pinned === "1" || item?.pinned === 1;
+  }
+
+  function renderMemoryCard(item) {
+    const pinned = memoryIsPinned(item);
+    return `
+      <article class="memory-card ${pinned ? "is-pinned" : ""}">
+        <div class="memory-card-head">
+          <span class="memory-kind">${escapeHtml(memoryKindLabel(item.kind))}</span>
+          ${pinned ? `<span class="memory-pin-label">${icon("pin")}置顶</span>` : ""}
+          <time>${escapeHtml(formatChatTime(item.updateTime || item.createTime))}</time>
+        </div>
+        <p>${escapeHtml(item.content || "")}</p>
+        <div class="memory-actions">
+          <button class="phone-chip" data-action="memory-pin" data-id="${item.id}" type="button">${pinned ? "取消置顶" : "置顶"}</button>
+          <button class="phone-chip" data-action="memory-edit" data-id="${item.id}" type="button">编辑</button>
+          <button class="phone-chip is-danger" data-action="memory-delete" data-id="${item.id}" type="button">删除</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderMemoryHub(page) {
+    if (
+      !state.memoryHubLoaded &&
+      !state.memoryHubLoading &&
+      !state.memoryHubError &&
+      api &&
+      state.backendConnected
+    ) {
+      setTimeout(() => loadMemoryHub(), 0);
+    }
+    const all = state.memoryHubData || [];
+    const filter = state.memoryFilter;
+    const visible = (filter === "all" ? all : all.filter((item) => item.kind === filter))
+      .slice()
+      .sort((a, b) => {
+        const pinDelta = Number(memoryIsPinned(b)) - Number(memoryIsPinned(a));
+        if (pinDelta) return pinDelta;
+        return (
+          new Date(b.updateTime || b.createTime || 0).getTime() -
+          new Date(a.updateTime || a.createTime || 0).getTime()
+        );
+      });
+    const loading = !state.memoryHubLoaded && !state.memoryHubError;
+    const filters = [
+      ["all", "全部"],
+      ["fact", "事实"],
+      ["preference", "偏好"],
+      ["episode", "片段"],
+    ];
+    return `
+      <div class="phone-page settings-page memory-page">
+        ${statusBar()}
+        ${phonePageHeader(page, { hideSubtitle: true })}
+        <div class="phone-scroll">
+          <div class="phone-body">
+            <div class="phone-notice">${icon("brain")}<span>这些是千变长期记住的事。置顶的内容会优先出现在对话里；你可以随时编辑或删除。</span></div>
+          </div>
+          ${
+            state.memoryFormOpen
+              ? `<div class="memory-form">
+                  <textarea data-memory-input rows="3" placeholder="记下一条事实、偏好或片段">${escapeHtml(
+                    state.memoryDraft,
+                  )}</textarea>
+                  <div class="memory-form-row">
+                    <select data-memory-kind aria-label="记忆类型">
+                      ${Object.entries(MEMORY_KINDS)
+                        .map(
+                          ([kind, label]) =>
+                            `<option value="${kind}" ${state.memoryKind === kind ? "selected" : ""}>${label}</option>`,
+                        )
+                        .join("")}
+                    </select>
+                    <button class="phone-primary-button" data-action="memory-save" type="button">保存</button>
+                    <button class="phone-chip" data-action="memory-cancel" type="button">取消</button>
+                  </div>
+                </div>`
+              : ""
+          }
+          <div class="memory-toolbar">
+            <div class="memory-filters">
+              ${filters
+                .map(
+                  ([kind, label]) =>
+                    `<button class="memory-filter ${filter === kind ? "is-active" : ""}" data-action="memory-filter" data-kind="${kind}" type="button">${label}</button>`,
+                )
+                .join("")}
+            </div>
+            <button class="memory-add" data-action="memory-add" type="button">${icon("plus")}添加</button>
+          </div>
+          ${
+            state.memoryHubError
+              ? `<div class="phone-list"><div class="phone-row"><span class="row-glyph">${icon("circle-alert")}</span><span class="phone-row-main"><span class="phone-row-label">记忆加载失败</span><span class="phone-row-description">${escapeHtml(
+                  state.memoryHubError,
+                )}</span></span></div></div>`
+              : loading
+                ? `<div class="phone-list"><div class="phone-row"><span class="row-glyph">${icon("sparkles")}</span><span class="phone-row-main"><span class="phone-row-label">正在整理记忆…</span><span class="phone-row-description">稍等一下</span></span></div></div>`
+                : visible.length
+                  ? visible.map(renderMemoryCard).join("")
+                  : `<div class="memory-empty">${icon("brain")}<strong>还没有这类记忆</strong><span>和千变多聊聊，它会记下你在意的事。</span></div>`
+          }
+          <div style="height:20px"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadMemoryHub({ force = false } = {}) {
+    if (!api || !state.backendConnected || state.memoryHubLoading) return;
+    if (state.memoryHubLoaded && !force) return;
+    state.memoryHubLoading = true;
+    state.memoryHubError = "";
+    try {
+      const payload = await api.memories();
+      state.memoryHubData = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.memories)
+          ? payload.memories
+          : [];
+      state.memoryHubLoaded = true;
+    } catch (error) {
+      state.memoryHubError = error.message || "记忆加载失败";
+    } finally {
+      state.memoryHubLoading = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  async function saveMemoryHub() {
+    if (!api) return;
+    const content = state.memoryDraft.trim();
+    if (!content) {
+      showToast("先写点什么", "info");
+      return;
+    }
+    try {
+      if (state.memoryEditingId) {
+        await api.updateMemory(state.memoryEditingId, {
+          content,
+          kind: state.memoryKind,
+        });
+      } else {
+        await api.addMemory({
+          kind: state.memoryKind,
+          content,
+          pinned: false,
+        });
+      }
+      state.memoryFormOpen = false;
+      state.memoryDraft = "";
+      state.memoryEditingId = null;
+      showToast("已保存", "brain");
+      await loadMemoryHub({ force: true });
+    } catch (error) {
+      showToast(error.message || "保存失败", "circle-alert");
+    }
+  }
+
+  async function deleteMemoryHub(id) {
+    if (!api || !window.confirm("删除这条记忆？")) return;
+    try {
+      await api.deleteMemory(id);
+      showToast("已删除", "trash-2");
+      await loadMemoryHub({ force: true });
+    } catch (error) {
+      showToast(error.message || "删除失败", "circle-alert");
+    }
+  }
+
+  async function toggleMemoryPin(id) {
+    if (!api) return;
+    const item = state.memoryHubData.find((memory) => String(memory.id) === String(id));
+    if (!item) return;
+    try {
+      await api.updateMemory(id, { pinned: !memoryIsPinned(item) });
+      await loadMemoryHub({ force: true });
+    } catch (error) {
+      showToast(error.message || "操作失败", "circle-alert");
+    }
+  }
+
   function renderProfileSettings(page) {
     if (!state.profileLoaded && !state.profileLoading && !state.profileError && api && state.backendConnected) {
       setTimeout(() => loadProfileSettings(), 0);
     }
     const data = state.profileData || { profiles: [], questionsAskedToday: 0, maxQuestionsPerDay: 1 };
     const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+    const groups = groupProfileItems(profiles);
     const loading = !state.profileLoaded && !state.profileError;
     return `
       <div class="phone-page settings-page care-page">
@@ -2978,8 +3654,15 @@
             ` : ""}
           </div>
           <div class="account-section-heading">它对你的理解</div>
-          <div class="phone-list" style="margin:0 14px 14px">
-            ${loading ? `
+          <div class="profile-question-note">${
+            loading
+              ? "正在整理…"
+              : `今天问了 ${Number(data.questionsAskedToday || 0)} / ${Number(data.maxQuestionsPerDay || 1)} 个问题`
+          }</div>
+          ${
+            loading
+              ? `
+            <div class="phone-list" style="margin:0 14px 14px">
               <div class="phone-row">
                 <span class="row-glyph">${icon("sparkles")}</span>
                 <span class="phone-row-main">
@@ -2987,24 +3670,19 @@
                   <span class="phone-row-description">基于最近的步数和聊天时段</span>
                 </span>
               </div>
-            ` : profiles.length ? profiles.map((item) => {
-              const confidence = Math.round(Number(item.confidence || 0) * 100);
-              const statusLabel = item.status === "confirmed" ? "已确认" : "待确认";
-              return `
-                <div class="phone-row care-event">
-                  <span class="row-glyph">${icon(profileDimensionIcon(item.dimension))}</span>
-                  <span class="phone-row-main">
-                    <span class="phone-row-label">${escapeHtml(profileDimensionLabel(item.dimension))} · ${escapeHtml(item.value || "")}</span>
-                    <span class="phone-row-description">把握 ${confidence}% · ${statusLabel} · ${Number(item.evidenceCount || 0)} 条依据</span>
-                    <span class="profile-actions">
-                      <button class="phone-chip" data-action="profile-confirm" data-id="${item.id}" type="button">是这样</button>
-                      <button class="phone-chip" data-action="profile-reject" data-id="${item.id}" type="button">不太对</button>
-                      <button class="phone-chip is-danger" data-action="profile-delete" data-id="${item.id}" type="button">删除</button>
-                    </span>
-                  </span>
-                </div>
-              `;
-            }).join("") : `
+            </div>`
+              : profiles.length
+                ? groups
+                    .map(
+                      (group) => `
+            <div class="account-section-heading profile-group-heading">${group.title}</div>
+            <div class="phone-list profile-group-list">
+              ${group.items.map(renderProfileItem).join("")}
+            </div>`,
+                    )
+                    .join("")
+                : `
+            <div class="phone-list" style="margin:0 14px 14px">
               <div class="phone-row">
                 <span class="row-glyph">${icon("user-round")}</span>
                 <span class="phone-row-main">
@@ -3012,8 +3690,8 @@
                   <span class="phone-row-description">多聊聊、用几天，它会慢慢记下你的作息和习惯</span>
                 </span>
               </div>
-            `}
-          </div>
+            </div>`
+          }
           <div class="care-actions">
             <button class="phone-primary-button" data-action="profile-refresh" type="button" ${loading || state.profileError ? "disabled" : ""}>${icon("refresh-cw")}重新整理</button>
           </div>
@@ -3376,8 +4054,1056 @@
     `;
   }
 
+  function findVoiceMeta(text, role = null) {
+    const value = String(text || "").trim();
+    if (!value) return null;
+    return (
+      state.voiceMeta.find(
+        (item) =>
+          item.text === value &&
+          (!role || (item.role || "user") === role),
+      ) || null
+    );
+  }
+
+  function persistVoiceMeta() {
+    try {
+      localStorage.setItem(
+        "qianbian-voice-meta",
+        JSON.stringify(state.voiceMeta.slice(0, 50)),
+      );
+    } catch {}
+  }
+
+  function registerVoiceMeta(meta) {
+    state.voiceMeta = [
+      meta,
+      ...state.voiceMeta.filter(
+        (item) => item.key !== meta.key && item.text !== meta.text,
+      ),
+    ].slice(0, 50);
+    persistVoiceMeta();
+  }
+
+  function formatVoiceDuration(ms) {
+    const seconds = Math.max(1, Math.round(Number(ms || 0) / 1000));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  }
+
+  function isVoiceReplyRequest(text) {
+    const value = String(text || "").replace(/\s+/g, "");
+    if (!value) return false;
+    // 用户说「我发语音、你回文字」时，不是让千变发语音，别误触发 TTS。
+    const asksTextForAgent =
+      /(?:你|千变)[^。！？!?，,]{0,8}(?:发|用|回|说|讲|打字)[^。！？!?，,]{0,6}文字/.test(
+        value,
+      ) ||
+      /文字(?:回复|回我)/.test(value) ||
+      /(?:不要|别|不用|不必)[^。！？!?，,]{0,6}语音/.test(value);
+    if (asksTextForAgent) return false;
+    const patterns = [
+      // 你能用语音回复 / 你可以发语音吗
+      /(?:你|千变)[^。！？!?，,]{0,8}(?:用|发|回|说|讲|读|念)[^。！？!?，,]{0,6}语音/,
+      // 发语音给我 / 用语音说
+      /(?:用|发)(?:个|条|一段)?语音(?:回复|回答|回我|给我|说|讲|读|念)/,
+      // 语音回复我
+      /语音(?:回复|回答|回我|说给|说一|讲给)/,
+      /(?:说|读|念)给我听/,
+      /(?:想|要)听(?:你)?说/,
+      // 给我发条语音
+      /(?:给我|帮我|替我)[^。！？!?，,]{0,4}(?:发|用)[^。！？!?，,]{0,4}语音/,
+      /(?:听|听听)(?:你|千变)的?声音/,
+      /voice\s*(?:reply|message)/i,
+    ];
+    return patterns.some((pattern) => pattern.test(value));
+  }
+
+  function voiceReplyEligible(text, forced = false) {
+    const value = String(text || "").trim();
+    if (!value || value.length < 2) return false;
+    const limit = forced
+      ? 1000
+      : state.voiceReplyMode === "always"
+        ? 300
+        : 160;
+    if (value.length > limit) return false;
+    if (value.includes("```") || /https?:\/\//i.test(value)) return false;
+    if (value.split("\n").length > (forced ? 14 : 6)) return false;
+    if (/工具调用|正在生成|失败|异常/.test(value)) return false;
+    return true;
+  }
+
+  async function maybeSpeakAssistantReply(text, options = {}) {
+    const forced = !!state.voiceReplyForce;
+    const agentVoice = options.agentVoice === true;
+    const always = state.voiceReplyMode === "always";
+    if (!api) return;
+    if (state.voiceReplyMode === "text" && !forced) return;
+    if (!forced && !agentVoice && !always) return;
+    if (forced && Date.now() - state.voiceReplyPendingAt > 3 * 60 * 1000) {
+      state.voiceReplyPending = false;
+      state.voiceReplyForce = false;
+      return;
+    }
+    if (!voiceReplyEligible(text, forced)) {
+      state.voiceReplyPending = false;
+      state.voiceReplyForce = false;
+      if (forced) {
+        showToast("这段内容比较长，先用文字说清楚", "text");
+      }
+      return;
+    }
+    const value = String(text || "").trim();
+    if (findVoiceMeta(value, "assistant")) {
+      state.voiceReplyPending = false;
+      state.voiceReplyForce = false;
+      return;
+    }
+    state.voiceReplyPending = false;
+    state.voiceReplyForce = false;
+    state.voiceReplyPreparing = value;
+    try {
+      const data = await api.speakText({ text: value });
+      if (!data?.audioBase64) {
+        if (state.voiceReplyPreparing === value) state.voiceReplyPreparing = "";
+        renderPhone();
+        updateIcons();
+        return;
+      }
+      const key = `tts-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const blob = base64ToBlob(
+        data.audioBase64,
+        data.mimeType || "audio/mpeg",
+      );
+      await saveVoiceBlob(key, blob);
+      registerVoiceMeta({
+        key,
+        text: value,
+        durationMs: data.durationMs || Math.max(1200, value.length * 220),
+        role: "assistant",
+        createdAt: new Date().toISOString(),
+      });
+      if (state.voiceReplyPreparing === value) state.voiceReplyPreparing = "";
+      renderPhone();
+      updateIcons();
+    } catch (error) {
+      console.warn("voice reply failed", error);
+      if (state.voiceReplyPreparing === value) state.voiceReplyPreparing = "";
+      renderPhone();
+      updateIcons();
+      if (forced) {
+        showToast("语音暂时发不出来，先用文字回你", "circle-alert");
+      }
+    }
+  }
+
+  function base64ToBlob(base64, mimeType) {
+    const raw = atob(String(base64 || ""));
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+    return new Blob([bytes], { type: mimeType || "audio/mp4" });
+  }
+
+  function openVoiceDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("当前环境不支持本地语音存储"));
+        return;
+      }
+      const request = indexedDB.open("qianbian-voice", 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains("blobs")) {
+          request.result.createObjectStore("blobs");
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("语音存储打开失败"));
+    });
+  }
+
+  async function saveVoiceBlob(key, blob) {
+    const db = await openVoiceDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("blobs", "readwrite");
+      tx.objectStore("blobs").put(blob, key);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("语音保存失败"));
+    });
+    db.close();
+  }
+
+  async function getVoiceBlob(key) {
+    const db = await openVoiceDb();
+    const blob = await new Promise((resolve, reject) => {
+      const tx = db.transaction("blobs", "readonly");
+      const request = tx.objectStore("blobs").get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("语音读取失败"));
+    });
+    db.close();
+    return blob;
+  }
+
+  async function deleteVoiceBlob(key) {
+    try {
+      const db = await openVoiceDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("blobs", "readwrite");
+        tx.objectStore("blobs").delete(key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("语音删除失败"));
+      });
+      db.close();
+    } catch {}
+  }
+
+  function voiceMetaByKey(key) {
+    return state.voiceMeta.find((item) => item.key === key) || null;
+  }
+
+  function updateVoicePlaybackUi() {
+    const audio = state.voicePlaying;
+    const activeKey = state.voicePlayingKey;
+    document.querySelectorAll("[data-voice-play]").forEach((bar) => {
+      const key = bar.dataset.voicePlay || "";
+      const meta = voiceMetaByKey(key);
+      const active = Boolean(audio && activeKey === key);
+      const playing = Boolean(active && !audio.paused && !audio.ended);
+      bar.classList.toggle("is-playing", playing);
+      bar.classList.toggle("is-paused", Boolean(active && !playing));
+      const duration =
+        active && Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : Math.max(0.1, Number(meta?.durationMs || 0) / 1000);
+      const current = active
+        ? Math.min(Number(audio.currentTime) || 0, duration)
+        : 0;
+      bar.style.setProperty("--voice-progress", String(current / duration));
+      const time = bar.querySelector("[data-voice-time]");
+      if (time) {
+        time.textContent = formatVoiceDuration(
+          active && current > 0 ? current * 1000 : meta?.durationMs || 0,
+        );
+      }
+    });
+  }
+
+  function stopVoicePlayback() {
+    state.voicePlaybackSeq += 1;
+    const audio = state.voicePlaying;
+    if (audio) {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {}
+      if (audio.__qbUrl) {
+        URL.revokeObjectURL(audio.__qbUrl);
+        audio.__qbUrl = "";
+      }
+    }
+    state.voicePlaying = null;
+    state.voicePlayingKey = "";
+    updateVoicePlaybackUi();
+  }
+
+  async function ensureVoiceAudio(key) {
+    if (state.voicePlaying && state.voicePlayingKey === key) {
+      return state.voicePlaying;
+    }
+    stopVoicePlayback();
+    const playbackSeq = state.voicePlaybackSeq;
+    const blob = await getVoiceBlob(key);
+    if (state.voicePlaybackSeq !== playbackSeq) return null;
+    if (!blob) {
+      showToast("这条语音不在本机，无法播放", "circle-alert");
+      return null;
+    }
+    const meta = voiceMetaByKey(key);
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.__qbUrl = url;
+    audio.__qbKey = key;
+    audio.playbackRate = Math.max(
+      0.5,
+      Math.min(2, Number(meta?.playbackRate) || 1),
+    );
+    state.voicePlaying = audio;
+    state.voicePlayingKey = key;
+    audio.__qbSeq = state.voicePlaybackSeq;
+    audio.addEventListener("timeupdate", () => {
+      if (state.voicePlaying === audio) updateVoicePlaybackUi();
+    });
+    audio.addEventListener("play", updateVoicePlaybackUi);
+    audio.addEventListener("pause", updateVoicePlaybackUi);
+    audio.addEventListener("loadedmetadata", updateVoicePlaybackUi);
+    audio.addEventListener("ended", () => {
+      if (state.voicePlaying !== audio) return;
+      audio.currentTime = 0;
+      updateVoicePlaybackUi();
+    });
+    updateVoicePlaybackUi();
+    return audio;
+  }
+
+  async function playVoiceMessage(key) {
+    try {
+      if (state.voicePlayingKey === key && state.voicePlaying) {
+        if (state.voicePlaying.paused) {
+          await state.voicePlaying.play();
+        } else {
+          state.voicePlaying.pause();
+        }
+        updateVoicePlaybackUi();
+        return;
+      }
+      const audio = await ensureVoiceAudio(key);
+      if (!audio || state.voicePlaybackSeq !== audio.__qbSeq) return;
+      await audio.play();
+      updateVoicePlaybackUi();
+    } catch (error) {
+      showToast(error.message || "播放失败", "circle-alert");
+    }
+  }
+
+  async function seekVoiceMessage(key, ratio) {
+    try {
+      const active = state.voicePlayingKey === key && state.voicePlaying;
+      const wasPlaying = Boolean(active && !state.voicePlaying.paused);
+      const audio = active ? state.voicePlaying : await ensureVoiceAudio(key);
+      if (!audio || state.voicePlaybackSeq !== audio.__qbSeq) return;
+      if (audio.readyState < 1) {
+        await new Promise((resolve) => {
+          const timer = window.setTimeout(resolve, 700);
+          audio.addEventListener(
+            "loadedmetadata",
+            () => {
+              window.clearTimeout(timer);
+              resolve();
+            },
+            { once: true },
+          );
+        });
+      }
+      const duration =
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : Math.max(0.1, Number(voiceMetaByKey(key)?.durationMs || 0) / 1000);
+      audio.currentTime = Math.max(0, Math.min(1, ratio)) * duration;
+      if (wasPlaying && audio.paused) {
+        await audio.play();
+      }
+      updateVoicePlaybackUi();
+    } catch {}
+  }
+
+  async function setVoicePlaybackRate(key, rate) {
+    const value = Math.max(0.5, Math.min(2, Number(rate) || 1));
+    const voice = voiceMetaByKey(key);
+    if (voice) {
+      voice.playbackRate = value;
+      persistVoiceMeta();
+    }
+    if (state.voicePlayingKey === key && state.voicePlaying) {
+      state.voicePlaying.playbackRate = value;
+    }
+    document
+      .querySelectorAll(`[data-voice-speed][data-voice-key="${CSS.escape(key)}"]`)
+      .forEach((button) => {
+        button.classList.toggle(
+          "is-active",
+          Number(button.dataset.voiceSpeed) === value,
+        );
+      });
+    showToast(`播放速度 ${value}x`, "gauge");
+  }
+
+  function voiceNotePlugin() {
+    return window.Capacitor?.Plugins?.VoiceNote || null;
+  }
+
+  function createVoiceNoteOverlay() {
+    removeVoiceNoteOverlay();
+    const layer = document.createElement("div");
+    layer.className = "voice-note-layer";
+    layer.innerHTML = `
+      <div class="voice-note-card" role="dialog" aria-modal="true" aria-label="语音消息">
+        <div class="voice-note-wave" aria-hidden="true">
+          ${Array.from({ length: 13 }, (_, index) => `<i style="--bar:${6 + ((index * 5) % 20)}px"></i>`).join("")}
+        </div>
+        <div class="voice-note-head">
+          <span class="voice-note-dot"></span>
+          <span data-voice-note-status>正在录音</span>
+          <strong data-voice-note-time>0:00</strong>
+        </div>
+        <p class="voice-note-hint" data-voice-note-hint>松开发送 · 上滑选择</p>
+      </div>
+      <div class="voice-note-choices" aria-hidden="true">
+        <div class="voice-note-choice cancel" data-choice="cancel">
+          ${icon("x")}
+          <span><strong>取消</strong><small>松手取消</small></span>
+        </div>
+        <div class="voice-note-choice transcribe" data-choice="transcribe">
+          ${icon("text-cursor-input")}
+          <span><strong>转文字</strong><small>松手转文字</small></span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(layer);
+    state.voiceNoteOverlay = layer;
+    updateIcons(layer);
+  }
+
+  function updateVoiceNoteOverlay(action = "send", sliding = false, status = "") {
+    const layer = state.voiceNoteOverlay;
+    if (!layer) return;
+    layer.classList.toggle("is-sliding", Boolean(sliding));
+    layer.classList.toggle("is-processing", Boolean(status));
+    layer.dataset.action = action;
+    layer.querySelectorAll("[data-choice]").forEach((element) => {
+      element.classList.toggle(
+        "is-active",
+        sliding && element.dataset.choice === action,
+      );
+    });
+    const statusEl = layer.querySelector("[data-voice-note-status]");
+    if (statusEl && status) statusEl.textContent = status;
+    const hint = layer.querySelector("[data-voice-note-hint]");
+    if (hint) {
+      hint.textContent = !sliding
+        ? "松开发送 · 上滑选择"
+        : action === "transcribe"
+          ? "松开转成文字"
+          : action === "cancel"
+            ? "松开取消"
+            : "松开发送";
+    }
+  }
+
+  function removeVoiceNoteOverlay() {
+    if (state.voiceNoteTimer) {
+      clearInterval(state.voiceNoteTimer);
+      state.voiceNoteTimer = 0;
+    }
+    if (state.voiceNoteOverlay) {
+      const layer = state.voiceNoteOverlay;
+      state.voiceNoteOverlay = null;
+      layer.classList.add("is-exiting");
+      window.setTimeout(() => layer.remove(), 160);
+    }
+  }
+
+  async function transcribeVoiceNote(base64, mimeType, durationMs) {
+    if (!api) throw new Error("语音服务未连接");
+    const data = await api.transcribeVoice({
+      audioBase64: base64,
+      mimeType,
+      durationMs,
+    });
+    const text = String(data?.text || "").trim();
+    if (!text) throw new Error("没有听清，请再说一遍");
+    return text;
+  }
+
+  function resizeComposerInput(input = document.getElementById("chat-input")) {
+    if (!input) return;
+    const styles = window.getComputedStyle(input);
+    const lineHeight = Number.parseFloat(styles.lineHeight) || 23;
+    input.style.paddingTop = "4px";
+    input.style.paddingBottom = "4px";
+    input.style.height = "auto";
+    const singleLine = !input.value || input.value.indexOf("\n") < 0;
+    const contentHeight = Math.max(
+      0,
+      input.scrollHeight - 8,
+    );
+    if (singleLine && (!input.value || contentHeight <= lineHeight * 1.2)) {
+      input.style.paddingTop = "7px";
+      input.style.paddingBottom = "7px";
+      input.style.height = "38px";
+      input.style.overflowY = "hidden";
+      return;
+    }
+    const maxHeight = Math.round(lineHeight * 3 + 8);
+    const nextHeight = Math.min(input.scrollHeight, maxHeight);
+    input.style.height = `${nextHeight}px`;
+    input.style.overflowY = input.scrollHeight > maxHeight ? "auto" : "hidden";
+  }
+
+  function insertVoiceNoteText(text) {
+    const input = document.getElementById("chat-input");
+    if (input) {
+      input.value = text;
+      state.chatDraft = text;
+      input
+        .closest(".composer-input-wrap")
+        ?.classList.toggle("has-text", Boolean(text));
+      input.focus();
+      resizeComposerInput(input);
+    }
+  }
+
+  function bindVoiceNoteHold(button, options = {}) {
+    const startDelay = Math.max(0, Number(options.delay) || 0);
+    const onTap = typeof options.onTap === "function" ? options.onTap : null;
+    let active = false;
+    let action = "send";
+    let sliding = false;
+    let startX = 0;
+    let startY = 0;
+    let startedAt = 0;
+    let pointerId = null;
+    let suppressClick = false;
+
+    const detachWindow = () => {
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerCancel, true);
+    };
+
+    const reset = () => {
+      active = false;
+      sliding = false;
+      action = "send";
+      pointerId = null;
+      detachWindow();
+      state.voiceNoteActive = false;
+      document.documentElement.classList.remove("is-voice-holding");
+      removeVoiceNoteOverlay();
+    };
+
+    const updateFromPoint = (x, y) => {
+      const dy = startY - y;
+      const dx = x - startX;
+      const nextSliding = dy > 44;
+      // 与参考交互一致：左边取消，右边转文字；阈值放宽，减少“滑了但没选中”。
+      const nextAction = !nextSliding
+        ? "send"
+        : dx < -26
+          ? "cancel"
+          : dx > 26
+            ? "transcribe"
+            : "send";
+      if (nextSliding !== sliding) {
+        if (navigator.vibrate) navigator.vibrate(10);
+      } else if (nextAction !== action && nextAction !== "send") {
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+      sliding = nextSliding;
+      action = nextAction;
+      updateVoiceNoteOverlay(action, sliding);
+    };
+
+    const begin = async () => {
+      if (active) return;
+      const plugin = voiceNotePlugin();
+      if (!plugin) {
+        showToast("仅 Android App 支持语音消息", "circle-alert");
+        return;
+      }
+      // 开始录音前先停掉 Agent 正在播报的语音，避免被麦克风录进去。
+      stopVoicePlayback();
+      active = true;
+      sliding = false;
+      action = "send";
+      startedAt = Date.now();
+      state.voiceNoteActive = true;
+      state.voiceNoteStartedAt = startedAt;
+      document.documentElement.classList.add("is-voice-holding");
+      createVoiceNoteOverlay();
+      window.addEventListener("pointermove", onPointerMove, {
+        capture: true,
+        passive: false,
+      });
+      window.addEventListener("pointerup", onPointerUp, {
+        capture: true,
+        passive: false,
+      });
+      window.addEventListener("pointercancel", onPointerCancel, {
+        capture: true,
+        passive: false,
+      });
+      state.voiceNoteTimer = setInterval(() => {
+        const time = state.voiceNoteOverlay?.querySelector("[data-voice-note-time]");
+        if (time) time.textContent = formatVoiceDuration(Date.now() - startedAt);
+      }, 120);
+      try {
+        await plugin.start();
+      } catch (error) {
+        reset();
+        showToast(error.message || "录音启动失败", "circle-alert");
+      }
+    };
+
+    const onPointerDown = (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      if (active) return;
+      const plugin = voiceNotePlugin();
+      if (!plugin) {
+        showToast("仅 Android App 支持语音消息", "circle-alert");
+        return;
+      }
+      // 手指一按下就停播，避免长按判定期间的声音被录进去。
+      stopVoicePlayback();
+      event.preventDefault();
+      event.stopPropagation();
+      startX = event.clientX;
+      startY = event.clientY;
+      pointerId = event.pointerId;
+      if (!startDelay) {
+        suppressClick = true;
+        begin();
+        return;
+      }
+      let pendingTimer = 0;
+      const cleanupPending = () => {
+        if (pendingTimer) {
+          clearTimeout(pendingTimer);
+          pendingTimer = 0;
+        }
+        window.removeEventListener("pointermove", pendingMove, true);
+        window.removeEventListener("pointerup", pendingUp, true);
+        window.removeEventListener("pointercancel", pendingCancel, true);
+      };
+      const pendingMove = (moveEvent) => {
+        // 给轻微手抖留余量；只有明显滑动才当成滚动，取消长按。
+        if (
+          Math.abs(moveEvent.clientX - startX) > 18 ||
+          Math.abs(moveEvent.clientY - startY) > 18
+        ) {
+          cleanupPending();
+        }
+      };
+      const pendingUp = () => {
+        cleanupPending();
+      };
+      const pendingCancel = () => {
+        cleanupPending();
+      };
+      window.addEventListener("pointermove", pendingMove, true);
+      window.addEventListener("pointerup", pendingUp, true);
+      window.addEventListener("pointercancel", pendingCancel, true);
+      pendingTimer = window.setTimeout(() => {
+        cleanupPending();
+        suppressClick = true;
+        begin();
+      }, startDelay);
+    };
+
+    const onPointerMove = (event) => {
+      if (!active) return;
+      event.preventDefault();
+      updateFromPoint(event.clientX, event.clientY);
+    };
+
+    const onPointerUp = async (event) => {
+      if (!active) return;
+      event.preventDefault();
+      detachWindow();
+      const finalAction = action;
+      const durationMs = Date.now() - startedAt;
+      const plugin = voiceNotePlugin();
+      active = false;
+      state.voiceNoteActive = false;
+      if (state.voiceNoteTimer) {
+        clearInterval(state.voiceNoteTimer);
+        state.voiceNoteTimer = 0;
+      }
+      if (!plugin) {
+        reset();
+        return;
+      }
+      if (finalAction === "cancel") {
+        try {
+          await plugin.cancel();
+        } catch {}
+        reset();
+        return;
+      }
+      updateVoiceNoteOverlay(
+        finalAction,
+        true,
+        finalAction === "transcribe" ? "正在转成文字…" : "正在发送…",
+      );
+      let result = null;
+      try {
+        result = await plugin.stop();
+      } catch (error) {
+        reset();
+        showToast(error.message || "录音失败", "circle-alert");
+        return;
+      }
+      if (!result?.base64 || durationMs < 800) {
+        reset();
+        showToast("说话时间太短", "info");
+        return;
+      }
+      try {
+        const text = await transcribeVoiceNote(
+          result.base64,
+          result.mimeType,
+          result.durationMs || durationMs,
+        );
+        if (finalAction === "transcribe") {
+          reset();
+          insertVoiceNoteText(text);
+          showToast("已转成文字，可编辑后发送", "text-cursor-input");
+          return;
+        }
+        updateVoiceNoteOverlay("send", true, "正在发送…");
+        const key = `vn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        try {
+          await saveVoiceBlob(key, base64ToBlob(result.base64, result.mimeType));
+        } catch {}
+        registerVoiceMeta({
+          key,
+          text,
+          durationMs: result.durationMs || durationMs,
+          role: "user",
+          createdAt: new Date().toISOString(),
+        });
+        reset();
+        insertVoiceNoteText(text);
+        await handleSendMessage({ bypassPhone: true });
+        // 用户发语音不代表一定要收到语音；由 Agent 决定这次用文字还是语音回复。
+        const meta = state.voiceMeta.find((item) => item.key === key);
+        if (meta) {
+          meta.sessionId = state.backendSessionId || "";
+          persistVoiceMeta();
+        }
+      } catch (error) {
+        reset();
+        showToast(error.message || "语音发送失败", "circle-alert");
+      }
+    };
+
+    const onPointerCancel = async () => {
+      if (!active) return;
+      const plugin = voiceNotePlugin();
+      active = false;
+      state.voiceNoteActive = false;
+      detachWindow();
+      try {
+        await plugin?.cancel?.();
+      } catch {}
+      reset();
+    };
+
+    button.addEventListener("pointerdown", onPointerDown);
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
+      onTap?.();
+    });
+  }
+
+  function openVoiceActionSheet(voice) {
+    closeVoiceActionSheet();
+    const layer = document.createElement("div");
+    layer.className = "voice-action-layer";
+    layer.innerHTML = `
+      <button class="voice-action-scrim" data-voice-action-close type="button" aria-label="关闭"></button>
+      <section class="voice-action-sheet" role="dialog" aria-modal="true" aria-label="语音操作">
+        <div class="voice-action-head">
+          <div>
+            <strong>语音 ${formatVoiceDuration(voice.durationMs)}</strong>
+            <span>${escapeHtml((voice.text || "").slice(0, 48))}${(voice.text || "").length > 48 ? "…" : ""}</span>
+          </div>
+          <button class="voice-action-x" data-voice-action-close type="button" aria-label="关闭">${icon("x")}</button>
+        </div>
+        <div class="voice-speed-row">
+          <span>播放速度</span>
+          <div class="voice-speed-options">
+            ${[0.5, 1, 1.5, 2]
+              .map(
+                (rate) => `
+                  <button
+                    class="voice-speed-option ${Number(voice.playbackRate || 1) === rate ? "is-active" : ""}"
+                    data-voice-action="speed"
+                    data-voice-key="${escapeHtml(voice.key)}"
+                    data-voice-speed="${rate}"
+                    type="button"
+                  >${rate}x</button>
+                `,
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="voice-action-grid">
+          <button class="voice-action-item" data-voice-action="transcribe" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("text-cursor-input")}<strong>${voice.showText ? "收起文字" : "转文字"}</strong>
+          </button>
+          <button class="voice-action-item is-lavender" data-voice-action="translate" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("languages")}<strong>翻译</strong>
+          </button>
+          <button class="voice-action-item is-lavender" data-voice-action="search" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("search")}<strong>搜一搜</strong>
+          </button>
+          <button class="voice-action-item" data-voice-action="reminder" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("bell")}<strong>设成提醒</strong>
+          </button>
+          <button class="voice-action-item" data-voice-action="pin" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("pin")}<strong>${voice.pinned ? "取消置顶" : "置顶"}</strong>
+          </button>
+          <button class="voice-action-item" data-voice-action="favorite" data-voice-key="${escapeHtml(voice.key)}" type="button">
+            ${icon("star")}<strong>${voice.favorite ? "取消收藏" : "收藏"}</strong>
+          </button>
+        </div>
+        <div class="voice-action-danger">
+          <button data-voice-action="remove" data-voice-key="${escapeHtml(voice.key)}" type="button">移除语音（保留文字）</button>
+        </div>
+      </section>
+    `;
+    layer.addEventListener("click", (event) => {
+      if (event.target.closest("[data-voice-action-close]")) {
+        closeVoiceActionSheet();
+      }
+    });
+    document.body.appendChild(layer);
+    updateIcons(layer);
+  }
+
+  function closeVoiceActionSheet() {
+    document.querySelector(".voice-action-layer")?.remove();
+  }
+
+  function sendVoicePrompt(voice, mode) {
+    const text = String(voice?.text || "").trim();
+    if (!text) return;
+    const isChinese = /[一-龥]/.test(text);
+    const prompt =
+      mode === "translate"
+        ? `请把下面这段语音内容翻译成${isChinese ? "英文" : "中文"}，只输出译文：\n${text}`
+        : `请帮我联网搜一下下面这段语音里提到的内容，给出简要摘要和来源链接；没有可靠结果就直说。\n语音内容：${text}`;
+    closeVoiceActionSheet();
+    const input = document.getElementById("chat-input");
+    if (!input) return;
+    input.value = prompt;
+    state.chatDraft = prompt;
+    showToast(
+      mode === "translate"
+        ? `已请千变翻译成${isChinese ? "英文" : "中文"}`
+        : "已请千变去搜索",
+      mode === "translate" ? "languages" : "search",
+    );
+    handleSendMessage({ bypassPhone: true });
+  }
+
+  async function removeVoiceMeta(key) {
+    const voice = state.voiceMeta.find((item) => item.key === key);
+    if (!voice) return;
+    state.voiceMeta = state.voiceMeta.filter((item) => item.key !== key);
+    persistVoiceMeta();
+    await deleteVoiceBlob(key);
+    closeVoiceActionSheet();
+    showToast("已移除语音条，文字保留", "trash-2");
+    renderPhone();
+    updateIcons();
+  }
+
+  function handleVoiceAction(action, key, value = "") {
+    const voice = state.voiceMeta.find((item) => item.key === key);
+    if (!voice) {
+      closeVoiceActionSheet();
+      return;
+    }
+    if (action === "speed") {
+      setVoicePlaybackRate(key, value);
+      return;
+    }
+    if (action === "transcribe") {
+      voice.showText = !voice.showText;
+      persistVoiceMeta();
+      closeVoiceActionSheet();
+      renderPhone();
+      updateIcons();
+      return;
+    }
+    if (action === "pin") {
+      voice.pinned = !voice.pinned;
+      persistVoiceMeta();
+      closeVoiceActionSheet();
+      showToast(voice.pinned ? "已置顶这条语音" : "已取消置顶", "pin");
+      renderPhone();
+      updateIcons();
+      return;
+    }
+    if (action === "favorite") {
+      voice.favorite = !voice.favorite;
+      persistVoiceMeta();
+      closeVoiceActionSheet();
+      showToast(voice.favorite ? "已收藏这条语音" : "已取消收藏", "star");
+      renderPhone();
+      updateIcons();
+      return;
+    }
+    if (action === "reminder") {
+      closeVoiceActionSheet();
+      const input = document.getElementById("chat-input");
+      if (input) {
+        input.value = `帮我设一个提醒：${voice.text}`;
+        state.chatDraft = input.value;
+        input.focus();
+      }
+      showToast("可以补充时间后发送", "bell");
+      return;
+    }
+    if (action === "translate" || action === "search") {
+      sendVoicePrompt(voice, action);
+      return;
+    }
+    if (action === "remove") {
+      removeVoiceMeta(key);
+    }
+  }
+
+  function bindVoiceLongPress(button) {
+    const key = button.dataset.voiceKey || button.dataset.voicePlay;
+    if (!key) return;
+    let timer = 0;
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let touchMoved = false;
+    let lastTouchX = 0;
+    const clear = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = 0;
+      }
+    };
+    const seekRatioAt = (clientX) => {
+      const wave = button.querySelector(".voice-message-wave");
+      const rect = (wave || button).getBoundingClientRect();
+      if (!rect.width) return 0;
+      return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    };
+    button.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") return;
+      if (event.button !== undefined && event.button !== 0) return;
+      startX = event.clientX;
+      startY = event.clientY;
+      dragging = false;
+      clear();
+      timer = setTimeout(() => {
+        timer = 0;
+        state.lastVoiceLongPressAt = Date.now();
+        if (navigator.vibrate) navigator.vibrate(15);
+        const voice = state.voiceMeta.find((item) => item.key === key);
+        if (voice) openVoiceActionSheet(voice);
+      }, 460);
+    });
+    button.addEventListener("pointermove", (event) => {
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.8) {
+        clear();
+        dragging = true;
+        if (state.voicePlayingKey === key) {
+          seekVoiceMessage(key, seekRatioAt(event.clientX));
+        }
+        event.preventDefault();
+      } else if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        clear();
+      }
+    });
+    button.addEventListener("pointerup", (event) => {
+      clear();
+      if (!dragging) return;
+      dragging = false;
+      state.lastVoiceSeekAt = Date.now();
+      seekVoiceMessage(key, seekRatioAt(event.clientX));
+    });
+    button.addEventListener("pointercancel", () => {
+      clear();
+      dragging = false;
+    });
+    button.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      lastTouchX = touch.clientX;
+      touchMoved = false;
+      clear();
+      timer = setTimeout(() => {
+        timer = 0;
+        state.lastVoiceLongPressAt = Date.now();
+        if (navigator.vibrate) navigator.vibrate(15);
+        const voice = state.voiceMeta.find((item) => item.key === key);
+        if (voice) openVoiceActionSheet(voice);
+      }, 460);
+    }, { passive: true });
+    button.addEventListener("touchmove", (event) => {
+      if (!event.touches.length) return;
+      const touch = event.touches[0];
+      lastTouchX = touch.clientX;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.8) {
+        clear();
+        touchMoved = true;
+        if (state.voicePlayingKey === key) {
+          seekVoiceMessage(key, seekRatioAt(touch.clientX));
+        }
+        event.preventDefault();
+      } else if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        clear();
+      }
+    }, { passive: false });
+    button.addEventListener("touchend", () => {
+      clear();
+      if (!touchMoved) return;
+      touchMoved = false;
+      state.lastVoiceSeekAt = Date.now();
+      seekVoiceMessage(key, seekRatioAt(lastTouchX));
+    });
+    button.addEventListener("touchcancel", () => {
+      clear();
+      touchMoved = false;
+    });
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
+  }
+
   function renderChatMessageUser(text, name = "", createdAt = "", status = "") {
     const time = createdAt || status ? formatChatTime(createdAt, status) : "";
+    const voice = findVoiceMeta(text, "user");
+    if (voice) {
+      const seconds = Math.max(1, Math.round(Number(voice.durationMs || 0) / 1000));
+      const width = Math.min(72, Math.max(34, 34 + seconds * 1.1));
+      return `
+        <div class="user-message voice-user-message">
+          <button
+            class="voice-message-bar ${voice.pinned ? "is-pinned" : ""}"
+            data-voice-play="${escapeHtml(voice.key)}"
+            data-voice-key="${escapeHtml(voice.key)}"
+            type="button"
+            style="width:${width}%"
+            aria-label="语音 ${formatVoiceDuration(voice.durationMs)}，点击播放；长按操作"
+          >
+            <span class="voice-message-play">
+              <span class="voice-message-icon-play">${icon("play")}</span>
+              <span class="voice-message-icon-pause">${icon("pause")}</span>
+            </span>
+            <span class="voice-message-wave" aria-hidden="true">
+              ${Array.from({ length: 9 }, (_, index) => `<i style="--bar:${4 + ((index * 7) % 12)}px"></i>`).join("")}
+              <span class="voice-message-cursor"></span>
+            </span>
+            <span class="voice-message-duration" data-voice-time>${formatVoiceDuration(voice.durationMs)}</span>
+            ${voice.pinned ? `<span class="voice-message-pin">${icon("pin")}</span>` : ""}
+          </button>
+          ${
+            voice.showText
+              ? `<span class="voice-message-transcript is-visible">${escapeHtml(text)}</span>`
+              : `<span class="voice-message-transcript" hidden>${escapeHtml(text)}</span>`
+          }
+          ${time ? `<time class="message-time">${escapeHtml(time)}</time>` : ""}
+        </div>
+      `;
+    }
     return `
       <div class="user-message">
         <div class="user-bubble">
@@ -3390,18 +5116,57 @@
   }
 
   function renderChatMessageAssistant(page, options = {}) {
+    const voice = findVoiceMeta(options.copyText, "assistant");
+    const voiceSeconds = voice
+      ? Math.max(1, Math.round(Number(voice.durationMs || 0) / 1000))
+      : 0;
+    const voiceWidth = voice
+      ? Math.min(72, Math.max(34, 34 + voiceSeconds * 1.1))
+      : 0;
+    const voicePreparing =
+      !voice &&
+      state.voiceReplyPreparing &&
+      options.copyText === state.voiceReplyPreparing;
     return `
-      <div class="assistant-message" data-message-item-id="${escapeHtml(options.itemId || "")}" data-message-text="${escapeHtml(options.copyText || "")}">
+      <div class="assistant-message ${voice ? "assistant-voice-message" : ""}" data-message-item-id="${escapeHtml(options.itemId || "")}" data-message-text="${escapeHtml(options.copyText || "")}">
         <div class="assistant-meta">
           <span class="assistant-avatar">${icon(options.avatar || "sparkles")}</span>
           <strong>${escapeHtml(options.name || "千变")}</strong>
           <span>${escapeHtml(options.time || "刚刚")}</span>
           ${state.agentTraining >= AFFINITY_MAX ? '<span class="agent-human-badge">契合</span>' : ""}
         </div>
-        <div class="assistant-text">
-          ${options.content || ""}
-          ${options.tool || ""}
-        </div>
+        ${
+          voice
+            ? `
+              <button
+                class="voice-message-bar is-assistant ${voice.pinned ? "is-pinned" : ""}"
+                data-voice-play="${escapeHtml(voice.key)}"
+                data-voice-key="${escapeHtml(voice.key)}"
+                type="button"
+                style="width:${voiceWidth}%"
+                aria-label="千变语音 ${formatVoiceDuration(voice.durationMs)}，点击播放；长按操作"
+              >
+                <span class="voice-message-play">
+                  <span class="voice-message-icon-play">${icon("play")}</span>
+                  <span class="voice-message-icon-pause">${icon("pause")}</span>
+                </span>
+                <span class="voice-message-wave" aria-hidden="true">
+                  ${Array.from({ length: 9 }, (_, index) => `<i style="--bar:${4 + ((index * 7) % 12)}px"></i>`).join("")}
+                  <span class="voice-message-cursor"></span>
+                </span>
+                <span class="voice-message-duration" data-voice-time>${formatVoiceDuration(voice.durationMs)}</span>
+                ${voice.pinned ? `<span class="voice-message-pin">${icon("pin")}</span>` : ""}
+              </button>
+              ${
+                voice.showText
+                  ? `<span class="voice-message-transcript is-visible">${escapeHtml(options.copyText || "")}</span>`
+                  : `<span class="voice-message-transcript" hidden>${escapeHtml(options.copyText || "")}</span>`
+              }
+            `
+            : voicePreparing
+              ? `<div class="voice-preparing" role="status"><span class="voice-preparing-wave" aria-hidden="true"><i></i><i></i><i></i></span>正在准备语音…</div>`
+              : `<div class="assistant-text">${options.content || ""}${options.tool || ""}</div>`
+        }
         <div class="message-actions">
           <button class="message-action" data-action="copy-message" type="button" aria-label="复制">${icon("copy")}</button>
           <button class="message-action" data-action="quote-message" type="button" aria-label="引用">${icon("quote")}</button>
@@ -3620,6 +5385,10 @@
 
   function renderBackendConversation() {
     const turns = window.QianbianTimeline.group(state.backendTimeline);
+    const activeSession = state.backendSessions.find(
+      (session) => session.id === state.backendSessionId,
+    );
+    const isCareConversation = activeSession?.name === "千变的关心";
     let lastDay = "";
     const messages = turns
       .map((turn) => {
@@ -3654,7 +5423,9 @@
           .map((item) =>
             renderChatMessageAssistant(null, {
               itemId: item.itemId,
-              content: renderBackendMarkdown(item.text),
+              content: isCareConversation
+                ? renderCareDigestContent(item.text)
+                : renderBackendMarkdown(item.text),
               copyText: item.text,
               time: formatChatTime(item.createdAt, item.status),
             }),
@@ -4035,7 +5806,7 @@
       )
       .join("");
     return `
-      <section class="mobile-devices-screen" role="dialog" aria-modal="true" aria-label="我的设备">
+      <section class="mobile-devices-screen ${state.overlaySettled?.devices ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="我的设备">
         <header class="mobile-devices-head">
           <button data-action="close-devices" type="button" aria-label="关闭我的设备">${icon(
             "chevron-left",
@@ -4144,186 +5915,14 @@
     if (state.backendChatActive) {
       return renderBackendConversation();
     }
-    const mode = page.mode || "active";
-    let messages = "";
-
-    if (mode === "running" || mode === "approval" || mode === "question") {
-      messages += renderChatMessageUser("把手机上的 千变 所有 UI 界面做成 HTML，放在电脑上演示。");
-      messages += `
-        <div class="thinking-pill">
-          <span class="thinking-dots"><span></span><span></span><span></span></span>
-          ${mode === "approval" ? "等待你的确认" : mode === "question" ? "等待你的回答" : "正在执行页面检查"}
+    return `
+      <div class="chat-empty">
+        <div class="new-chat-slogan">
+          <h1>还没有对话</h1>
+          <p class="slogan-note">连接千变后，你们聊过的内容会出现在这里。先打声招呼吧。</p>
         </div>
-      `;
-      messages += renderChatMessageAssistant(page, {
-        content:
-          "<p>我已经按真实页面结构整理了目录，正在检查页面引用、手机内导航和弹层状态。</p>",
-        tool: renderToolCard("check-pages --all", mode === "running" ? "运行中" : "完成", [
-          `✓ ${visiblePages.length} 个可用页面`,
-          "✓ 328 个导航引用",
-          "✓ 12 个底部面板",
-          "→ Playwright 布局检查",
-        ]),
-      });
-      if (mode === "approval") {
-        messages += `
-          <div class="approval-card">
-            <div class="approval-head">${icon("shield-alert")}需要确认</div>
-            <p>允许在本地工作区运行 <span class="inline-code">npm run check:ui</span> 并写入截图文件？</p>
-            <div class="approval-actions">
-              <button class="allow" data-toast="已允许并继续执行" type="button">允许</button>
-              <button class="reject" data-toast="已拒绝执行" type="button">拒绝</button>
-            </div>
-          </div>
-        `;
-      }
-      if (mode === "question") {
-        messages += `
-          <div class="question-card">
-            <strong>演示优先覆盖哪些尺寸？</strong>
-            <p>可以多选；后续仍可在检查器中切换。</p>
-            <div class="question-options">
-              <button data-toast="已选择 390 × 844" type="button">390 × 844 · 主流手机</button>
-              <button data-toast="已选择 430 × 932" type="button">430 × 932 · 大屏手机</button>
-              <button data-toast="已选择 360 × 780" type="button">360 × 780 · 紧凑手机</button>
-            </div>
-          </div>
-        `;
-      }
-    } else if (mode === "bot") {
-      messages += renderChatMessageAssistant(page, {
-        name: page.botName || "Deepy",
-        avatar: "sparkles",
-        content:
-          "<p>早上好。界面复刻的页面目录已经整理好了，要我先跑一遍所有入口，还是先精修对话与设置主流程？</p>",
-      });
-      messages += renderChatMessageUser("先把所有入口都跑通。", "你");
-      messages += renderChatMessageAssistant(page, {
-        name: page.botName || "Deepy",
-        avatar: "sparkles",
-        content:
-          "<p>明白。我会按“启动 → 对话 → 全部功能 → 设置 → 二级页 → 弹层”的顺序检查，并把失败项列出来。</p>",
-        tool: renderToolCard("route-audit", "完成", [
-          `pages: ${visiblePages.length}`,
-          "unreachable: 0",
-          "dead_links: 0",
-          "open_sheets: 12",
-        ]),
-      });
-    } else if (mode === "room") {
-      messages += renderChatMessageUser("今天先把 UI 演示里的所有入口跑一遍。");
-      messages += renderChatMessageAssistant(page, {
-        name: "Deepy",
-        avatar: "sparkles",
-        content: "<p>我负责页面树和导航检查。</p>",
-      });
-      messages += renderChatMessageAssistant(page, {
-        name: "设计搭档",
-        avatar: "palette",
-        content: "<p>我会检查窄屏文字溢出、按钮命中区和主题对比度。</p>",
-      });
-      messages += renderChatMessageAssistant(page, {
-        name: "代码审查员",
-        avatar: "scan-search",
-        content: "<p>最后我统一检查死链、重复 ID 和不可达弹层。</p>",
-      });
-    } else {
-      messages += renderChatMessageUser("把手机上的 千变 所有 UI 界面做成 HTML，放在电脑上演示。");
-      messages += renderChatMessageAssistant(page, {
-        content:
-          "<p>我已经把界面收敛为以 <strong>对话为主</strong> 的交互演示。顶部保留历史记录与技能空间，外观和系统设置收在历史记录右下角。</p><p>当前覆盖启动、对话、技能板块、社区与伙伴、外观、主机与设置。</p>",
-        tool: renderToolCard("build-ui-atlas", "完成", [
-          `✓ ${visibleGroups.length} 个对话延伸分组`,
-          `✓ ${visiblePages.length} 个可用页面`,
-          "✓ 前端状态模拟",
-          "✓ 本地资源，无需服务器",
-        ]),
-      });
-      messages += [
-        {
-          role: "user",
-          text: "长对话与玻璃输入框：请把这一轮多轮对话展开，我想看看消息滚动后输入框的透明度和模糊效果。",
-        },
-        {
-          role: "assistant",
-          time: "10:18",
-          content:
-            "<p>收到。我会保留一段足够长的上下文，让消息区产生真实滚动，同时让输入框固定在底部，方便检查玻璃拟态。</p>",
-        },
-        {
-          role: "user",
-          text: "输入框不要被底部渐变完全遮住，要能透出后面的内容。",
-        },
-        {
-          role: "assistant",
-          time: "10:19",
-          content:
-            "<p>底部会改成半透明渐变，输入框本身使用低不透明背景、高光边框和背景模糊，滚动内容经过时会形成玻璃层次。</p>",
-        },
-        {
-          role: "user",
-          text: "再检查一下长文本、工具卡和多轮消息同时存在时的布局。",
-        },
-        {
-          role: "assistant",
-          time: "10:20",
-          content:
-            "<p>我正在混合用户气泡、助手回复和工具结果，确保滚动区域不会被底部输入框挤压。</p>",
-          tool: renderToolCard("glass-composer-check", "完成", [
-            "✓ 消息区可滚动",
-            "✓ 输入框固定在底部",
-            "✓ 透明层不高于 30%",
-            "✓ 背景模糊已启用",
-          ]),
-        },
-        {
-          role: "user",
-          text: "如果消息很多，最后一条要能自然停在输入框上方。",
-        },
-        {
-          role: "assistant",
-          time: "10:21",
-          content:
-            "<p>消息底部已经预留安全间距，自动滚动到底部时，最后一条内容不会被输入框覆盖。</p>",
-        },
-        {
-          role: "user",
-          text: "再把浅色和深色下的边框都检查一遍。",
-        },
-        {
-          role: "assistant",
-          time: "10:22",
-          content:
-            "<p>边框使用主题文字色的低透明度，外层还有白色高光，因此浅色和深色模式都能保持玻璃边缘。</p>",
-        },
-        {
-          role: "user",
-          text: "现在把最终状态停在对话底部，我要直接看输入框。",
-        },
-        {
-          role: "assistant",
-          time: "10:23",
-          content:
-            "<p>已经准备好。当前消息足够形成长列表，底部输入框保持悬浮，可以直接测试输入和发送。</p>",
-        },
-      ]
-        .map((entry) =>
-          entry.role === "user"
-            ? renderChatMessageUser(entry.text)
-            : renderChatMessageAssistant(page, {
-                time: entry.time,
-                content: entry.content,
-                tool: entry.tool || "",
-              }),
-        )
-        .join("");
-    }
-
-    for (const message of state.chatMessages) {
-      messages += renderChatMessageUser(message);
-    }
-
-    return messages;
+      </div>
+    `;
   }
 
   function renderComposerControls({ embedded = false } = {}) {
@@ -4333,14 +5932,24 @@
     const voiceButton = window.Capacitor?.Plugins?.VoiceChat
       ? `<button class="composer-voice" data-action="voice-toggle" type="button" aria-label="语音对话">${icon("mic")}</button>`
       : "";
+    const holdHint = voiceNotePlugin()
+      ? `<button class="composer-hold-hint" data-composer-hold type="button" aria-label="按住转文字或录音">可按住 转文字</button>`
+      : "";
     return `
       <div class="phone-composer">
         ${leftButton}
-        <textarea class="composer-input" id="chat-input" rows="1" placeholder="发消息给千变">${escapeHtml(
-          state.chatDraft,
-        )}</textarea>
+        <div class="composer-input-wrap ${state.chatDraft ? "has-text" : ""}">
+          <textarea class="composer-input" id="chat-input" rows="1" placeholder="发消息给千变">${escapeHtml(
+            state.chatDraft,
+          )}</textarea>
+          ${holdHint}
+        </div>
         ${voiceButton}
-        <button class="composer-send" data-action="send-message" type="button" aria-label="发送">${icon("arrow-up")}</button>
+        ${
+          state.backendTyping
+            ? `<button class="composer-send is-stop" data-action="stop-generation" type="button" aria-label="停止生成">${icon("square")}</button>`
+            : `<button class="composer-send" data-action="send-message" type="button" aria-label="发送">${icon("arrow-up")}</button>`
+        }
       </div>
     `;
   }
@@ -4396,17 +6005,26 @@
   function conversationHeader({
     leftAttribute = 'data-action="open-history"',
     leftLabel = "对话目录",
+    showBack = false,
+    title = "",
   } = {}) {
     const progress = Math.round(state.agentTraining);
     const isAligned = progress >= AFFINITY_MAX;
     const progressFill = affinityFill(progress);
     return `
       <header class="chat-top new-chat-top unified-conversation-nav">
-        <button class="phone-icon-button ghost conversation-nav-action" ${leftAttribute} type="button" aria-label="${escapeHtml(
-          leftLabel,
-        )}">${conversationNavIcon("history")}</button>
+        <div class="chat-top-left">
+          ${
+            showBack
+              ? `<button class="phone-icon-button ghost conversation-nav-action" data-action="back" type="button" aria-label="返回">${icon("chevron-left")}</button>`
+              : ""
+          }
+          <button class="phone-icon-button ghost conversation-nav-action" ${leftAttribute} type="button" aria-label="${escapeHtml(
+            leftLabel,
+          )}">${conversationNavIcon("history")}</button>
+        </div>
         <button
-          class="top-progress-cluster ${isAligned ? "is-complete" : ""}"
+          class="top-progress-cluster ${isAligned ? "is-complete" : ""} ${title ? "has-title" : ""}"
           style="--agent-progress:${progressFill}%"
           data-action="open-affinity"
           type="button"
@@ -4425,6 +6043,7 @@
               <img src="assets/brand/qianbian-tile.png" alt="千变 Logo" />
             </div>
           </div>
+          ${title ? `<span class="chat-title-text">${escapeHtml(title)}</span>` : ""}
         </button>
         <button class="phone-icon-button ghost conversation-nav-action" data-action="open-main-nav" type="button" aria-label="技能空间">${conversationNavIcon(
           "skills",
@@ -4433,19 +6052,153 @@
     `;
   }
 
+  function parseCareDigest(text) {
+    const normalized = String(text || "").replace(/\r/g, "").trim();
+    const introMatch = normalized.match(/^(.*?)(?=\d{1,2}[，.、]\s*\S)/s);
+    if (!introMatch || !introMatch[1].trim()) return null;
+    const intro = introMatch[1].trim().replace(/[：:，,]$/, "");
+    const body = normalized.slice(introMatch[1].length);
+    const items = body
+      .split(/(?=\d{1,2}[，.、])/)
+      .map((item) => item.replace(/^\d{1,2}[，.、]\s*/, "").trim())
+      .filter((item) => item && !/^\d+$/.test(item));
+    if (items.length < 2) return null;
+    return { intro, items };
+  }
+
+  function careHomeType(text) {
+    if (/新闻|简报|资讯/.test(text)) return "本地新闻";
+    if (/天气|下雨|降温|起雾|空气/.test(text)) return "天气";
+    if (/提醒|日程|闹钟|会议/.test(text)) return "提醒";
+    return "关心";
+  }
+
+  function renderCareDigestContent(text) {
+    const digest = parseCareDigest(text);
+    if (!digest) return renderBackendMarkdown(text);
+    return `
+      <p class="care-chat-intro">${escapeHtml(digest.intro)}</p>
+      <ol class="care-chat-list">
+        ${digest.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+      </ol>
+    `;
+  }
+
   function renderCareHomeMessage() {
     const care = state.careUnread;
     const text = String(care?.latestMessage || "").trim();
     if (!care?.unread || !text) return "";
+    const digest = parseCareDigest(text);
+    const badge = careHomeType(text);
     return `
       <div class="assistant-message care-message" data-action="open-care" role="button" tabindex="0" aria-label="打开千变的关心">
         <div class="assistant-meta">
           <span class="assistant-avatar">${icon("sparkles")}</span>
-          <strong>千变</strong>
-          <span>${escapeHtml(formatChatTime(care.latestAt))}</span>
+          <span class="care-meta-title">
+            <strong>千变的关心</strong>
+            <em>${escapeHtml(badge)}</em>
+          </span>
+          <span class="care-time">${escapeHtml(formatChatTime(care.latestAt))}</span>
         </div>
-        <div class="assistant-text"><p>${escapeHtml(text).replaceAll("\n", "<br>")}</p></div>
-        <span class="care-message-hint">在「千变的关心」里，点开回复</span>
+        ${
+          digest
+            ? `
+              <p class="care-intro">${escapeHtml(digest.intro)}</p>
+              <ul class="care-list">
+                ${digest.items
+                  .slice(0, 3)
+                  .map((item) => `<li>${escapeHtml(item)}</li>`)
+                  .join("")}
+              </ul>
+              ${
+                digest.items.length > 3
+                  ? `<span class="care-more">还有 ${digest.items.length - 3} 条</span>`
+                  : ""
+              }
+            `
+            : `<div class="assistant-text"><p>${escapeHtml(text).replaceAll("\n", "<br>")}</p></div>`
+        }
+        <span class="care-message-hint">点开回复 · 在「千变的关心」里</span>
+      </div>
+    `;
+  }
+
+  function homeGreeting() {
+    const now = new Date();
+    const day = now.getDay();
+    if (day === 0 || day === 6) {
+      return "周末愉快 🎉 今天慢一点～";
+    }
+    const months = [
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "十一",
+      "十二",
+    ];
+    const month = months[now.getMonth()];
+    if (now.getDate() === 1) {
+      return `${month}月第一天，来冒个泡～`;
+    }
+    return `${month}月${now.getDate()}日，来冒个泡～`;
+  }
+
+  function renderHomeInsightCard() {
+    const affinity = Math.round(state.agentTraining);
+    return `
+      <div class="home-insight-card">
+        <div class="home-insight-head">
+          <span class="home-insight-icon">${icon("sparkles")}</span>
+          <div>
+            <strong>千变在慢慢懂你</strong>
+            <span>${
+              affinity > 0
+                ? `契合度 ${affinity}% · 越聊越准`
+                : "从几句日常开始，它会记住你在意的事"
+            }</span>
+          </div>
+        </div>
+        ${
+          affinity > 0
+            ? `<div class="home-insight-bar"><span style="width:${affinityFill(
+                affinity,
+              )}%"></span></div>`
+            : ""
+        }
+        <button class="home-insight-action" data-nav="profile" type="button">
+          看看它记住了什么
+          ${icon("arrow-right")}
+        </button>
+      </div>
+    `;
+  }
+
+  function renderHomeRecentSessions() {
+    const sessions = getMobileSessions().slice(0, 2);
+    if (!sessions.length) return "";
+    return `
+      <div class="home-recent">
+        <div class="home-recent-head">
+          <span>最近对话</span>
+          <button type="button" data-home-history>全部</button>
+        </div>
+        ${sessions
+          .map(
+            (session) => `
+              <button class="home-recent-row" type="button" data-home-session="${escapeHtml(session.id)}">
+                <span class="home-recent-title">${escapeHtml(session.name)}</span>
+                <time>${escapeHtml(session.time)}</time>
+              </button>
+            `,
+          )
+          .join("")}
       </div>
     `;
   }
@@ -4476,7 +6229,7 @@
   function renderChat(page) {
     const mode = page.mode || "active";
     const isBot = mode === "bot" || mode === "room";
-    const title = isBot ? page.botName || page.title : page.title === "新对话" ? "新对话" : "千变 界面复刻";
+    const title = isBot ? page.botName || page.title : page.title === "新对话" ? "新对话" : "对话";
     const status =
       state.network === "offline"
         ? "未连接"
@@ -4500,21 +6253,39 @@
           ? "is-busy"
           : "";
 
-    const header = conversationHeader();
+    const activeSession = state.backendSessions.find(
+      (session) => session.id === state.backendSessionId,
+    );
+    const sessionTitle =
+      activeSession?.name || (mode === "empty" ? "新对话" : "对话");
+    const header = conversationHeader({
+      showBack: mode !== "empty",
+      title: mode === "empty" ? "" : sessionTitle,
+    });
 
     if (mode === "empty") {
+      const careMessage = renderCareHomeMessage();
       return `
         <div class="phone-page">
           ${statusBar()}
-          <div class="chat-page">
+          <div class="chat-page home-chat-page">
             ${header}
             <div class="phone-scroll">
-              <div class="chat-empty">
-                <div class="new-chat-slogan">
-                  <h1>一句话，千变万化。</h1>
-                  <p class="slogan-note">说出想法，千变会把它一步步变成你要的样子。</p>
+              <div class="chat-empty ${careMessage ? "has-care" : ""}">
+                <div class="home-hero home-hero-minimal">
+                  <img
+                    class="home-hero-mark"
+                    src="assets/brand/qianbian-mark.png?v=20261202b"
+                    alt="千变"
+                    width="64"
+                    height="33"
+                    decoding="async"
+                  />
+                  <h1 class="home-greeting-line">${escapeHtml(
+                    state.dailyGreeting || homeGreeting(),
+                  )}</h1>
                 </div>
-                ${renderCareHomeMessage()}
+                ${careMessage}
               </div>
             </div>
             ${renderComposer(page)}
@@ -4731,7 +6502,7 @@
       skillIndex: index,
     }));
     return `
-      <section class="main-nav-screen" role="dialog" aria-modal="true" aria-label="技能空间">
+      <section class="main-nav-screen ${state.overlaySettled?.mainNav ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="技能空间">
         <header class="main-nav-head">
           <button class="phone-icon-button ghost" data-action="close-main-nav" type="button" aria-label="返回对话">${icon(
             "chevron-left"
@@ -4804,6 +6575,7 @@
           title="发布技能"
         >
           ${icon("plus")}
+          <span>发布技能</span>
         </button>
         <div class="main-nav-handle" aria-hidden="true"></div>
       </section>
@@ -5007,7 +6779,7 @@ export async function review(target) {
       prompt: `使用“${title}”完成对应任务，并在执行前确认输入、权限和预期输出。`,
     };
     return `
-      <div class="skill-modal-layer">
+      <div class="skill-modal-layer ${state.overlaySettled?.skillModal ? "is-settled" : ""}">
         <button class="skill-modal-scrim" data-action="close-skill-modal" type="button" aria-label="关闭技能悬浮窗"></button>
         <section class="skill-modal" role="dialog" aria-modal="true" aria-label="技能详情">
           <header class="skill-modal-head">
@@ -5495,7 +7267,7 @@ export async function review(target) {
         ? getMySkillItems()
       : pages.plugins?.pluginList || [];
     return `
-      <div class="skill-modal-layer">
+      <div class="skill-modal-layer ${state.overlaySettled?.skillModal ? "is-settled" : ""}">
         <button class="skill-modal-scrim" data-action="close-skill-modal" type="button" aria-label="关闭技能悬浮窗"></button>
         <section class="skill-modal" role="dialog" aria-modal="true" aria-label="${isMarket ? "技能市场" : isMine ? "我发布的技能" : "已安装技能"}">
           <header class="skill-modal-head">
@@ -5522,7 +7294,7 @@ export async function review(target) {
     const sessions = getMobileSessions();
     return `
       <button class="history-scrim" data-action="close-history" type="button" aria-label="关闭历史记录"></button>
-      <section class="history-screen" role="dialog" aria-modal="true" aria-label="历史记录">
+      <section class="history-screen ${state.overlaySettled?.history ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="历史记录">
         <header class="history-head">
           <button class="phone-icon-button ghost" data-action="close-history-top" type="button" aria-label="关闭历史记录">${icon(
             "chevron-left"
@@ -5549,21 +7321,31 @@ export async function review(target) {
           ${sessions
             .map(
               (session) => `
-                <button
-                  class="history-session ${session.active ? "is-active" : ""}"
-                  data-action="select-session"
-                  data-session-id="${escapeHtml(session.id)}"
-                  data-history-name="${escapeHtml(session.name)}"
-                  data-history-kind="${session.kind}"
-                  type="button"
-                >
-                  <span class="history-session-icon">${icon(session.icon)}</span>
-                  <span class="history-session-main">
-                    <strong>${escapeHtml(session.name)}</strong>
-                    <small>${session.kind === "chat" ? "聊天会话" : "工作会话"}</small>
-                  </span>
-                  <time>${escapeHtml(session.time)}</time>
-                </button>
+                <div class="history-session-row">
+                  <button
+                    class="history-session ${session.active ? "is-active" : ""}"
+                    data-action="select-session"
+                    data-session-id="${escapeHtml(session.id)}"
+                    data-history-name="${escapeHtml(session.name)}"
+                    data-history-kind="${session.kind}"
+                    type="button"
+                  >
+                    <span class="history-session-icon">${icon(session.icon)}</span>
+                    <span class="history-session-main">
+                      <strong>${escapeHtml(session.name)}</strong>
+                      <small>${session.kind === "chat" ? "聊天会话" : "工作会话"}</small>
+                    </span>
+                    <time>${escapeHtml(session.time)}</time>
+                  </button>
+                  <button
+                    class="history-session-delete"
+                    data-action="delete-session"
+                    data-delete-session-id="${escapeHtml(session.id)}"
+                    data-history-name="${escapeHtml(session.name)}"
+                    type="button"
+                    aria-label="删除对话 ${escapeHtml(session.name)}"
+                  >${icon("trash-2")}</button>
+                </div>
               `,
             )
             .join("")}
@@ -7943,15 +9725,40 @@ export async function run(input, context) {
   }
 
   function renderSheetContent(type) {
+    const modelRows = state.backendModels.length
+      ? state.backendModels.map((model) => [
+          model.label || model.name || model.id || "未命名模型",
+          model.description || "已连接",
+          "brain",
+          model.isDefault ? "默认" : "",
+        ])
+      : [["未配置", "连接后自动读取可用模型", "brain", ""]];
+    const environmentStatus = {
+      ready: "可用",
+      not_configured: "未配置",
+      offline: "离线",
+      error: "异常",
+    };
+    const hostRows = state.environments.length
+      ? state.environments.map((environment) => [
+          environment.name || environment.id,
+          environment.detail ||
+            environmentStatus[environment.status] ||
+            environment.status ||
+            "未配置",
+          environment.kind === "device"
+            ? "smartphone"
+            : environment.kind === "local"
+              ? "monitor"
+              : "server",
+          environment.id === state.executionTarget ? "当前" : "",
+        ])
+      : [["未配置", "连接后自动读取工作环境", "monitor", ""]];
     const content = {
       model: {
         title: "选择模型",
-        description: "当前提供方：AI 平台",
-        rows: [
-          ["通用模型 V4", "128k 上下文 · 工具调用", "brain", "默认"],
-          ["推理模型", "深度推理 · 64k 上下文", "lightbulb", ""],
-          ["对话模型", "快速响应 · 32k 上下文", "zap", ""],
-        ],
+        description: "连接后自动读取可用模型",
+        rows: modelRows,
       },
       permission: {
         title: "当前对话权限",
@@ -7963,13 +9770,9 @@ export async function run(input, context) {
         ],
       },
       host: {
-        title: "切换主机",
+        title: "切换工作环境",
         description: "对话会在同一段上下文上切换",
-        rows: [
-          ["这台手机", "运行中 · 千变 0.1.1-rc.2", "smartphone", "当前"],
-          ["工作室电脑", "SSH · 18ms · 在线", "monitor", ""],
-          ["开发服务器", "Remote · 42ms · 在线", "server", ""],
-        ],
+        rows: hostRows,
       },
       generate: {
         title: "图像生成",
@@ -7983,7 +9786,7 @@ export async function run(input, context) {
       },
       session: {
         title: "会话操作",
-        description: "千变 界面复刻",
+        description: "当前会话",
         rows: [
           ["置顶", "保持在对话列表顶部", "pin", ""],
           ["重命名", "修改会话标题", "pencil", ""],
@@ -8045,7 +9848,7 @@ export async function run(input, context) {
       },
       default: {
         title: "操作面板",
-        description: "前端交互演示",
+        description: "当前功能",
         rows: [
           ["查看详情", "打开当前页面", "arrow-up-right", ""],
           ["刷新状态", "重新渲染前端数据", "refresh-cw", ""],
@@ -8078,7 +9881,7 @@ export async function run(input, context) {
     `;
     return `
       <button class="bottom-sheet-scrim" data-action="close-sheet" type="button" aria-label="关闭"></button>
-      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-label="${escapeHtml(config.title)}">
+      <section class="bottom-sheet ${state.overlaySettled?.sheet ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(config.title)}">
         <div class="sheet-grabber"></div>
         <div class="sheet-head">
           <div>
@@ -8114,6 +9917,23 @@ export async function run(input, context) {
     const progress = Math.round(state.agentTraining);
     const stateLabel = affinityBand(progress);
     const progressFill = affinityFill(progress);
+    const data = state.affinityData || {};
+    const components = data.components || {};
+    const dimensions = [
+      ["M", "记忆", "记住的事实", components.M],
+      ["E", "相处", "一起聊过的天", components.E],
+      ["F", "反馈", "有用 / 没用", components.F],
+      ["A", "审批", "确认过的操作", components.A],
+      ["T", "相识", "认识的时间", components.T],
+    ].filter((item) => Number.isFinite(Number(item[3])));
+    const stats = [
+      Number(components.facts) > 0 ? `记住 ${components.facts} 个事实` : "",
+      Number(components.preferences) > 0 ? `${components.preferences} 个偏好` : "",
+      Number(components.activeDays) > 0 ? `活跃 ${components.activeDays} 天` : "",
+      Number(components.turns) > 0 ? `聊过 ${components.turns} 轮` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return `
       <div class="affinity-layer">
         <button
@@ -8141,7 +9961,7 @@ export async function run(input, context) {
           </header>
           <div class="affinity-popover-summary">
             <strong class="affinity-popover-value">${progress}%</strong>
-            <span>${stateLabel}</span>
+            <span>${escapeHtml(data.band || stateLabel)}</span>
           </div>
           <div
             class="affinity-popover-track"
@@ -8153,6 +9973,40 @@ export async function run(input, context) {
           >
             <span class="affinity-popover-fill" style="width:${progressFill}%"></span>
           </div>
+          ${
+            data.hint
+              ? `<p class="affinity-hint">${escapeHtml(data.hint)}</p>`
+              : ""
+          }
+          ${
+            dimensions.length
+              ? `<div class="affinity-components">${dimensions
+                  .map(([key, label, note, value]) => {
+                    const percent = Math.max(
+                      0,
+                      Math.min(100, Math.round(Number(value) || 0)),
+                    );
+                    return `
+                      <div class="affinity-component">
+                        <div class="affinity-component-head">
+                          <span><strong>${key}</strong> ${label} · ${note}</span>
+                          <b>${percent}%</b>
+                        </div>
+                        <div class="affinity-component-track">
+                          <span class="affinity-component-fill" style="width:${percent}%"></span>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}</div>`
+              : ""
+          }
+          ${
+            stats
+              ? `<div class="affinity-stats">${escapeHtml(stats)}</div>`
+              : ""
+          }
+          <div class="affinity-cap">契合度上限 80%，越聊越懂你。</div>
         </section>
       </div>
     `;
@@ -8163,7 +10017,7 @@ export async function run(input, context) {
     if (state.dialog.type === "affinity") return renderAffinityDialog();
     return `
       <div class="dialog-scrim" role="presentation">
-        <section class="phone-dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(state.dialog.title)}">
+        <section class="phone-dialog ${state.overlaySettled?.dialog ? "is-settled" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(state.dialog.title)}">
           <h2>${escapeHtml(state.dialog.title)}</h2>
           <p>${escapeHtml(state.dialog.body)}</p>
           <div class="dialog-actions">
@@ -8207,6 +10061,8 @@ export async function run(input, context) {
         return renderCareSettings(page);
       case "profile":
         return renderProfileSettings(page);
+      case "memory-hub":
+        return renderMemoryHub(page);
       case "settings":
         return renderSettings(page);
       case "all-features":
@@ -8294,8 +10150,87 @@ export async function run(input, context) {
     }
   }
 
+  function playPageTransition(source, direction) {
+    if (!source || state.reducedMotion) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (navigator.webdriver) return;
+    const nextPage = phoneScreen.querySelector(".phone-page");
+    if (!nextPage) return;
+    const ghost = source.cloneNode(true);
+    ghost.classList.remove(
+      "phone-page",
+      "is-page-enter-forward",
+      "is-page-enter-back",
+    );
+    ghost.classList.add("page-ghost");
+    ghost.removeAttribute("id");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+    ghost.querySelectorAll("*").forEach((node) => {
+      for (const attribute of [...node.attributes]) {
+        if (
+          attribute.name.startsWith("data-") ||
+          attribute.name === "contenteditable"
+        ) {
+          node.removeAttribute(attribute.name);
+        }
+      }
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(node.tagName)) {
+        node.setAttribute("tabindex", "-1");
+      }
+    });
+    const sourceScroll = source.querySelector(".phone-scroll");
+    const ghostScroll = ghost.querySelector(".phone-scroll");
+    if (sourceScroll && ghostScroll) ghostScroll.scrollTop = sourceScroll.scrollTop;
+    const motion = direction === "back" ? "back" : "forward";
+    nextPage.classList.add(`is-page-enter-${motion}`);
+    ghost.classList.add(`is-page-leave-${motion}`);
+    phoneScreen.appendChild(ghost);
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      ghost.remove();
+      nextPage.classList.remove(`is-page-enter-${motion}`);
+    };
+    ghost.addEventListener("animationend", cleanup, { once: true });
+    window.setTimeout(cleanup, 700);
+  }
+
   function renderPhone() {
     const page = state.page || getPage(state.current);
+    const transition = state.pageTransition;
+    state.pageTransition = null;
+    const transitionSource = transition
+      ? phoneScreen.querySelector(".phone-page")
+      : null;
+    const overlaySettled = {
+      mainNav:
+        Boolean(phoneScreen.querySelector(".main-nav-screen")) &&
+        state.mainNavOpen,
+      history:
+        Boolean(phoneScreen.querySelector(".history-screen")) &&
+        state.historyOpen,
+      uiWidget:
+        Boolean(phoneScreen.querySelector(".mobile-ui-widget-layer")) &&
+        Boolean(state.uiWidgetActiveId),
+      skillModal:
+        Boolean(phoneScreen.querySelector(".skill-modal-layer")) &&
+        Boolean(state.skillModal || state.skillDetail),
+      devices:
+        Boolean(phoneScreen.querySelector(".mobile-devices-screen")) &&
+        state.devicesOpen,
+      dialog:
+        Boolean(phoneScreen.querySelector(".phone-dialog")) &&
+        Boolean(state.dialog),
+      sheet:
+        Boolean(phoneScreen.querySelector(".bottom-sheet")) &&
+        Boolean(state.sheet),
+      voice:
+        Boolean(phoneScreen.querySelector(".voice-overlay")) &&
+        state.voiceActive,
+    };
+    state.overlaySettled = overlaySettled;
     const animateSheet = Boolean(
       state.sheet && pendingSheetAnimation === state.sheet,
     );
@@ -8317,9 +10252,24 @@ export async function run(input, context) {
     }
     phoneScreen.innerHTML = html;
     updateIcons(phoneScreen);
+    if (state.resetHomeScroll && state.current === "home") {
+      const homeScroller = phoneScreen.querySelector(".phone-scroll");
+      if (homeScroller) homeScroller.scrollTop = 0;
+      const promoScroll = phoneScreen.querySelector(".home-promo-scroll");
+      if (promoScroll) promoScroll.scrollLeft = 0;
+      state.resetHomeScroll = false;
+    }
+    if (state.voiceActive) {
+      const voiceLog = phoneScreen.querySelector(".voice-transcript");
+      if (voiceLog) voiceLog.scrollTop = voiceLog.scrollHeight;
+    }
+    if (transition && transitionSource) {
+      playPageTransition(transitionSource, transition.direction);
+    }
     syncSheetMotion(animateSheet);
     pendingSheetAnimation = null;
     bindLocalInputs();
+    updateVoicePlaybackUi();
     const pairingQr = phoneScreen.querySelector(".device-pair-qr");
     if (pairingQr && window.QianbianQR) {
       window.QianbianQR.render(pairingQr.dataset.qrPayload, pairingQr).catch(
@@ -8332,6 +10282,28 @@ export async function run(input, context) {
   }
 
   function bindLocalInputs() {
+    phoneScreen.querySelectorAll("[data-composer-hold]").forEach((button) => {
+      const input = button
+        .closest(".composer-input-wrap")
+        ?.querySelector("textarea");
+      bindVoiceNoteHold(button, {
+        delay: 260,
+        onTap: () => input?.focus(),
+      });
+    });
+    phoneScreen.querySelectorAll("[data-voice-key]").forEach((button) => {
+      bindVoiceLongPress(button);
+    });
+    phoneScreen.querySelectorAll("[data-memory-input]").forEach((input) => {
+      input.addEventListener("input", () => {
+        state.memoryDraft = input.value;
+      });
+    });
+    phoneScreen.querySelectorAll("[data-memory-kind]").forEach((select) => {
+      select.addEventListener("change", () => {
+        state.memoryKind = select.value;
+      });
+    });
     document.querySelectorAll("[data-form-field]").forEach((input) => {
       const updateValue = () => {
         const key = input.dataset.formField;
@@ -8458,8 +10430,13 @@ export async function run(input, context) {
       });
     }
     if (chatInput) {
+      resizeComposerInput(chatInput);
+      const wrap = chatInput.closest(".composer-input-wrap");
+      wrap?.classList.toggle("has-text", Boolean(chatInput.value));
       chatInput.addEventListener("input", () => {
         state.chatDraft = chatInput.value;
+        wrap?.classList.toggle("has-text", Boolean(chatInput.value));
+        resizeComposerInput(chatInput);
       });
     }
   }
@@ -8471,8 +10448,11 @@ export async function run(input, context) {
       const name = (session.dataset.historyName || "").toLowerCase();
       const viewMatches = session.dataset.historyKind === state.historyView;
       const queryMatches = query.length === 0 || name.includes(query);
-      session.hidden = !viewMatches || !queryMatches;
-      if (!session.hidden) visibleCount += 1;
+      const hidden = !viewMatches || !queryMatches;
+      session.hidden = hidden;
+      const row = session.closest(".history-session-row");
+      if (row) row.hidden = hidden;
+      if (!hidden) visibleCount += 1;
     });
     const empty = document.getElementById("history-empty");
     if (empty) {
@@ -8529,6 +10509,7 @@ export async function run(input, context) {
   }
 
   function renderCatalog() {
+    if (!catalogTree || !catalogEmpty) return;
     const query = state.catalogSearch.trim().toLowerCase();
     let visibleCount = 0;
     catalogTree.innerHTML = visibleGroups
@@ -8585,6 +10566,7 @@ export async function run(input, context) {
   }
 
   function renderInspector() {
+    if (!inspectorPanel) return;
     const page = state.page || getPage(state.current);
     const visibleIndex = Math.max(0, visiblePages.findIndex((item) => item.id === page.id));
     document.getElementById("current-page-icon").innerHTML = icon(page.icon);
@@ -8615,13 +10597,19 @@ export async function run(input, context) {
     document.querySelectorAll('[data-toggle="reducedMotion"]').forEach((button) => {
       button.classList.toggle("is-on", state.reducedMotion);
     });
-    document.getElementById("engine-state").value = state.engine;
-    document.getElementById("network-state").value = state.network;
-    document.getElementById("host-state").value = state.host;
-    document.getElementById("locale-state").value = state.locale;
-    document.getElementById("device-size").value = state.device;
-    document.getElementById("agent-training").value = String(Math.round(state.agentTraining));
-    document.getElementById("agent-training-value").textContent = `${Math.round(state.agentTraining)}%`;
+    const setControlValue = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.value = value;
+    };
+    setControlValue("engine-state", state.engine);
+    setControlValue("network-state", state.network);
+    setControlValue("host-state", state.host);
+    setControlValue("locale-state", state.locale);
+    setControlValue("device-size", state.device);
+    const training = document.getElementById("agent-training");
+    if (training) training.value = String(Math.round(state.agentTraining));
+    const trainingValue = document.getElementById("agent-training-value");
+    if (trainingValue) trainingValue.textContent = `${Math.round(state.agentTraining)}%`;
   }
 
   function renderAll() {
@@ -8629,8 +10617,8 @@ export async function run(input, context) {
     renderCatalog();
     renderInspector();
     renderPhone();
-    const activeCatalogPage = catalogTree.querySelector(".catalog-page-button.is-active");
-    if (activeCatalogPage) {
+    const activeCatalogPage = catalogTree?.querySelector(".catalog-page-button.is-active");
+    if (activeCatalogPage && catalogTree) {
       const treeRect = catalogTree.getBoundingClientRect();
       const activeRect = activeCatalogPage.getBoundingClientRect();
       if (activeRect.top < treeRect.top) {
@@ -8641,14 +10629,38 @@ export async function run(input, context) {
     }
   }
 
-  async function handleSendMessage() {
+  async function stopGeneration() {
+    if (!api || !state.backendSessionId) {
+      state.backendTyping = false;
+      renderPhone();
+      return;
+    }
+    try {
+      await api.cancelTurn(state.backendSessionId);
+      showToast("已停止生成", "square");
+    } catch (error) {
+      showToast(error.message || "停止失败", "circle-alert");
+    }
+    state.backendTyping = false;
+    renderPhone();
+    updateIcons();
+  }
+
+  async function handleSendMessage(options = {}) {
     const input = document.getElementById("chat-input");
     const draftText = input?.value.trim();
     if (!draftText) {
       showToast("先输入一条消息", "info");
       return;
     }
-    if (window.QianbianPhone?.available?.()) {
+    stopVoicePlayback();
+    if (isVoiceReplyRequest(draftText)) {
+      // 用户明确要语音回复时，即使回复超过自动语音的长度上限也合成一次。
+      state.voiceReplyPending = true;
+      state.voiceReplyPendingAt = Date.now();
+      state.voiceReplyForce = true;
+    }
+    if (!options.bypassPhone && window.QianbianPhone?.available?.()) {
       try {
         const handled = await window.QianbianPhone.handleTextCommand(draftText);
         if (handled) {
@@ -8743,7 +10755,11 @@ export async function run(input, context) {
   }
 
   function handleKeydown(event) {
-    if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    if (
+      event.key === "/" &&
+      globalSearch &&
+      !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)
+    ) {
       event.preventDefault();
       globalSearch.focus();
       return;
@@ -8763,10 +10779,10 @@ export async function run(input, context) {
       else if (state.sheet) closeSheet();
       else if (state.catalogOpen) {
         state.catalogOpen = false;
-        catalogPanel.classList.remove("is-open");
+        catalogPanel?.classList.remove("is-open");
       } else if (state.inspectorOpen) {
         state.inspectorOpen = false;
-        inspectorPanel.classList.remove("is-open");
+        inspectorPanel?.classList.remove("is-open");
       }
       return;
     }
@@ -8782,6 +10798,51 @@ export async function run(input, context) {
 
   function handleDocumentClick(event) {
     if (event.target.closest("#mobile-login-gate")) return;
+    const voiceAction = event.target.closest("[data-voice-action]");
+    if (voiceAction) {
+      event.preventDefault();
+      handleVoiceAction(
+        voiceAction.dataset.voiceAction,
+        voiceAction.dataset.voiceKey,
+        voiceAction.dataset.voiceSpeed || "",
+      );
+      return;
+    }
+    if (event.target.closest("[data-voice-action-close]")) {
+      closeVoiceActionSheet();
+      return;
+    }
+    const voicePlay = event.target.closest("[data-voice-play]");
+    if (voicePlay) {
+      event.preventDefault();
+      if (Date.now() - state.lastVoiceLongPressAt < 800) return;
+      if (Date.now() - state.lastVoiceSeekAt < 500) return;
+      playVoiceMessage(voicePlay.dataset.voicePlay);
+      return;
+    }
+    const suggestion = event.target.closest("[data-suggestion]");
+    if (suggestion) {
+      const input = document.getElementById("chat-input");
+      if (input) {
+        input.value = suggestion.dataset.suggestion || "";
+        state.chatDraft = input.value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      }
+      return;
+    }
+    const homeSession = event.target.closest("[data-home-session]");
+    if (homeSession) {
+      selectMobileSession(homeSession.dataset.homeSession);
+      return;
+    }
+    if (event.target.closest("[data-home-history]")) {
+      state.historyOpen = true;
+      state.mainNavOpen = false;
+      renderPhone();
+      updateIcons();
+      return;
+    }
     const uiWidgetOpen = event.target.closest("[data-ui-widget-open]");
     if (uiWidgetOpen) {
       event.preventDefault();
@@ -8848,6 +10909,18 @@ export async function run(input, context) {
       event.preventDefault();
       const key = segmentTarget.dataset.segment;
       const index = Number(segmentTarget.dataset.segmentIndex);
+      if (key === "settings::语音回复") {
+        const modes = ["auto", "always", "text"];
+        const labels = ["自动", "始终语音", "只用文字"];
+        state.voiceReplyMode = modes[index] || "auto";
+        state.segments[key] = index;
+        try {
+          localStorage.setItem("qianbian-voice-reply-mode", state.voiceReplyMode);
+        } catch {}
+        renderPhone();
+        showToast(`语音回复：${labels[index] || labels[0]}`, "volume-2");
+        return;
+      }
       state.segments[key] = index;
       renderPhone();
       showToast(`已选择：${segmentTarget.textContent.trim()}`, "circle-check");
@@ -9125,11 +11198,18 @@ export async function run(input, context) {
       else if (action === "phone-grant") requestPhonePermissions();
       else if (action === "phone-settings") window.QianbianPhone?.openSettings?.();
       else if (action === "phone-location") requestLocationPermission();
+      else if (action === "ai-call-open") window.QianbianAICall?.open?.();
       else if (action === "care-toggle") saveCareSettings({ enabled: !state.carePrefs?.enabled });
       else if (action === "care-test") testCare();
       else if (action === "care-locate") useCurrentLocationForCare();
       else if (action === "care-battery") openCareBatterySettings();
       else if (action === "care-retry") retryCareSettings();
+      else if (action === "upcoming-refresh") {
+        state.upcomingLoaded = false;
+        state.upcomingError = "";
+        loadUpcoming();
+      }
+      else if (action === "cancel-upcoming") cancelUpcoming(actionTarget.dataset.kind, actionTarget.dataset.id);
       else if (action === "voice-toggle") toggleVoice();
       else if (action === "open-care") openCareConversation();
       else if (action === "profile-confirm") submitProfileFeedback(actionTarget, "confirm");
@@ -9141,6 +11221,44 @@ export async function run(input, context) {
         state.profileLoaded = false;
         loadProfileSettings();
       }
+      else if (action === "memory-add") {
+        state.memoryFormOpen = true;
+        state.memoryEditingId = null;
+        state.memoryDraft = "";
+        state.memoryKind = "fact";
+        renderPhone();
+        updateIcons();
+        setTimeout(() => document.querySelector("[data-memory-input]")?.focus(), 30);
+      }
+      else if (action === "memory-cancel") {
+        state.memoryFormOpen = false;
+        state.memoryEditingId = null;
+        state.memoryDraft = "";
+        renderPhone();
+        updateIcons();
+      }
+      else if (action === "memory-save") saveMemoryHub();
+      else if (action === "memory-edit") {
+        const item = state.memoryHubData.find(
+          (memory) => String(memory.id) === String(actionTarget.dataset.id),
+        );
+        if (item) {
+          state.memoryFormOpen = true;
+          state.memoryEditingId = item.id;
+          state.memoryDraft = item.content || "";
+          state.memoryKind = item.kind || "fact";
+          renderPhone();
+          updateIcons();
+          setTimeout(() => document.querySelector("[data-memory-input]")?.focus(), 30);
+        }
+      }
+      else if (action === "memory-delete") deleteMemoryHub(actionTarget.dataset.id);
+      else if (action === "memory-pin") toggleMemoryPin(actionTarget.dataset.id);
+      else if (action === "memory-filter") {
+        state.memoryFilter = actionTarget.dataset.kind || "all";
+        renderPhone();
+        updateIcons();
+      }
       else if (action === "close-dialog") closeDialog();
       else if (action === "new-chat") {
         resetBackendChat();
@@ -9149,6 +11267,17 @@ export async function run(input, context) {
       }
       else if (action === "select-session") {
         selectMobileSession(actionTarget.dataset.sessionId);
+      }
+      else if (action === "delete-session") {
+        const sessionId = actionTarget.dataset.deleteSessionId || "";
+        const sessionName =
+          actionTarget.dataset.historyName || "这条对话";
+        showDialog(
+          "删除对话？",
+          `“${sessionName}”删除后不会再出现在历史记录里。`,
+          "删除",
+          `delete-session:${sessionId}`,
+        );
       }
       else if (action === "mobile-approval") {
         decideMobileApproval(
@@ -9424,6 +11553,9 @@ export async function run(input, context) {
         const label = state.dialog?.confirmLabel || "继续";
         if (dialogAction === "publish-skill") {
           completeSkillPublish();
+        } else if (dialogAction?.startsWith("delete-session:")) {
+          closeDialog();
+          deleteMobileSession(dialogAction.slice("delete-session:".length));
         } else if (dialogAction === "logout") {
           if (api && state.backendConnected) {
             api
@@ -9438,6 +11570,7 @@ export async function run(input, context) {
           showToast(`${label} · 前端模拟完成`, "circle-check");
         }
       } else if (action === "send-message") handleSendMessage();
+      else if (action === "stop-generation") stopGeneration();
       else if (action === "close-drawer" || action === "close-quick") {
         navigate("chat", { replace: true });
       } else if (action === "locale") {
@@ -9681,6 +11814,125 @@ export async function run(input, context) {
     window.setInterval(() => {
       if (!document.hidden) loadCareUnread();
     }, 5 * 60 * 1000);
+    // Android WebView 在 pan-y 区域可能先发 pointercancel；用 touch 事件兜底关闭浮层。
+    let touchClose = null;
+    phoneScreen.addEventListener("touchstart", (event) => {
+      if (!(state.mainNavOpen || state.historyOpen) || event.touches.length !== 1) {
+        touchClose = null;
+        return;
+      }
+      if (event.target.closest("input, textarea, select, [data-no-swipe]")) {
+        touchClose = null;
+        return;
+      }
+      const touch = event.touches[0];
+      touchClose = {
+        x: touch.clientX,
+        y: touch.clientY,
+        lastX: touch.clientX,
+        lastY: touch.clientY,
+        id: touch.identifier,
+        active: false,
+        kind: state.mainNavOpen ? "mainNav" : "history",
+      };
+    }, { capture: true, passive: true });
+    window.addEventListener("touchmove", (event) => {
+      if (!touchClose || !(state.mainNavOpen || state.historyOpen)) return;
+      const touch = Array.from(event.touches).find(
+        (item) => item.identifier === touchClose.id,
+      );
+      if (!touch) return;
+      touchClose.lastX = touch.clientX;
+      touchClose.lastY = touch.clientY;
+      const dx = touch.clientX - touchClose.x;
+      const dy = touch.clientY - touchClose.y;
+      const closing =
+        (touchClose.kind === "mainNav" && dx > 0) ||
+        (touchClose.kind === "history" && dx < 0);
+      if (!touchClose.active) {
+        if (
+          !closing ||
+          Math.abs(dx) < 12 ||
+          Math.abs(dx) < Math.abs(dy) * 0.6
+        ) {
+          return;
+        }
+        touchClose.active = true;
+        const overlay = phoneScreen.querySelector(
+          touchClose.kind === "mainNav" ? ".main-nav-screen" : ".history-screen",
+        );
+        if (overlay) {
+          overlay.style.animation = "none";
+          overlay.style.transition = "none";
+          overlay.style.opacity = "1";
+        }
+      }
+      event.preventDefault();
+      const overlay = phoneScreen.querySelector(
+        touchClose.kind === "mainNav" ? ".main-nav-screen" : ".history-screen",
+      );
+      if (!overlay) return;
+      const width =
+        overlay.getBoundingClientRect().width ||
+        overlay.offsetWidth ||
+        phoneScreen.clientWidth;
+      const offset =
+        touchClose.kind === "mainNav"
+          ? Math.max(0, Math.min(width, dx))
+          : Math.min(0, Math.max(-width, dx));
+      overlay.style.transform = `translateX(${offset}px)`;
+    }, { capture: true, passive: false });
+    window.addEventListener("touchend", () => {
+      if (!touchClose) return;
+      const current = touchClose;
+      touchClose = null;
+      if (!current.active) return;
+      if (!(state.mainNavOpen || state.historyOpen)) return;
+      const dx = current.lastX - current.x;
+      const dy = current.lastY - current.y;
+      const overlay = phoneScreen.querySelector(
+        current.kind === "mainNav" ? ".main-nav-screen" : ".history-screen",
+      );
+      if (!overlay) return;
+      const width =
+        overlay.getBoundingClientRect().width ||
+        overlay.offsetWidth ||
+        phoneScreen.clientWidth;
+      const accepted =
+        Math.abs(dx) >= 40 && Math.abs(dx) >= Math.abs(dy) * 0.6;
+      if (!accepted) {
+        overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+        overlay.style.transform = "translateX(0)";
+        return;
+      }
+      suppressOverlayClickUntil = Date.now() + 300;
+      suppressOverlayClickSelector =
+        current.kind === "mainNav" ? ".main-nav-screen" : ".history-screen";
+      overlay.style.pointerEvents = "none";
+      overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+      overlay.style.transform = `translateX(${current.kind === "mainNav" ? width : -width}px)`;
+      overlay.style.opacity = "1";
+      window.setTimeout(() => {
+        state.mainNavOpen = false;
+        state.historyOpen = false;
+        renderPhone();
+        updateIcons();
+      }, overlaySlideMs);
+    }, { capture: true, passive: false });
+    window.addEventListener("touchcancel", () => {
+      if (!touchClose) return;
+      const current = touchClose;
+      touchClose = null;
+      if (!current.active) return;
+      const overlay = phoneScreen.querySelector(
+        current.kind === "mainNav" ? ".main-nav-screen" : ".history-screen",
+      );
+      if (overlay) {
+        overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+        overlay.style.transform = "translateX(0)";
+      }
+    }, { capture: true, passive: true });
+
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) loadCareUnread();
     });
@@ -9692,87 +11944,44 @@ export async function run(input, context) {
       }
       event.preventDefault();
     });
-    globalSearch.addEventListener("input", () => {
-      state.catalogSearch = globalSearch.value;
-      renderCatalog();
-    });
-
-    document.getElementById("phone-back").addEventListener("click", back);
-    document.getElementById("phone-drawer").addEventListener("click", () => {
-      state.historyOpen = true;
-      state.mainNavOpen = false;
-      renderPhone();
-      updateIcons();
-    });
-    document.getElementById("phone-settings").addEventListener("click", () => navigate("settings"));
-    document.getElementById("go-all-features").addEventListener("click", () => navigate("session-workbench"));
-    document.getElementById("copy-link").addEventListener("click", async () => {
-      if (await copyTextToClipboard(window.location.href)) {
-        showToast("当前页链接已复制", "link");
-      } else {
-        showToast("浏览器未允许剪贴板访问", "triangle-alert");
-      }
-    });
-    document.getElementById("toggle-theme").addEventListener("click", () => {
-      setTheme(state.theme === "dark" ? "light" : "dark");
-      showToast(state.theme === "dark" ? "已切换到深色" : "已切换到浅色", state.theme === "dark" ? "moon" : "sun");
-    });
-    document.getElementById("engine-state").addEventListener("change", (event) => changeEngine(event.target.value));
-    document.getElementById("network-state").addEventListener("change", (event) => changeNetwork(event.target.value));
-    document.getElementById("host-state").addEventListener("change", (event) => {
-      state.host = event.target.value;
-      localStorage.setItem("dshgo-atlas-host", state.host);
-      showToast(
-        `当前主机：${state.host === "phone" ? "这台手机" : state.host === "desktop" ? "工作室电脑" : "远程服务器"}`,
-        "server"
-      );
-      renderPhone();
-    });
-    document.getElementById("locale-state").addEventListener("change", (event) => {
-      state.locale = event.target.value;
-      localStorage.setItem("dshgo-atlas-locale", state.locale);
-      showToast(state.locale === "zh" ? "界面语言：简体中文" : "Interface language: English", "languages");
-    });
-    document.getElementById("agent-training").addEventListener("input", (event) => {
-      setAgentTraining(event.target.value);
-    });
-    document.getElementById("agent-training").addEventListener("change", (event) => {
-      setAgentTraining(event.target.value, { notify: true });
-    });
-    document.getElementById("device-size").addEventListener("change", (event) => setDeviceSize(event.target.value));
-
-    const openCatalog = () => {
-      state.catalogOpen = !state.catalogOpen;
-      catalogPanel.classList.toggle("is-open", state.catalogOpen);
-      document.getElementById("mobile-scrim").hidden = !state.catalogOpen && !state.inspectorOpen;
-    };
-    const openInspector = () => {
-      state.inspectorOpen = !state.inspectorOpen;
-      inspectorPanel.classList.toggle("is-open", state.inspectorOpen);
-      document.getElementById("mobile-scrim").hidden = !state.catalogOpen && !state.inspectorOpen;
-    };
-    document.getElementById("toggle-catalog").addEventListener("click", openCatalog);
-    document.getElementById("close-catalog").addEventListener("click", openCatalog);
-    document.getElementById("toggle-inspector").addEventListener("click", openInspector);
-    document.getElementById("close-inspector").addEventListener("click", openInspector);
-    document.getElementById("mobile-scrim").addEventListener("click", () => {
-      state.catalogOpen = false;
-      state.inspectorOpen = false;
-      catalogPanel.classList.remove("is-open");
-      inspectorPanel.classList.remove("is-open");
-      document.getElementById("mobile-scrim").hidden = true;
-    });
-
     let swipeStart = null;
     let swipeHoldTimer = null;
+    let suppressOverlayClickUntil = 0;
+    let suppressOverlayClickSelector = "";
     const swipePreviewThreshold = 30;
+    const overlaySlideMs = 320;
+    const overlaySlideEase = "cubic-bezier(0.16, 1, 0.3, 1)";
+    const isSwipeSurface = () =>
+      isConversationSurface() || state.mainNavOpen || state.historyOpen;
+    phoneScreen.addEventListener("click", (event) => {
+      if (Date.now() >= suppressOverlayClickUntil) return;
+      if (
+        suppressOverlayClickSelector &&
+        !event.target.closest(suppressOverlayClickSelector)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      suppressOverlayClickUntil = 0;
+    }, true);
     phoneScreen.addEventListener("pointerdown", (event) => {
-      if (!isConversationSurface()) {
+      if (!isSwipeSurface()) {
         swipeStart = null;
         return;
       }
       if (event.button !== 0) return;
-      if (event.target.closest("button, a, input, textarea, select, [role='button'], [data-no-swipe]")) return;
+      const overlayOpen = Boolean(state.mainNavOpen || state.historyOpen);
+      // 浮层打开时要允许从卡片/按钮上起手滑动返回；普通对话页仍避开可点元素。
+      if (
+        event.target.closest("input, textarea, select, [data-no-swipe]") ||
+        (!overlayOpen &&
+          event.target.closest(
+            "button, a, input, textarea, select, [role='button'], [data-no-swipe]",
+          ))
+      ) {
+        return;
+      }
       window.clearTimeout(swipeHoldTimer);
       swipeStart = {
         x: event.clientX,
@@ -9780,6 +11989,7 @@ export async function run(input, context) {
         lastX: event.clientX,
         lastY: event.clientY,
         pointerId: event.pointerId,
+        overlayOpen,
         canPreview: !state.mainNavOpen && !state.historyOpen && !state.dialog && !state.sheet,
         preview: null,
         width: phoneScreen.clientWidth,
@@ -9792,7 +12002,7 @@ export async function run(input, context) {
       }, 450);
     });
     window.addEventListener("pointermove", (event) => {
-      if (!isConversationSurface()) return;
+      if (!isSwipeSurface()) return;
       if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
       swipeStart.lastX = event.clientX;
       swipeStart.lastY = event.clientY;
@@ -9800,20 +12010,49 @@ export async function run(input, context) {
       const dy = event.clientY - swipeStart.y;
       if (
         !swipeStart.preview &&
-        swipeStart.canPreview &&
         Math.abs(dx) >= swipePreviewThreshold &&
         Math.abs(dx) > Math.abs(dy) * 1.2
       ) {
-        window.clearTimeout(swipeHoldTimer);
-        swipeStart.preview = dx < 0 ? "nav" : "history";
-        phoneScreen.setPointerCapture?.(event.pointerId);
-        state.mainNavOpen = swipeStart.preview === "nav";
-        state.historyOpen = swipeStart.preview === "history";
-        renderPhone();
-        updateIcons();
+        if (swipeStart.canPreview) {
+          window.clearTimeout(swipeHoldTimer);
+          swipeStart.preview = dx < 0 ? "nav" : "history";
+          phoneScreen.setPointerCapture?.(event.pointerId);
+          state.mainNavOpen = swipeStart.preview === "nav";
+          state.historyOpen = swipeStart.preview === "history";
+          renderPhone();
+          updateIcons();
+        } else if (swipeStart.overlayOpen) {
+          const closing =
+            (state.mainNavOpen && dx > 0) || (state.historyOpen && dx < 0);
+          if (closing) {
+            window.clearTimeout(swipeHoldTimer);
+            swipeStart.preview = "close";
+            swipeStart.closeOverlay = state.mainNavOpen ? "mainNav" : "history";
+            phoneScreen.setPointerCapture?.(event.pointerId);
+          }
+        }
       }
       if (!swipeStart.preview) return;
       event.preventDefault();
+      if (swipeStart.preview === "close") {
+        const closingNav = swipeStart.closeOverlay === "mainNav";
+        const overlay = phoneScreen.querySelector(
+          closingNav ? ".main-nav-screen" : ".history-screen",
+        );
+        if (!overlay) return;
+        const width =
+          overlay.getBoundingClientRect().width ||
+          overlay.offsetWidth ||
+          swipeStart.width;
+        const offset = closingNav
+          ? Math.max(0, Math.min(width, dx))
+          : Math.min(0, Math.max(-width, dx));
+        overlay.style.animation = "none";
+        overlay.style.transition = "none";
+        overlay.style.opacity = "1";
+        overlay.style.transform = `translateX(${offset}px)`;
+        return;
+      }
       const overlay = phoneScreen.querySelector(
         swipeStart.preview === "nav" ? ".main-nav-screen" : ".history-screen",
       );
@@ -9831,13 +12070,66 @@ export async function run(input, context) {
       overlay.style.transform = `translateX(${offset}px)`;
     });
     window.addEventListener("pointerup", (event) => {
-      if (!isConversationSurface()) return;
+      if (!isSwipeSurface()) return;
       if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
       window.clearTimeout(swipeHoldTimer);
       const dx = (swipeStart.lastX ?? event.clientX) - swipeStart.x;
       const dy = (swipeStart.lastY ?? event.clientY) - swipeStart.y;
       const preview = swipeStart.preview;
+      const overlayOpen = swipeStart.overlayOpen;
+      const closeOverlay = swipeStart.closeOverlay || "";
       swipeStart = null;
+      if (
+        overlayOpen &&
+        Math.abs(dx) >= 48 &&
+        Math.abs(dx) >= Math.abs(dy) * 1.1
+      ) {
+        // 只拦住这次滑动手势落在浮层内的 click，不影响紧接着点其它按钮。
+        suppressOverlayClickUntil = Date.now() + 300;
+        suppressOverlayClickSelector = state.mainNavOpen
+          ? ".main-nav-screen"
+          : state.historyOpen
+            ? ".history-screen"
+            : "";
+      }
+      if (preview === "close") {
+        const closingNav = closeOverlay === "mainNav";
+        const overlay = phoneScreen.querySelector(
+          closingNav ? ".main-nav-screen" : ".history-screen",
+        );
+        const accepted =
+          Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.1;
+        if (!overlay) {
+          state.mainNavOpen = false;
+          state.historyOpen = false;
+          renderPhone();
+          updateIcons();
+          return;
+        }
+        const width =
+          overlay.getBoundingClientRect().width ||
+          overlay.offsetWidth ||
+          phoneScreen.clientWidth;
+        if (!accepted) {
+          overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+          overlay.style.transform = "translateX(0)";
+          overlay.style.opacity = "1";
+          return;
+        }
+        overlay.style.pointerEvents = "none";
+        overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+        overlay.style.transform = `translateX(${
+          closingNav ? width : -width
+        }px)`;
+        overlay.style.opacity = "1";
+        window.setTimeout(() => {
+          state.mainNavOpen = false;
+          state.historyOpen = false;
+          renderPhone();
+          updateIcons();
+        }, overlaySlideMs);
+        return;
+      }
       if (preview) {
         const accepted = Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.1;
         const overlay = phoneScreen.querySelector(
@@ -9852,7 +12144,7 @@ export async function run(input, context) {
         }
         if (overlay) {
           overlay.style.animation = "none";
-          overlay.style.transition = "transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease";
+          overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}, opacity ${overlaySlideMs}ms ease`;
           overlay.style.transform = "translateX(0)";
           overlay.style.opacity = "1";
         }
@@ -9881,6 +12173,19 @@ export async function run(input, context) {
     });
     window.addEventListener("pointercancel", () => {
       window.clearTimeout(swipeHoldTimer);
+      if (swipeStart?.preview === "close") {
+        const closingNav = swipeStart.closeOverlay === "mainNav";
+        const overlay = phoneScreen.querySelector(
+          closingNav ? ".main-nav-screen" : ".history-screen",
+        );
+        if (overlay) {
+          overlay.style.transition = `transform ${overlaySlideMs}ms ${overlaySlideEase}`;
+          overlay.style.transform = "translateX(0)";
+          overlay.style.opacity = "1";
+        }
+        swipeStart = null;
+        return;
+      }
       if (swipeStart?.preview) {
         const dx = (swipeStart.lastX ?? 0) - swipeStart.x;
         const dy = (swipeStart.lastY ?? 0) - swipeStart.y;
@@ -9891,7 +12196,7 @@ export async function run(input, context) {
         if (accepted && overlay) {
           overlay.style.animation = "none";
           overlay.style.transition =
-            "transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease";
+            `transform ${overlaySlideMs}ms ${overlaySlideEase}, opacity ${overlaySlideMs}ms ease`;
           overlay.style.transform = "translateX(0)";
           overlay.style.opacity = "1";
         } else {
@@ -9922,7 +12227,9 @@ export async function run(input, context) {
     }
     window.addEventListener("popstate", () => {
       const id = parseHash() || "home";
+      state.pageTransition = { direction: "back" };
       state.current = isPageVisible(id) ? id : "home";
+      if (state.current === "home") state.resetHomeScroll = true;
       state.page = getPage(state.current);
       state.sheet = state.page.kind === "sheet" ? state.page.sheetType || "default" : null;
       state.dialog = null;
@@ -9944,12 +12251,14 @@ export async function run(input, context) {
     root.dataset.reducedMotion = String(state.reducedMotion);
     root.style.setProperty("--device-width", `${state.device.split("x")[0]}px`);
     root.style.setProperty("--device-height", `${state.device.split("x")[1]}px`);
-    document.getElementById("device-size").value = state.device;
+    const initialDeviceSelect = document.getElementById("device-size");
+    if (initialDeviceSelect) initialDeviceSelect.value = state.device;
     bindEvents();
     renderControls();
     renderAll();
     commitHash(state.current, true);
     window.addEventListener("qianbian:mobile-auth-success", () => {
+      applyStoredMobileAccount();
       initializeMobileBackend();
     });
     window.addEventListener("qianbian:mobile-auth-required", () => {
@@ -9970,6 +12279,51 @@ export async function run(input, context) {
       });
     }
   }
+
+  // Android 原生返回键：先关浮层/回到首页，在首页再按一次才退出。
+  window.QianbianHandleBack = function () {
+    try {
+      if (state.voiceNoteActive) {
+        showToast("先松开手指完成录音", "mic");
+        return true;
+      }
+      if (state.devicesOpen) {
+        state.devicesOpen = false;
+        renderPhone();
+        updateIcons();
+        return true;
+      }
+      if (state.uiWidgetActiveId) {
+        state.uiWidgetActiveId = null;
+        renderPhone();
+        updateIcons();
+        return true;
+      }
+      const hasOverlay = Boolean(
+        state.dialog ||
+          state.sheet ||
+          state.skillModal ||
+          state.skillDetail ||
+          state.historyOpen ||
+          state.mainNavOpen,
+      );
+      if (hasOverlay) {
+        back();
+        return true;
+      }
+      if (state.current !== "home") {
+        navigate("home", { direction: "back" });
+        return true;
+      }
+      const now = Date.now();
+      if (now - (window.__qbLastBackAt || 0) < 1800) return false;
+      window.__qbLastBackAt = now;
+      showToast("再按一次返回退出千变", "chevron-left");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
 
   init();
 })();

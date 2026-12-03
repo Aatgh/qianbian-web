@@ -3,6 +3,10 @@
  * 原始联系人/通话/短信只在手机本地使用，绝不调用后端接口。
  */
 (function () {
+  const CALL_TASK_PATTERNS = [
+    /^(?:帮我)?给\s*([^\s，。,.!！?？]{1,20})\s*(?:打个?电话|打电话)[，,]?\s*(?:说|通知|告诉)\s*([\s\S]+)$/,
+    /^(?:帮我)?打电话给\s*([^\s，。,.!！?？]{1,20})[，,]?\s*(?:说|通知|告诉)\s*([\s\S]+)$/,
+  ];
   const CALL_PATTERNS = [
     /^(?:帮我)?给\s*([^\s，。,.!！?？]{1,20})\s*(?:打个?电话|拨个?电话|打电话|拨号)$/,
     /^(?:帮我)?(?:拨打|呼叫|拨给)\s*([^\s，。,.!！?？]{1,20})$/,
@@ -53,7 +57,7 @@
         ${rows}
         <div style="display:flex;gap:10px;margin-top:18px;">
           <button data-phone-cancel style="flex:1;border:1px solid #e5ded4;background:#fff;border-radius:999px;padding:11px;font-size:15px;color:#6f6a63;">${escape(cancelText || "取消")}</button>
-          <button data-phone-ok style="flex:1;border:0;background:#9b246b;color:#fff;border-radius:999px;padding:11px;font-size:15px;font-weight:600;">${escape(confirmText || "确认")}</button>
+          <button data-phone-ok style="flex:1;border:0;background:#a62466;color:#fff;border-radius:999px;padding:11px;font-size:15px;font-weight:600;">${escape(confirmText || "确认")}</button>
         </div>
       `;
       function close(value) {
@@ -135,9 +139,12 @@
     return api.resolveContact({ query });
   }
 
-  async function dialNumber(number, name, autoConfirm) {
+  async function dialNumber(number, name, autoConfirm, task) {
     const api = plugin();
     if (!api) throw new Error("仅 App 内可用");
+    if (api.setCallTask) {
+      await api.setCallTask({ task: task || "", callee: name || "" }).catch(() => {});
+    }
     const pending = await api.prepareDial({ number, name: name || "" });
     if (!autoConfirm) {
       const ok = await confirmDialog({
@@ -155,13 +162,13 @@
     return true;
   }
 
-  async function call(query) {
+  async function call(query, task) {
     const api = plugin();
     if (!api) throw new Error("仅 App 内可用");
     const target = String(query || "").trim();
     if (!target) return false;
     if (isNumber(target)) {
-      return dialNumber(target, "", false);
+      return dialNumber(target, "", false, task);
     }
     const resolved = await resolve(target);
     if (!resolved || !resolved.count) {
@@ -170,11 +177,11 @@
     const items = resolved.items || [];
     const exact = items.filter((item) => item.exact);
     if (resolved.unique && exact.length === 1) {
-      return dialNumber(exact[0].number, exact[0].name, true);
+      return dialNumber(exact[0].number, exact[0].name, true, task);
     }
     const choice = await pickContact(exact.length ? exact : items);
     if (!choice) return false;
-    return dialNumber(choice.number, choice.name, false);
+    return dialNumber(choice.number, choice.name, false, task);
   }
 
   async function sendSms(query, text) {
@@ -223,9 +230,13 @@
       const match = value.match(pattern);
       if (match) return { action: "sms", target: match[1], text: match[2] || "" };
     }
+    for (const pattern of CALL_TASK_PATTERNS) {
+      const match = value.match(pattern);
+      if (match) return { action: "call", target: match[1], task: match[2] || "" };
+    }
     for (const pattern of CALL_PATTERNS) {
       const match = value.match(pattern);
-      if (match) return { action: "call", target: match[1] };
+      if (match) return { action: "call", target: match[1], task: "" };
     }
     return null;
   }
@@ -236,7 +247,7 @@
     if (!parsed) return false;
     try {
       if (parsed.action === "call") {
-        await call(parsed.target);
+        await call(parsed.target, parsed.task);
       } else {
         await sendSms(parsed.target, parsed.text);
       }

@@ -145,6 +145,21 @@ async function mockBackend(page, calls, options = {}) {
         },
       });
     }
+    if (pathname === "/memory" && request.method() === "GET") {
+      return route.fulfill({
+        headers,
+        json: [
+          { id: 1, kind: "fact", content: "用户生日是 1996 年 1 月 28 日。", pinned: "1", createTime: "2026-11-20T08:00:00+08:00" },
+          { id: 2, kind: "preference", content: "喜欢直接一点的回答。", pinned: "0", createTime: "2026-11-21T08:00:00+08:00" },
+        ],
+      });
+    }
+    if (pathname === "/memory" && request.method() === "POST") {
+      return route.fulfill({ headers, json: { id: 9, kind: "fact", content: "喜欢晨跑", pinned: "0" } });
+    }
+    if (/^\/memory\/\d+$/.test(pathname)) {
+      return route.fulfill({ headers, json: { ok: true } });
+    }
     if (pathname === "/skills/mine") {
       return route.fulfill({ headers, json: { skills: [] } });
     }
@@ -180,6 +195,9 @@ async function mockBackend(page, calls, options = {}) {
         },
       });
     }
+    if (/^\/sessions\/\d+$/.test(pathname) && request.method() === "DELETE") {
+      return route.fulfill({ headers, json: { ok: true } });
+    }
     if (pathname === "/turn") {
       return route.fulfill({
         headers,
@@ -193,6 +211,24 @@ async function mockBackend(page, calls, options = {}) {
     }
     if (pathname === "/approval/decide" || pathname === "/input/answer") {
       return route.fulfill({ headers, json: { ok: true } });
+    }
+    if (pathname === "/voice/tts") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return route.fulfill({
+        headers,
+        json: {
+          audioBase64:
+            "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA",
+          mimeType: "audio/mpeg",
+          durationMs: 1600,
+        },
+      });
+    }
+    if (pathname === "/upcoming") {
+      return route.fulfill({
+        headers,
+        json: options.upcoming || { reminders: [], tasks: [] },
+      });
     }
     if (pathname === "/events") {
       return route.fulfill({
@@ -374,9 +410,7 @@ test("mobile environment control sits beside history settings", async ({
   );
 });
 
-test("mobile publish action floats at the bottom of skill space", async ({
-  page,
-}) => {
+test("mobile publish action sits in skill space content", async ({ page }) => {
   const calls = [];
   await mockBackend(page, calls);
   await page.setViewportSize({ width: 430, height: 932 });
@@ -389,16 +423,8 @@ test("mobile publish action floats at the bottom of skill space", async ({
   const publish = page.locator(".skill-share-fab");
   await expect(publish).toBeVisible();
   await expect(publish).toHaveAttribute("aria-label", "发布技能");
+  await expect(publish).toContainText("发布技能");
   await expect(page.locator(".skill-share-pill")).toHaveCount(0);
-  await page.waitForFunction(() => {
-    const button = document.querySelector(".skill-share-fab");
-    const box = button?.getBoundingClientRect();
-    return (
-      box &&
-      Math.abs(innerWidth - box.right - 18) < 2 &&
-      Math.abs(innerHeight - box.bottom - 64) < 2
-    );
-  });
 
   const geometry = await page.evaluate(() => {
     const publishButton = document.querySelector(".skill-share-fab");
@@ -411,20 +437,15 @@ test("mobile publish action floats at the bottom of skill space", async ({
         : "",
       width: publishBox?.width ?? NaN,
       height: publishBox?.height ?? NaN,
-      rightGap: publishBox ? innerWidth - publishBox.right : NaN,
-      bottomGap: publishBox ? innerHeight - publishBox.bottom : NaN,
       publishBottom: publishBox?.bottom ?? NaN,
       handleTop: handleBox?.top ?? NaN,
     };
   });
-  expect(geometry.position).toBe("fixed");
-  expect(geometry.width).toBeGreaterThanOrEqual(52);
-  expect(geometry.height).toBeGreaterThanOrEqual(52);
-  expect(geometry.rightGap).toBeGreaterThan(8);
-  expect(geometry.rightGap).toBeLessThan(32);
-  expect(geometry.bottomGap).toBeGreaterThan(24);
-  expect(geometry.bottomGap).toBeLessThan(100);
-  expect(geometry.publishBottom).toBeLessThanOrEqual(geometry.handleTop);
+  // 发布按钮不再固定悬浮，回到技能空间内容流底部
+  expect(geometry.position).toBe("static");
+  expect(geometry.width).toBeGreaterThanOrEqual(100);
+  expect(geometry.height).toBeGreaterThanOrEqual(44);
+  expect(geometry.publishBottom).toBeLessThanOrEqual(geometry.handleTop + 1);
 
   await publish.click();
   await expect(page.locator(".skill-builder-page")).toBeVisible();
@@ -674,7 +695,6 @@ test("mobile page fills the real viewport without simulator chrome", async ({
       .querySelector("#phone-screen")
       .getBoundingClientRect();
     const fit = document.querySelector("#phone-fit").getBoundingClientRect();
-    const bezel = getComputedStyle(document.querySelector(".phone-bezel"));
     return {
       viewport: { width: innerWidth, height: innerHeight },
       scrollWidth: document.documentElement.scrollWidth,
@@ -690,17 +710,12 @@ test("mobile page fills the real viewport without simulator chrome", async ({
         width: screen.width,
         height: screen.height,
       },
-      bezel: {
-        padding: bezel.padding,
-        borderWidth: bezel.borderWidth,
-        borderRadius: bezel.borderRadius,
+      demoChrome: {
+        catalog: document.querySelectorAll("#catalog-panel").length,
+        inspector: document.querySelectorAll("#inspector-panel").length,
+        phoneDevice: document.querySelectorAll(".phone-device").length,
+        phoneBezel: document.querySelectorAll(".phone-bezel").length,
       },
-      speaker: getComputedStyle(
-        document.querySelector(".phone-speaker"),
-      ).display,
-      homeIndicator: getComputedStyle(
-        document.querySelector(".home-indicator"),
-      ).display,
       statusBar: getComputedStyle(
         document.querySelector(".phone-statusbar"),
       ).display,
@@ -720,13 +735,12 @@ test("mobile page fills the real viewport without simulator chrome", async ({
     width: layout.viewport.width,
     height: layout.viewport.height,
   });
-  expect(layout.bezel).toMatchObject({
-    padding: "0px",
-    borderWidth: "0px",
-    borderRadius: "0px",
+  expect(layout.demoChrome).toEqual({
+    catalog: 0,
+    inspector: 0,
+    phoneDevice: 0,
+    phoneBezel: 0,
   });
-  expect(layout.speaker).toBe("none");
-  expect(layout.homeIndicator).toBe("none");
   expect(layout.statusBar).toBe("none");
 });
 
@@ -1162,19 +1176,20 @@ test("mobile affinity comes from backend and never exceeds 80", async ({
     .poll(() => calls.find((call) => call.pathname === "/affinity"))
     .toBeTruthy();
 
-  const slider = page.locator("#agent-training");
-  await expect(slider).toHaveValue("80");
-  await expect(slider).toHaveAttribute("max", "80");
   await expect(
     page.locator('[data-action="open-affinity"] [role="progressbar"]'),
   ).toHaveAttribute("aria-valuenow", "80");
   await expect(
     page.locator('[data-action="open-affinity"] [role="progressbar"]'),
   ).toHaveAttribute("aria-valuemax", "80");
+  // 演示检查器已拆除，不再有本地契合度滑杆
+  await expect(page.locator("#agent-training")).toHaveCount(0);
 
   await page.locator("#chat-input").fill("再聊一句");
   await page.locator('[data-action="send-message"]').click();
-  await expect(page.locator("#agent-training")).toHaveValue("80");
+  await expect(
+    page.locator('[data-action="open-affinity"] [role="progressbar"]'),
+  ).toHaveAttribute("aria-valuenow", "80");
 });
 
 test("mobile drops session-scoped events without a matching sessionId", async ({
@@ -1227,4 +1242,312 @@ test("mobile drops session-scoped events without a matching sessionId", async ({
     });
   });
   await expect(page.getByText("当前会话可以出现")).toBeVisible();
+});
+
+test("mobile can stop an in-flight turn", async ({ page }) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator("#chat-input").fill("帮我查一下明天的安排");
+  await page.locator('[data-action="send-message"]').click();
+  await expect(page.locator('[data-action="stop-generation"]')).toBeVisible();
+  await page.locator('[data-action="stop-generation"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/turn/cancel"))
+    .toBeTruthy();
+  expect(
+    calls.find((call) => call.pathname === "/turn/cancel").body,
+  ).toMatchObject({ sessionId: "24" });
+  await expect(page.locator('[data-action="send-message"]')).toBeVisible();
+});
+
+test("mobile memory hub lists and adds memories", async ({ page }) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl.replace("#/home", "#/memory-hub"));
+  await waitForMobileBackend(page);
+  await expect(page.locator(".memory-card")).toHaveCount(2);
+  await page.locator('[data-action="memory-add"]').click();
+  await page.locator("[data-memory-input]").fill("喜欢晨跑");
+  await page.locator('[data-action="memory-save"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/memory" && call.method === "POST"))
+    .toBeTruthy();
+  expect(
+    calls.find((call) => call.pathname === "/memory" && call.method === "POST").body,
+  ).toMatchObject({ kind: "fact", content: "喜欢晨跑" });
+});
+
+test("explicit voice request forces an assistant voice bar", async ({ page }) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator("#chat-input").fill("你能用语音回复我一下吗？");
+  await page.locator('[data-action="send-message"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/turn"))
+    .toBeTruthy();
+
+  await page.evaluate(() => {
+    const backend = window.__qianbianMobileBackend;
+    backend.handleEvent("item/started", {
+      item: {
+        itemId: "voice-reply",
+        kind: "agentMessage",
+        text: "",
+        status: "inProgress",
+        done: false,
+      },
+    });
+    backend.handleEvent("item/completed", {
+      item: {
+        itemId: "voice-reply",
+        kind: "agentMessage",
+        text: "当然可以，天冷了记得添件外套。",
+        status: "completed",
+        done: true,
+      },
+    });
+    backend.handleEvent("turn/completed", {
+      sessionId: "24",
+      turnId: "turn-1",
+      terminal: "completed",
+    });
+  });
+
+  await expect(page.locator(".voice-preparing")).toBeVisible();
+  await expect(page.locator(".assistant-message")).not.toContainText(
+    "当然可以，天冷了记得添件外套。",
+  );
+  await expect(page.locator(".voice-message-bar.is-assistant")).toBeVisible({
+    timeout: 5000,
+  });
+  expect(
+    calls.find((call) => call.pathname === "/voice/tts")?.body,
+  ).toMatchObject({ text: "当然可以，天冷了记得添件外套。" });
+});
+
+test("asking for a text reply does not trigger TTS when user sends voice", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator("#chat-input").fill("我发语音，你发文字就好。");
+  await page.locator('[data-action="send-message"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/turn"))
+    .toBeTruthy();
+
+  await page.evaluate(() => {
+    const backend = window.__qianbianMobileBackend;
+    backend.handleEvent("item/completed", {
+      item: {
+        itemId: "text-reply",
+        kind: "agentMessage",
+        text: "好，你发语音，我用文字回。",
+        status: "completed",
+        done: true,
+      },
+    });
+    backend.handleEvent("turn/completed", {
+      sessionId: "24",
+      turnId: "turn-1",
+      terminal: "completed",
+    });
+  });
+
+  await expect(page.locator(".assistant-text")).toContainText(
+    "好，你发语音，我用文字回。",
+  );
+  await page.waitForTimeout(1000);
+  expect(calls.some((call) => call.pathname === "/voice/tts")).toBe(false);
+  expect(page.locator(".voice-message-bar.is-assistant")).toHaveCount(0);
+});
+
+test("agent can choose a voice reply with the [[voice]] directive", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator("#chat-input").fill("今天有点累");
+  await page.locator('[data-action="send-message"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/turn"))
+    .toBeTruthy();
+
+  await page.evaluate(() => {
+    const backend = window.__qianbianMobileBackend;
+    backend.handleEvent("item/started", {
+      item: {
+        itemId: "agent-voice-choice",
+        kind: "agentMessage",
+        text: "",
+        status: "inProgress",
+        done: false,
+      },
+    });
+    backend.handleEvent("item/delta", {
+      itemId: "agent-voice-choice",
+      field: "text",
+      delta: "[[voice]]今晚早点睡，别太累。",
+    });
+    backend.handleEvent("item/completed", {
+      item: {
+        itemId: "agent-voice-choice",
+        kind: "agentMessage",
+        text: "[[voice]]今晚早点睡，别太累。",
+        status: "completed",
+        done: true,
+      },
+    });
+    backend.handleEvent("turn/completed", {
+      sessionId: "24",
+      turnId: "turn-1",
+      terminal: "completed",
+    });
+  });
+
+  await expect(page.locator(".assistant-message")).not.toContainText("[[voice]]");
+  await expect(page.locator(".voice-message-bar.is-assistant")).toBeVisible({
+    timeout: 5000,
+  });
+  expect(
+    calls.find((call) => call.pathname === "/voice/tts")?.body,
+  ).toMatchObject({ text: "今晚早点睡，别太累。" });
+});
+
+test("mobile history can delete a conversation", async ({ page }) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator('[data-action="open-history"]').click();
+  await expect(page.locator(".history-session")).toHaveCount(1);
+  await page.locator(".history-session-delete").click();
+  await expect(page.locator(".phone-dialog")).toContainText("删除对话");
+  await page.locator('[data-action="confirm-dialog"]').click();
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/sessions/23" && call.method === "DELETE"))
+    .toBeTruthy();
+  await expect(page.locator(".history-session")).toHaveCount(0);
+});
+
+test("mobile history list scrolls when conversations overflow", async ({
+  page,
+}) => {
+  const calls = [];
+  const sessions = Array.from({ length: 30 }, (_, index) => ({
+    sessionId: String(100 + index),
+    title: `历史对话 ${index + 1}`,
+    updatedAt: "2026-12-02T09:00:00.000+08:00",
+  }));
+  await mockBackend(page, calls, { sessions });
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+  await page.locator('[data-action="open-history"]').click();
+  await expect(page.locator(".history-session")).toHaveCount(30);
+  const metrics = await page.evaluate(() => {
+    const list = document.querySelector(".history-list");
+    list.scrollTop = 300;
+    return {
+      clientHeight: list.clientHeight,
+      scrollHeight: list.scrollHeight,
+      scrollTop: list.scrollTop,
+    };
+  });
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+  expect(metrics.scrollTop).toBeGreaterThan(0);
+});
+
+test("care settings lists reminders and cancels by numeric id", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls, {
+    upcoming: {
+      reminders: [
+        {
+          id: "reminder-3",
+          rawId: 3,
+          type: "reminder",
+          content: "提醒我喝水",
+          runAt: "2026-12-04 09:00:00",
+          scheduleType: "once",
+          weekdays: null,
+          status: "active",
+        },
+      ],
+      tasks: [
+        {
+          id: "task-5",
+          rawId: 5,
+          type: "task",
+          taskType: "news",
+          label: "每日新闻",
+          content: "每日新闻",
+          runAt: "2026-12-04 08:00:00",
+          scheduleType: "daily",
+          weekdays: null,
+          status: "active",
+        },
+      ],
+    },
+  });
+  await page.goto(mobileUrl.replace("#/home", "#/care-settings"));
+  await waitForMobileBackend(page);
+
+  const reminderButton = page.locator(
+    '[data-action="cancel-upcoming"][data-kind="reminder"]',
+  );
+  await expect(reminderButton).toBeVisible();
+  await expect(
+    page.locator('[data-action="cancel-upcoming"][data-kind="task"]'),
+  ).toBeVisible();
+
+  await reminderButton.click();
+  await expect
+    .poll(() =>
+      calls.find(
+        (call) => call.pathname === "/reminders/3" && call.method === "DELETE",
+      ),
+    )
+    .toBeTruthy();
+  await expect(
+    page.locator('[data-action="cancel-upcoming"][data-kind="reminder"]'),
+  ).toHaveCount(0);
+});
+
+test("mobile voice reply preference persists from settings", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl.replace("#/home", "#/settings"));
+  await waitForMobileBackend(page);
+
+  const always = page.locator(
+    '[data-segment="settings::语音回复"][data-segment-index="1"]',
+  );
+  await expect(always).toBeVisible();
+  await always.click();
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("qianbian-voice-reply-mode"),
+    ),
+  ).toBe("always");
+  await expect(always).toHaveClass(/is-active/);
+
+  await page.reload();
+  await waitForMobileBackend(page);
+  await expect(
+    page.locator(
+      '[data-segment="settings::语音回复"][data-segment-index="1"]',
+    ),
+  ).toHaveClass(/is-active/);
 });

@@ -418,6 +418,34 @@
   color: #ffffff;
 }
 
+/* 普通输入态右侧比左侧多一个语音按钮，提示文字补正半个按钮的偏移 */
+#phone-screen .phone-composer:has(.composer-voice) .composer-hold-hint {
+  transform: translateX(22px);
+}
+
+/* 展开添加面板时，输入条与面板是同一张卡：
+   去掉底边和圆角接缝，只保留顶部圆角 */
+#phone-screen .chat-composer-wrap.is-extended .phone-composer {
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+}
+
+#phone-screen .chat-composer-wrap.is-extended .composer-extension-panel {
+  border-radius: 0 0 22px 22px;
+  background: var(--qb-card-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 展开面板时不再显示语音通话小按钮，让「按住转文字」在整条输入框里居中 */
+#phone-screen .chat-composer-wrap.is-extended .composer-voice {
+  display: none;
+}
+
+#phone-screen .chat-composer-wrap.is-extended .composer-hold-hint {
+  transform: none;
+}
+
 #phone-screen .composer-input {
   min-height: 40px;
   padding: 9px 4px;
@@ -761,6 +789,13 @@ html.is-native-app .icp-footer {
   flex: 0 0 auto;
 }
 
+/* 有关心消息时从顶部排，避免 flex 居中把 slogan 顶部裁掉 */
+#phone-screen .chat-empty.has-care {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 96px);
+}
+
 /* 主动关心直接以一条消息出现，不再用卡片 */
 .care-message {
   width: 100%;
@@ -768,6 +803,14 @@ html.is-native-app .icp-footer {
   margin: 22px auto 0;
   cursor: pointer;
   text-align: left;
+}
+
+/* 首页只展示关心摘要，完整内容点进「千变的关心」看 */
+.chat-empty .care-message .assistant-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
 }
 
 .care-message:active {
@@ -809,7 +852,7 @@ html.is-native-app .icp-footer {
   height: 38px;
   border-radius: 12px;
   background: rgba(155, 36, 107, 0.1);
-  color: #9b246b;
+  color: #a62466;
 }
 
 .care-home-icon svg {
@@ -872,7 +915,7 @@ html.is-native-app .icp-footer {
   height: 96px;
   border-radius: 50%;
   background: rgba(155, 36, 107, 0.1);
-  color: #9b246b;
+  color: #a62466;
   box-shadow: 0 16px 40px rgba(155, 36, 107, 0.18);
   animation: voice-pulse 1.8s ease-in-out infinite;
 }
@@ -917,7 +960,7 @@ html.is-native-app .icp-footer {
   margin-top: 18px;
   border: 0;
   border-radius: 999px;
-  background: #9b246b;
+  background: #a62466;
   color: #fff;
   font-size: 15px;
 }
@@ -1002,4 +1045,2669 @@ html.is-native-app .icp-footer {
   #mobile-login-gate .mobile-auth-intro h1 {
     margin-bottom: 4px;
   }
+}
+
+/* ============================================================
+   Mobile visual refresh v2（2026-12-01）
+   暖纸底 + 白色卡片 + 细边框 + 更紧凑的移动端排版
+   ============================================================ */
+#phone-screen {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 顶栏：更矮、更轻、更统一 */
+#phone-screen .chat-top,
+#phone-screen .unified-conversation-nav {
+  min-height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(28, 27, 24, 0.06);
+  background: rgba(251, 250, 247, 0.74);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+#phone-screen .phone-icon-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 6px 18px rgba(72, 45, 60, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+#phone-screen .phone-icon-button svg,
+#phone-screen .conversation-nav-icon {
+  width: 18px;
+  height: 18px;
+}
+
+#phone-screen .top-progress-cluster {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 6px 18px rgba(72, 45, 60, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+#phone-screen .chat-top-left {
+  display: flex;
+  z-index: 3;
+  align-items: center;
+  gap: 6px;
+}
+
+#phone-screen .new-chat-top .top-progress-cluster {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#phone-screen .new-chat-top {
+  min-height: 56px;
+  border-bottom: 1px solid var(--qb-hairline);
+  background: rgba(251, 250, 247, 0.97);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+#phone-screen .top-progress-cluster.has-title {
+  display: flex;
+  width: auto;
+  max-width: calc(100% - 200px);
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.98);
+  box-shadow: 0 4px 14px rgba(72, 45, 60, 0.08);
+}
+
+#phone-screen .top-progress-cluster.has-title .top-progress-ring {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 2px;
+}
+
+#phone-screen .chat-title-text {
+  overflow: hidden;
+  color: var(--phone-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#phone-screen .top-progress-ring {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+}
+
+#phone-screen .top-progress-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+/* 首页：品牌区收小，关心变成真正的卡片 */
+#phone-screen .chat-empty {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top, 0px) + 62px) 18px 150px;
+}
+
+#phone-screen .chat-empty::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 340px;
+  height: 190px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(166, 36, 102, 0.08),
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+#phone-screen .chat-empty.has-care {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 62px);
+}
+
+#phone-screen .new-chat-slogan {
+  max-width: 320px;
+}
+
+#phone-screen .new-chat-slogan h1 {
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+#phone-screen .slogan-note {
+  max-width: 280px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+#phone-screen .care-message {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 18px 0 0;
+  padding: 14px 14px 12px;
+  overflow: hidden;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 18px;
+  background: var(--qb-card-bg);
+  box-shadow: var(--qb-shadow);
+}
+
+#phone-screen .care-message::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 3px;
+  height: 40px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--accent), #d17aa6);
+}
+
+#phone-screen .care-message .assistant-meta {
+  margin-bottom: 8px;
+  gap: 6px;
+  font-size: 12px;
+}
+
+#phone-screen .care-message .assistant-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+}
+
+#phone-screen .care-message .assistant-meta strong {
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#phone-screen .care-message .assistant-meta span:last-child {
+  color: var(--phone-muted);
+  font-size: 11px;
+}
+
+#phone-screen .care-message .assistant-text {
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+#phone-screen .care-message .assistant-text p {
+  margin: 0;
+}
+
+#phone-screen .chat-empty .care-message .assistant-text {
+  -webkit-line-clamp: 5;
+}
+
+#phone-screen .care-message-hint {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#phone-screen .home-hero {
+  margin: 4px 0 2px;
+  text-align: center;
+}
+
+#phone-screen .home-hero-logo {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
+  background: #fffdfa;
+  box-shadow: 0 12px 30px rgba(72, 45, 60, 0.12);
+}
+
+#phone-screen .home-hero-logo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+#phone-screen .home-greeting {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+#phone-screen .home-hero h1 {
+  margin: 6px 0 8px;
+  color: var(--phone-ink);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+#phone-screen .home-hero-note {
+  max-width: 292px;
+  margin: 0 auto;
+  color: var(--phone-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+#phone-screen .home-promo-scroll {
+  display: flex;
+  gap: 10px;
+  margin: 18px -18px 0;
+  padding: 2px 18px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#phone-screen .home-promo-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+#phone-screen .home-promo-card {
+  display: flex;
+  min-height: 104px;
+  flex: 0 0 150px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(72, 45, 60, 0.05);
+}
+
+#phone-screen .home-promo-card:nth-child(1) {
+  background: linear-gradient(145deg, #fdf1e7, #fff8f1);
+}
+
+#phone-screen .home-promo-card:nth-child(2) {
+  background: linear-gradient(145deg, #eef4fb, #f7fafd);
+}
+
+#phone-screen .home-promo-card:nth-child(3) {
+  background: linear-gradient(145deg, #f2eefb, #faf8fe);
+}
+
+#phone-screen .home-promo-card:nth-child(4) {
+  background: linear-gradient(145deg, #fbeaf2, #fdf6f9);
+}
+
+#phone-screen .home-promo-card:active {
+  transform: scale(0.98);
+}
+
+#phone-screen .home-promo-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin-bottom: auto;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--accent);
+}
+
+#phone-screen .home-promo-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+#phone-screen .home-promo-card strong {
+  margin-top: 12px;
+  color: var(--phone-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#phone-screen .home-promo-card small {
+  margin-top: 2px;
+  color: var(--phone-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#phone-screen .home-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+#phone-screen .home-actions button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 16px;
+  background: var(--qb-card-bg);
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(72, 45, 60, 0.035);
+}
+
+#phone-screen .home-actions button:active {
+  transform: scale(0.98);
+  background: rgba(166, 36, 102, 0.04);
+}
+
+#phone-screen .home-action-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(166, 36, 102, 0.07);
+  color: var(--accent);
+}
+
+#phone-screen .home-action-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+#phone-screen .home-action-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#phone-screen .home-action-copy strong {
+  color: var(--phone-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+#phone-screen .home-action-copy small {
+  overflow: hidden;
+  color: var(--phone-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#phone-screen .home-insight-card {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(166, 36, 102, 0.07),
+    rgba(255, 253, 250, 0.96) 62%
+  );
+  box-shadow: var(--qb-shadow);
+}
+
+#phone-screen .home-insight-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#phone-screen .home-insight-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+}
+
+#phone-screen .home-insight-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+#phone-screen .home-insight-head strong {
+  display: block;
+  color: var(--phone-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#phone-screen .home-insight-head span {
+  display: block;
+  margin-top: 2px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+}
+
+#phone-screen .home-insight-bar {
+  height: 6px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.1);
+}
+
+#phone-screen .home-insight-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #d17aa6);
+}
+
+#phone-screen .home-insight-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--qb-hairline);
+  background: transparent;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#phone-screen .home-insight-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 契合度拆解 */
+#phone-screen .affinity-popover {
+  width: min(100%, 330px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+
+#phone-screen .affinity-hint {
+  margin: 12px 0 0;
+  color: var(--phone-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#phone-screen .affinity-components {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+#phone-screen .affinity-component-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+}
+
+#phone-screen .affinity-component-head strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#phone-screen .affinity-component-head b {
+  color: var(--phone-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+#phone-screen .affinity-component-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.08);
+}
+
+#phone-screen .affinity-component-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #d17aa6);
+}
+
+#phone-screen .affinity-stats {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--qb-hairline);
+  color: var(--phone-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+#phone-screen .affinity-cap {
+  margin-top: 6px;
+  color: var(--phone-muted);
+  font-size: 11px;
+}
+
+/* 画像分组 */
+#phone-screen .profile-question-note {
+  margin: 0 18px 10px;
+  color: var(--phone-muted);
+  font-size: 12px;
+}
+
+#phone-screen .profile-group-heading {
+  margin-top: 16px;
+}
+
+#phone-screen .profile-group-list {
+  margin: 0 14px 14px;
+}
+
+#phone-screen .profile-confidence-track {
+  display: block;
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.08);
+}
+
+#phone-screen .profile-confidence-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #d17aa6);
+}
+
+#phone-screen .profile-row .profile-actions {
+  margin-top: 10px;
+}
+
+/* 停止生成 */
+#phone-screen .composer-send.is-stop {
+  background: var(--phone-ink);
+}
+
+/* 记忆页 */
+#phone-screen .memory-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 14px 10px;
+}
+
+#phone-screen .memory-filters {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#phone-screen .memory-filters::-webkit-scrollbar {
+  display: none;
+}
+
+#phone-screen .memory-filter {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 999px;
+  background: var(--qb-card-bg);
+  color: var(--phone-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#phone-screen .memory-filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+#phone-screen .memory-add {
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 999px;
+  background: var(--qb-card-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#phone-screen .memory-add svg {
+  width: 14px;
+  height: 14px;
+}
+
+#phone-screen .memory-form {
+  margin: 0 14px 14px;
+  padding: 14px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 16px;
+  background: var(--qb-card-bg);
+  box-shadow: var(--qb-shadow);
+}
+
+#phone-screen .memory-form textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--phone-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none;
+}
+
+#phone-screen .memory-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#phone-screen .memory-form-row select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 10px;
+  background: var(--qb-card-bg);
+  color: var(--phone-ink);
+  font-size: 13px;
+}
+
+#phone-screen .memory-form-row .phone-primary-button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+#phone-screen .memory-card {
+  margin: 0 14px 10px;
+  padding: 14px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 16px;
+  background: var(--qb-card-bg);
+  box-shadow: 0 2px 10px rgba(72, 45, 60, 0.035);
+}
+
+#phone-screen .memory-card.is-pinned {
+  border-color: rgba(166, 36, 102, 0.28);
+  background: linear-gradient(
+    135deg,
+    rgba(166, 36, 102, 0.06),
+    rgba(255, 253, 250, 0.97) 62%
+  );
+}
+
+#phone-screen .memory-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--phone-muted);
+  font-size: 11px;
+}
+
+#phone-screen .memory-pin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+#phone-screen .memory-pin-label svg {
+  width: 11px;
+  height: 11px;
+}
+
+#phone-screen .memory-card-head time {
+  margin-left: auto;
+}
+
+#phone-screen .memory-kind {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+#phone-screen .memory-card p {
+  margin: 8px 0 0;
+  color: var(--phone-ink);
+  font-size: 15px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+#phone-screen .memory-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#phone-screen .memory-empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin: 40px 20px;
+  color: var(--phone-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+#phone-screen .memory-empty svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+#phone-screen .memory-empty strong {
+  color: var(--phone-ink);
+  font-size: 14px;
+}
+
+/* 关心时间线 */
+#phone-screen .care-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 18px 8px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+#phone-screen .care-heading button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+#phone-screen .care-type-glyph {
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+}
+
+#phone-screen .care-timeline .phone-row {
+  align-items: flex-start;
+}
+
+#phone-screen .care-timeline .phone-row-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#phone-screen .care-timeline .phone-row-trailing {
+  align-self: flex-start;
+  padding-top: 2px;
+}
+
+/* 语音对话：转写流 + 工具播报卡 */
+#phone-screen .voice-overlay {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 18px
+    calc(env(safe-area-inset-bottom, 0px) + 18px);
+  text-align: left;
+}
+
+#phone-screen .voice-orb {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  margin-top: 4px;
+}
+
+#phone-screen .voice-orb svg {
+  width: 30px;
+  height: 30px;
+}
+
+#phone-screen .voice-status {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+#phone-screen .voice-transcript {
+  display: flex;
+  width: 100%;
+  max-width: 360px;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px auto 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#phone-screen .voice-transcript::-webkit-scrollbar {
+  display: none;
+}
+
+#phone-screen .voice-bubble {
+  display: flex;
+  max-width: 88%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+#phone-screen .voice-bubble.user {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: rgba(166, 36, 102, 0.1);
+  color: var(--phone-ink);
+}
+
+#phone-screen .voice-bubble.assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: #f4f2ed;
+  color: var(--phone-ink);
+}
+
+#phone-screen .voice-bubble.is-interim {
+  opacity: 0.55;
+}
+
+#phone-screen .voice-bubble-label {
+  color: var(--phone-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+#phone-screen .voice-tool-card {
+  display: flex;
+  width: 100%;
+  align-self: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 14px;
+  background: var(--qb-card-bg);
+  box-shadow: var(--qb-shadow);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+#phone-screen .voice-tool-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+}
+
+#phone-screen .voice-tool-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+#phone-screen .voice-tool-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#phone-screen .voice-tool-copy strong {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#phone-screen .voice-empty {
+  margin: auto;
+  color: var(--phone-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+#phone-screen .voice-error {
+  margin-top: 4px;
+  text-align: center;
+}
+
+#phone-screen .voice-stop {
+  min-width: 160px;
+  height: 44px;
+  margin-top: auto;
+  background: var(--accent);
+}
+
+/* ============================================================
+   Claude-like minimal pass（2026-12-01）
+   奶油纸底、衬线标题、细线、去彩色卡片与重阴影
+   ============================================================ */
+#phone-screen {
+  --phone-bg: #faf9f5;
+  --phone-surface: #ffffff;
+  --phone-surface-soft: #f3f1ec;
+  --phone-ink: #1c1b18;
+  --phone-muted: #6f6b64;
+  --phone-line: rgba(28, 27, 24, 0.08);
+}
+
+#phone-screen .chat-top,
+#phone-screen .unified-conversation-nav,
+#phone-screen .new-chat-top {
+  border-bottom: 1px solid rgba(28, 27, 24, 0.06);
+  background: #faf9f5;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#phone-screen .phone-icon-button {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#phone-screen .top-progress-cluster {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#phone-screen .top-progress-cluster.has-title {
+  border: 1px solid rgba(28, 27, 24, 0.1);
+  background: #ffffff;
+  box-shadow: none;
+}
+
+#phone-screen .chat-empty::before {
+  display: none;
+}
+
+#phone-screen .chat-empty {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 78px);
+}
+
+#phone-screen .chat-empty.has-care {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 78px);
+}
+
+#phone-screen .home-chat-page .chat-empty {
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px 96px;
+}
+
+#phone-screen .home-chat-page .chat-empty.has-care {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top, 0px) + 32px) 18px 150px;
+}
+
+#phone-screen .home-chat-page .top-progress-cluster {
+  display: none;
+}
+
+#phone-screen .home-hero-mark {
+  display: block;
+  width: 64px;
+  height: 33px;
+  margin: 14px auto 16px;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+
+/* 兼容旧缓存里的 span 包裹结构，避免子图按原始 856px 溢出 */
+#phone-screen .home-hero-mark img {
+  display: block;
+  width: 64px;
+  height: auto;
+}
+
+#phone-screen .home-hero .home-greeting-line {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+#phone-screen .home-chat-page .chat-empty.has-care .home-hero {
+  margin-bottom: 6px;
+}
+
+#phone-screen .composer-send {
+  background: var(--phone-ink);
+}
+
+#phone-screen .composer-input-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+
+#phone-screen .composer-input-wrap .composer-input {
+  width: 100%;
+  flex: 1;
+}
+
+
+html.is-voice-holding,
+html.is-voice-holding body,
+html.is-voice-holding #phone-screen {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#phone-screen .composer-hold-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--phone-muted);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#phone-screen .composer-input-wrap.has-text .composer-hold-hint,
+#phone-screen .composer-input:focus ~ .composer-hold-hint {
+  display: none;
+}
+
+#phone-screen .composer-input:not(:focus)::placeholder {
+  color: transparent;
+}
+
+/* 微信式语音条 */
+#phone-screen .voice-user-message {
+  align-items: flex-end;
+}
+
+#phone-screen .voice-message-bar {
+  display: flex;
+  height: 44px;
+  min-width: 118px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px 18px 6px 18px;
+  background: #f1efe9;
+  color: var(--phone-ink);
+  text-align: left;
+}
+
+#phone-screen .voice-message-bar:active {
+  background: #e8e4dc;
+}
+
+#phone-screen .voice-message-play {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--phone-ink);
+  color: #fff;
+}
+
+#phone-screen .voice-message-play svg {
+  width: 12px;
+  height: 12px;
+}
+
+#phone-screen .voice-message-icon-pause {
+  display: none;
+}
+
+#phone-screen .voice-message-bar.is-playing .voice-message-icon-play {
+  display: none;
+}
+
+#phone-screen .voice-message-bar.is-playing .voice-message-icon-pause {
+  display: grid;
+}
+
+#phone-screen .voice-message-bar.is-playing .voice-message-play {
+  background: var(--accent);
+}
+
+#phone-screen .voice-message-bar.is-playing .voice-message-wave i {
+  animation: voice-message-bar-play 0.72s ease-in-out infinite alternate;
+  animation-delay: calc(var(--bar) * -0.035s);
+}
+
+#phone-screen .voice-message-cursor {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--voice-progress, 0) * 100%);
+  width: 2px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 82%, white);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: left 90ms linear, opacity 160ms ease;
+}
+
+#phone-screen .voice-message-bar.is-playing .voice-message-cursor,
+#phone-screen .voice-message-bar.is-paused .voice-message-cursor {
+  opacity: 1;
+}
+
+@keyframes voice-message-bar-play {
+  from {
+    transform: scaleY(0.55);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
+}
+
+#phone-screen .voice-message-wave {
+  position: relative;
+  display: flex;
+  height: 22px;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+#phone-screen .voice-message-wave i {
+  width: 2px;
+  height: var(--bar);
+  min-height: 4px;
+  max-height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--phone-ink) 38%, transparent);
+}
+
+#phone-screen .voice-message-duration {
+  flex: none;
+  color: var(--phone-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#phone-screen .voice-message-bar.is-pinned {
+  box-shadow: inset 0 0 0 1px rgba(166, 36, 102, 0.28);
+}
+
+#phone-screen .assistant-voice-message .voice-message-bar.is-assistant {
+  align-self: flex-start;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 18px 18px 18px 6px;
+  background: #fffdfa;
+  box-shadow: none;
+}
+
+#phone-screen .assistant-voice-message .voice-message-transcript {
+  text-align: left;
+}
+
+#phone-screen .voice-preparing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 18px 18px 18px 6px;
+  background: #fffdfa;
+  color: var(--phone-muted);
+  font-size: 13px;
+}
+
+#phone-screen .voice-preparing-wave {
+  display: inline-flex;
+  height: 14px;
+  align-items: center;
+  gap: 2px;
+}
+
+#phone-screen .voice-preparing-wave i {
+  width: 2px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.55);
+  animation: qb-voice-preparing 0.9s ease-in-out infinite;
+}
+
+#phone-screen .voice-preparing-wave i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+#phone-screen .voice-preparing-wave i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes qb-voice-preparing {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #phone-screen .voice-preparing-wave i {
+    animation: none;
+  }
+}
+
+#phone-screen .voice-message-pin {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  place-items: center;
+  color: var(--accent);
+}
+
+#phone-screen .voice-message-pin svg {
+  width: 12px;
+  height: 12px;
+}
+
+#phone-screen .voice-message-transcript {
+  display: none;
+  max-width: 78%;
+  margin-top: 6px;
+  color: var(--phone-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+#phone-screen .voice-message-transcript.is-visible {
+  display: block;
+}
+
+/* 语音操作面板 */
+.voice-action-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+.voice-action-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(28, 27, 24, 0.26);
+}
+
+.voice-action-sheet {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 16px;
+  border-radius: 24px;
+  background: #fffdfa;
+  box-shadow: 0 18px 60px rgba(28, 27, 24, 0.18);
+}
+
+.voice-action-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.voice-action-head > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.voice-action-head strong {
+  color: var(--phone-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.voice-action-head span {
+  overflow: hidden;
+  color: var(--phone-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voice-action-x {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f2ed;
+  color: var(--phone-muted);
+}
+
+.voice-action-x svg {
+  width: 15px;
+  height: 15px;
+}
+
+.voice-speed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(28, 27, 24, 0.08);
+}
+
+.voice-speed-row > span {
+  color: var(--phone-muted);
+  font-size: 12px;
+}
+
+.voice-speed-options {
+  display: flex;
+  gap: 6px;
+}
+
+.voice-speed-option {
+  min-width: 46px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(28, 27, 24, 0.1);
+  border-radius: 999px;
+  background: #f6f4ef;
+  color: var(--phone-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-speed-option.is-active {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
+.voice-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.voice-action-item {
+  display: flex;
+  min-height: 68px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 14px;
+  background: #f6f4ef;
+  color: var(--phone-ink);
+  font-size: 12px;
+}
+
+.voice-action-item svg {
+  width: 18px;
+  height: 18px;
+}
+
+.voice-action-item strong {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.voice-action-item.is-lavender {
+  background: #efe8fb;
+  color: #6d4bc4;
+}
+
+.voice-action-item:active {
+  transform: scale(0.98);
+}
+
+.voice-action-danger {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(28, 27, 24, 0.08);
+}
+
+.voice-action-danger button {
+  width: 100%;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: #b42318;
+  font-size: 13px;
+}
+
+/* 录音浮层：按住说话 */
+.voice-note-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 92px);
+  background: rgba(45, 28, 38, 0.36);
+  pointer-events: none;
+  backdrop-filter: blur(4px) saturate(0.9);
+  -webkit-backdrop-filter: blur(4px) saturate(0.9);
+  opacity: 0;
+  animation: voice-note-scrim-in 200ms ease-out forwards;
+}
+
+.voice-note-card {
+  position: relative;
+  width: 240px;
+  padding: 16px 18px 14px;
+  border-radius: 26px;
+  background: var(--accent, #a62466);
+  color: #fff;
+  box-shadow:
+    0 24px 70px rgba(45, 16, 31, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform-origin: 50% 100%;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+  animation: voice-note-bubble-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.voice-note-card::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  border-top: 10px solid var(--accent, #a62466);
+  border-bottom: 0;
+  transform: translateX(-50%);
+  transition: border-top-color 180ms ease;
+}
+
+.voice-note-layer.is-sliding .voice-note-card {
+  width: min(360px, calc(100vw - 48px));
+}
+
+.voice-note-wave {
+  display: flex;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0 0 10px;
+}
+
+.voice-note-wave i {
+  width: 3px;
+  height: var(--bar);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  transform-origin: 50% 50%;
+  animation: voice-note-wave 700ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--bar) * -0.024s);
+}
+
+.voice-note-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 12px;
+}
+
+.voice-note-head strong {
+  margin-left: auto;
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-note-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe8f1;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.13);
+  animation: voice-note-blink 1s ease-in-out infinite;
+}
+
+.voice-note-hint {
+  margin: 7px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+  text-align: center;
+  transition: color 180ms ease;
+}
+
+.voice-note-choices {
+  position: absolute;
+  right: 20px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  left: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(22px) scale(0.98);
+  transition:
+    opacity 220ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.voice-note-layer.is-sliding .voice-note-choices {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.voice-note-choice {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 36px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.voice-note-choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+
+.voice-note-choice strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.voice-note-choice small {
+  font-size: 11px;
+  opacity: 0.64;
+}
+
+.voice-note-choice svg {
+  width: 20px;
+  height: 20px;
+}
+
+.voice-note-choice.cancel.is-active {
+  border-color: transparent;
+  background: #fff6f4;
+  color: #b42318;
+  transform: scale(1.03);
+}
+
+.voice-note-choice.transcribe.is-active {
+  border-color: transparent;
+  background: #f3edff;
+  color: #5e3fa8;
+  transform: scale(1.03);
+}
+
+.voice-note-layer[data-action="transcribe"] .voice-note-card {
+  background: #6d4bc4;
+  box-shadow: 0 24px 70px rgba(70, 45, 140, 0.32);
+}
+
+.voice-note-layer[data-action="transcribe"] .voice-note-card::after {
+  border-top-color: #6d4bc4;
+}
+
+.voice-note-layer[data-action="cancel"] .voice-note-card {
+  background: #c74a4a;
+  box-shadow: 0 24px 70px rgba(140, 30, 30, 0.3);
+}
+
+.voice-note-layer[data-action="cancel"] .voice-note-card::after {
+  border-top-color: #c74a4a;
+}
+
+.voice-note-layer[data-action="transcribe"] .voice-note-hint {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.voice-note-layer[data-action="cancel"] .voice-note-hint {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.voice-note-layer.is-processing .voice-note-card {
+  width: min(320px, calc(100vw - 48px));
+}
+
+.voice-note-layer.is-processing .voice-note-choices {
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+}
+
+.voice-note-layer.is-processing .voice-note-dot {
+  animation-duration: 520ms;
+}
+
+
+.voice-note-layer.is-exiting {
+  animation: voice-note-scrim-out 150ms ease-in forwards;
+}
+
+.voice-note-layer.is-exiting .voice-note-card {
+  animation: voice-note-bubble-out 150ms ease-in forwards;
+}
+
+@keyframes voice-note-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes voice-note-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes voice-note-bubble-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+
+@keyframes voice-note-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.82);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes voice-note-blink {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes voice-note-wave {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-note-layer,
+  .voice-note-card,
+  .voice-note-wave i {
+    animation: none;
+  }
+  .voice-note-card,
+  .voice-note-choices,
+  .voice-note-choice {
+    transition: none;
+  }
+}
+  to {
+    transform: scaleY(1.15);
+  }
+}
+
+#phone-screen .phone-icon-button {
+  border: 1px solid rgba(28, 27, 24, 0.1);
+  border-radius: 50%;
+}
+
+#phone-screen .home-promo-scroll .home-promo-card:nth-child(1),
+#phone-screen .home-promo-scroll .home-promo-card:nth-child(2),
+#phone-screen .home-promo-scroll .home-promo-card:nth-child(3),
+#phone-screen .home-promo-scroll .home-promo-card:nth-child(4) {
+  background: #ffffff;
+}
+
+#phone-screen .home-hero h1,
+#phone-screen .new-chat-slogan h1 {
+  font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC",
+    serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+#phone-screen .home-hero-minimal {
+  margin: 10px auto 0;
+  max-width: 330px;
+  text-align: center;
+}
+
+#phone-screen .home-hero .home-greeting-line {
+  max-width: 340px;
+  margin: 0 auto;
+  color: var(--phone-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+#phone-screen .home-hints {
+  margin: 14px auto 0;
+  color: var(--phone-muted);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#phone-screen .home-greeting {
+  color: var(--phone-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+#phone-screen .home-hero-note,
+#phone-screen .slogan-note {
+  color: var(--phone-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#phone-screen .home-promo-scroll {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  overflow: visible;
+}
+
+#phone-screen .home-promo-card {
+  min-height: auto;
+  flex: none;
+  padding: 12px;
+  border: 1px solid rgba(28, 27, 24, 0.09);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+#phone-screen .home-promo-icon {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--phone-muted);
+}
+
+#phone-screen .home-promo-card strong {
+  margin-top: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+#phone-screen .home-promo-card small {
+  font-size: 11px;
+}
+
+#phone-screen .home-insight-card,
+#phone-screen .care-message {
+  border: 1px solid rgba(28, 27, 24, 0.09);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+#phone-screen .care-message::after {
+  display: none;
+}
+
+#phone-screen .home-insight-icon {
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+}
+
+#phone-screen .home-insight-bar span {
+  background: var(--phone-ink);
+  opacity: 0.72;
+}
+
+#phone-screen .home-insight-action {
+  border-top-color: rgba(28, 27, 24, 0.08);
+}
+
+#phone-screen .home-recent {
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#phone-screen .home-recent-head {
+  padding: 0 2px 6px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+#phone-screen .home-recent-row {
+  padding: 12px 2px;
+}
+
+#phone-screen .chat-composer-wrap {
+  background: transparent;
+}
+
+#phone-screen .phone-composer {
+  border: 1px solid rgba(28, 27, 24, 0.12);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+#phone-screen .composer-plus,
+#phone-screen .composer-voice {
+  background: transparent;
+  color: var(--phone-muted);
+}
+
+#phone-screen .chat-messages .assistant-message {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-bottom: 22px;
+}
+
+#phone-screen .chat-messages .assistant-avatar {
+  background: transparent;
+}
+
+#phone-screen .user-bubble {
+  border-radius: 16px;
+  background: #f1efe9;
+  color: var(--phone-ink);
+  box-shadow: none;
+}
+
+#phone-screen .phone-list,
+#phone-screen .memory-card {
+  box-shadow: none;
+}
+
+#phone-screen .memory-form {
+  box-shadow: none;
+}
+
+#phone-screen .home-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+#phone-screen .home-suggestions button {
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 999px;
+  background: var(--qb-card-bg);
+  color: var(--phone-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(72, 45, 60, 0.03);
+}
+
+#phone-screen .home-suggestions button:active {
+  transform: scale(0.97);
+  background: rgba(166, 36, 102, 0.06);
+}
+
+/* 输入区：更紧凑、更像一个整体 */
+#phone-screen .chat-composer-wrap {
+  padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+#phone-screen .phone-composer {
+  gap: 5px;
+  padding: 5px;
+  border-color: var(--qb-card-border);
+  border-radius: 22px;
+  background: var(--qb-card-bg);
+  box-shadow: 0 10px 26px rgba(72, 45, 60, 0.09);
+}
+
+#phone-screen .composer-plus,
+#phone-screen .composer-voice,
+#phone-screen .composer-send {
+  width: 38px;
+  height: 38px;
+}
+
+#phone-screen .composer-input {
+  min-height: 38px;
+  max-height: 80px;
+  padding: 4px;
+  overflow-y: auto;
+  font-size: 15.5px;
+  resize: none;
+}
+
+/* 设置 / 二级页：紧凑卡片 */
+#phone-screen .phone-header {
+  min-height: 52px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--qb-hairline);
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#phone-screen .phone-header h1 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#phone-screen .phone-header p {
+  font-size: 12px;
+}
+
+#phone-screen .phone-header .phone-icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+#phone-screen .phone-section {
+  margin-bottom: 16px;
+}
+
+#phone-screen .phone-section-heading {
+  margin: 18px 4px 8px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+#phone-screen .phone-list {
+  border-color: var(--qb-card-border);
+  border-radius: 16px;
+  background: var(--qb-card-bg);
+  box-shadow: var(--qb-shadow);
+}
+
+#phone-screen .phone-row,
+#phone-screen .account-profile-row {
+  min-height: 56px;
+  padding: 11px 13px;
+  gap: 12px;
+}
+
+#phone-screen .phone-row-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+#phone-screen .phone-row-description {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+#phone-screen .phone-row-value {
+  font-size: 12px;
+}
+
+#phone-screen .row-glyph {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+#phone-screen .row-glyph svg {
+  width: 17px;
+  height: 17px;
+}
+
+#phone-screen .phone-scroll {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+/* 历史记录：更密、更像列表 */
+#phone-screen .history-screen {
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px
+    calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+#phone-screen .history-heading h2 {
+  font-size: 20px;
+}
+
+#phone-screen .history-search {
+  height: 42px;
+  margin: 10px 0 14px;
+  border-color: var(--qb-card-border);
+  border-radius: 12px;
+  background: var(--qb-card-bg);
+}
+
+#phone-screen .history-search input {
+  font-size: 14px;
+}
+
+#phone-screen .history-list {
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  grid-auto-rows: min-content;
+  gap: 7px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+#phone-screen .history-screen {
+  overflow: hidden;
+}
+
+#phone-screen .history-session {
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 14px;
+  background: var(--qb-card-bg);
+  box-shadow: 0 2px 8px rgba(72, 45, 60, 0.035);
+}
+
+#phone-screen .history-session-row {
+  position: relative;
+}
+
+#phone-screen .history-session-row .history-session {
+  padding-right: 48px;
+}
+
+#phone-screen .history-session-row[hidden] {
+  display: none;
+}
+
+#phone-screen .history-session-delete {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--phone-muted);
+  transform: translateY(-50%);
+}
+
+#phone-screen .history-session-delete:active {
+  background: #fdecec;
+  color: #b42318;
+}
+
+#phone-screen .history-session-delete svg {
+  width: 15px;
+  height: 15px;
+}
+
+#phone-screen .history-session-main strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#phone-screen .history-session-main small {
+  font-size: 11.5px;
+}
+
+#phone-screen .history-session time {
+  font-size: 11px;
+}
+
+#phone-screen .history-session-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+#phone-screen .history-footer {
+  padding-top: 10px;
+}
+
+#phone-screen .history-footer #mobile-environment-select {
+  min-height: 36px;
+  border-color: var(--qb-card-border);
+  border-radius: 11px;
+  font-size: 12.5px;
+}
+
+#phone-screen .history-settings-trigger {
+  width: 36px;
+  height: 36px;
+  border-color: var(--qb-card-border);
+  border-radius: 11px;
+}
+
+/* 账号页 */
+#phone-screen .account-profile-hero {
+  padding: 10px 0 18px;
+}
+
+#phone-screen .account-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+}
+
+#phone-screen .account-avatar img {
+  border-radius: 22px;
+}
+
+#phone-screen .account-profile-name {
+  font-size: 20px;
+}
+
+/* 关心卡：把长文摘要拆成可读的几条 */
+#phone-screen .care-meta-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+#phone-screen .care-meta-title em {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(166, 36, 102, 0.08);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#phone-screen .care-time {
+  margin-left: auto;
+  color: var(--phone-muted);
+  font-size: 11px;
+}
+
+#phone-screen .care-intro {
+  margin: 0 0 8px;
+  color: var(--phone-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#phone-screen .care-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#phone-screen .care-list li {
+  position: relative;
+  display: -webkit-box;
+  padding-left: 13px;
+  overflow: hidden;
+  color: var(--phone-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#phone-screen .care-list li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+#phone-screen .care-more {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+}
+
+/* 首页最近对话 */
+#phone-screen .home-recent {
+  width: 100%;
+  margin-top: 20px;
+  padding: 4px 14px 2px;
+  border: 1px solid var(--qb-card-border);
+  border-radius: 18px;
+  background: var(--qb-card-bg);
+  box-shadow: var(--qb-shadow);
+}
+
+#phone-screen .home-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px 6px;
+  color: var(--phone-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+#phone-screen .home-recent-head button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+#phone-screen .home-recent-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--qb-hairline);
+  background: transparent;
+  text-align: left;
+}
+
+#phone-screen .home-recent-row:last-child {
+  border-bottom: 0;
+}
+
+#phone-screen .home-recent-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--phone-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#phone-screen .home-recent-row time {
+  color: var(--phone-muted);
+  font-size: 11px;
+}
+
+/* 对话页：消息卡片化，正文可读性提升 */
+#phone-screen .chat-messages {
+  padding: 76px 14px 150px;
+}
+
+#phone-screen .chat-day {
+  margin: 6px 0 12px;
+  color: var(--phone-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+#phone-screen .chat-messages .assistant-message {
+  margin: 0 0 14px;
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 18px;
+  background: #f4f2ed;
+  box-shadow: none;
+}
+
+#phone-screen .chat-messages .assistant-meta {
+  margin-bottom: 8px;
+}
+
+#phone-screen .chat-messages .assistant-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: rgba(166, 36, 102, 0.08);
+}
+
+#phone-screen .chat-messages .assistant-avatar svg {
+  width: 14px;
+  height: 14px;
+}
+
+#phone-screen .assistant-text {
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+#phone-screen .assistant-text p {
+  margin: 0 0 10px;
+}
+
+#phone-screen .assistant-text p:last-child {
+  margin-bottom: 0;
+}
+
+#phone-screen .assistant-text h1,
+#phone-screen .assistant-text h2,
+#phone-screen .assistant-text h3,
+#phone-screen .assistant-text h4,
+#phone-screen .assistant-text h5,
+#phone-screen .assistant-text h6 {
+  margin: 12px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#phone-screen .assistant-text ul,
+#phone-screen .assistant-text ol {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+#phone-screen .assistant-text li {
+  margin: 4px 0;
+}
+
+#phone-screen .user-bubble {
+  max-width: 84%;
+  padding: 10px 13px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(166, 36, 102, 0.1);
+  color: var(--phone-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  box-shadow: none;
+}
+
+#phone-screen .message-time {
+  font-size: 11px;
+}
+
+#phone-screen .message-actions {
+  gap: 2px;
+  margin-top: 8px;
+}
+
+#phone-screen .message-action {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(166, 36, 102, 0.035);
+}
+
+/* 关心会话里的新闻摘要 */
+#phone-screen .care-chat-intro {
+  margin: 0 0 8px;
+  color: var(--phone-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#phone-screen .care-chat-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+#phone-screen .care-chat-list li {
+  margin: 6px 0;
+  color: var(--phone-ink);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+#phone-screen .care-chat-list li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 打开中的浮层不要在每次重渲染时重播进场动画，避免闪屏 */
+#phone-screen .main-nav-screen.is-settled,
+#phone-screen .history-screen.is-settled,
+#phone-screen .mobile-ui-widget-layer.is-settled,
+#phone-screen .skill-modal-layer.is-settled,
+#phone-screen .mobile-devices-screen.is-settled,
+#phone-screen .bottom-sheet.is-settled,
+#phone-screen .phone-dialog.is-settled,
+#phone-screen .voice-overlay.is-settled {
+  animation: none !important;
+}
+
+/* 技能空间：安全区内边距 + 发布按钮回到内容流 */
+#phone-screen .main-nav-screen {
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px
+    calc(env(safe-area-inset-bottom, 0px) + 26px);
+}
+
+#phone-screen .skill-share-fab {
+  position: static;
+  display: inline-flex;
+  width: auto;
+  height: 46px;
+  margin: 18px auto 6px;
+  padding: 0 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(149, 31, 99, 0.2);
+}
+
+#phone-screen .skill-share-fab svg {
+  width: 18px;
+  height: 18px;
+}
+
+#phone-screen .skill-share-fab span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 工作区模块（最近新闻等）：紧凑阅读排版 */
+#phone-screen .mobile-ui-widget-head {
+  min-height: 54px;
+  padding: 8px 12px;
+  border-bottom-color: var(--qb-hairline);
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#phone-screen .mobile-ui-widget-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#phone-screen .mobile-ui-widget-head span {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+#phone-screen .mobile-ui-widget-head .phone-icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+#phone-screen .mobile-ui-widget-body {
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+#phone-screen .ui-widget-feed-item {
+  align-items: start;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom-color: var(--qb-hairline);
+}
+
+#phone-screen .ui-widget-feed-copy strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--phone-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#phone-screen .ui-widget-feed-copy > span {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--phone-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#phone-screen .ui-widget-feed-meta {
+  color: var(--phone-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#phone-screen .ui-widget-feed-meta time {
+  display: block;
+  margin-top: 2px;
 }
