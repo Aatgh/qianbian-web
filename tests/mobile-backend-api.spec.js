@@ -1613,3 +1613,19 @@ test("composer plus panel uploads an image and sends its reference", async ({
   expect(turn.body.text).toContain("看看这张图");
   await expect(page.locator(".user-bubble-images img")).toBeVisible();
 });
+
+test("composer plus panel closes when tapping outside the composer", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+
+  await page.locator('[data-sheet="plus"]').click();
+  await expect(page.locator(".composer-extension-panel")).toBeVisible();
+
+  await page.mouse.click(200, 300);
+  await expect(page.locator(".composer-extension-panel")).toHaveCount(0);
+  await expect(page.locator('[data-sheet="plus"]')).toBeVisible();
+});

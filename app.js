@@ -11024,6 +11024,18 @@ export async function run(input, context) {
 
   function handleDocumentClick(event) {
     if (event.target.closest("#mobile-login-gate")) return;
+    // 加号面板没有遮罩：点到输入区之外就收起，但不拦截这次点击本身。
+    if (
+      state.sheet === "plus" &&
+      !event.target.closest(".chat-composer-wrap") &&
+      !event.target.closest(".bottom-sheet") &&
+      !event.target.closest(".voice-overlay") &&
+      !event.target.closest(".phone-dialog")
+    ) {
+      window.setTimeout(() => {
+        if (state.sheet === "plus") closeSheet();
+      }, 0);
+    }
     const uploadPick = event.target.closest("[data-upload-pick]");
     if (uploadPick) {
       event.preventDefault();
