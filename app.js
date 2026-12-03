@@ -183,6 +183,18 @@
     chatMessages: [],
     chatDraft: "",
     quotedMessage: null,
+    attachments: [],
+    uploadingAttachments: false,
+    recentImages: (() => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("qianbian-recent-images") || "[]",
+        );
+        return Array.isArray(saved) ? saved.slice(0, 8) : [];
+      } catch {
+        return [];
+      }
+    })(),
     backendChatActive: false,
     backendReady: false,
     backendConnected: false,
@@ -338,16 +350,6 @@
       region: "",
     },
   };
-  const COMPOSE_ACTIONS = [
-    ["图片", "从相册选择", "image"],
-    ["拍照", "使用相机", "camera"],
-    ["文件", "从工作区选择", "folder-open"],
-    ["引用", "把文件加入对话", "file-plus-2"],
-    ["图像", "打开生成参数", "wand-sparkles"],
-    ["视频", "打开视频参数", "video"],
-    ["扫描", "扫描纸质文档", "scan-line"],
-    ["更多", "查看全部能力", "ellipsis"],
-  ];
   let pendingSheetAnimation = null;
   let sheetCloseTimer = null;
   let sheetClosing = false;
@@ -5068,6 +5070,22 @@
     button.addEventListener("contextmenu", (event) => event.preventDefault());
   }
 
+  function splitUserAttachments(text) {
+    let rest = String(text || "");
+    rest = rest.replace(/<<<附件资料[\s\S]*?>>>\s*/g, "");
+    const images = [];
+    rest = rest.replace(/^\[图片:\s*(\S+)\]\s*$/gm, (_, url) => {
+      images.push(url);
+      return "";
+    });
+    const files = [];
+    rest = rest.replace(/^\[文件:\s*(.+?)\s+(\S+)\]\s*$/gm, (_, fileName, url) => {
+      files.push({ name: fileName.trim(), url });
+      return "";
+    });
+    return { images, files, text: rest.trim() };
+  }
+
   function renderChatMessageUser(text, name = "", createdAt = "", status = "") {
     const time = createdAt || status ? formatChatTime(createdAt, status) : "";
     const voice = findVoiceMeta(text, "user");
@@ -5104,11 +5122,32 @@
         </div>
       `;
     }
+    const parts = splitUserAttachments(text);
     return `
       <div class="user-message">
         <div class="user-bubble">
           ${name ? `<div style="font-size: 12px;opacity:.72;margin-bottom:3px">${escapeHtml(name)}</div>` : ""}
-          ${escapeHtml(text)}
+          ${
+            parts.images.length
+              ? `<div class="user-bubble-images ${parts.images.length > 1 ? "is-grid" : ""}">${parts.images
+                  .map(
+                    (url) =>
+                      `<img src="${escapeHtml(url)}" alt="图片" loading="lazy" />`,
+                  )
+                  .join("")}</div>`
+              : ""
+          }
+          ${
+            parts.files.length
+              ? `<div class="user-bubble-files">${parts.files
+                  .map(
+                    (file) =>
+                      `<a href="${escapeHtml(file.url)}?download=1" target="_blank" rel="noopener">${icon("file")}<span>${escapeHtml(file.name)}</span></a>`,
+                  )
+                  .join("")}</div>`
+              : ""
+          }
+          ${parts.text ? escapeHtml(parts.text) : ""}
         </div>
         ${time ? `<time class="message-time">${escapeHtml(time)}</time>` : ""}
       </div>
@@ -5968,6 +6007,76 @@
     `;
   }
 
+  function renderComposerAttachments() {
+    const items = state.attachments || [];
+    if (!items.length) return "";
+    return `
+      <div class="composer-attachments" aria-label="待发送附件">
+        ${items
+          .map(
+            (item) => `
+          <div class="composer-attachment ${item.isImage ? "is-image" : "is-file"}">
+            ${
+              item.isImage
+                ? `<img src="${escapeHtml(item.previewUrl || item.url)}" alt="${escapeHtml(item.name || "图片")}" />`
+                : `<span class="composer-attachment-icon">${icon("file")}</span>`
+            }
+            <button class="composer-attachment-remove" data-action="remove-attachment" data-id="${escapeHtml(item.id || item.url)}" type="button" aria-label="移除${escapeHtml(item.name || "附件")}">${icon("x")}</button>
+          </div>
+        `,
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderComposePanel() {
+    const recent = Array.isArray(state.recentImages) ? state.recentImages : [];
+    return `
+      <section class="composer-extension-panel" role="group" aria-label="添加内容">
+        <div class="compose-action-grid">
+          <button class="compose-action-tile" data-upload-pick="camera" type="button" aria-label="相机">
+            <span class="compose-action-icon">${icon("camera")}</span>
+            <span class="compose-action-label">相机</span>
+          </button>
+          <button class="compose-action-tile" data-upload-pick="gallery" type="button" aria-label="相册">
+            <span class="compose-action-icon">${icon("image")}</span>
+            <span class="compose-action-label">相册</span>
+          </button>
+          <button class="compose-action-tile" data-upload-pick="file" type="button" aria-label="文件">
+            <span class="compose-action-icon">${icon("paperclip")}</span>
+            <span class="compose-action-label">文件</span>
+          </button>
+          <button class="compose-action-tile" data-action="voice-toggle" type="button" aria-label="打电话">
+            <span class="compose-action-icon">${icon("phone")}</span>
+            <span class="compose-action-label">打电话</span>
+          </button>
+        </div>
+        ${
+          recent.length
+            ? `<div class="compose-recent">
+                <div class="compose-recent-title">最近图片</div>
+                <div class="compose-recent-grid">
+                  ${recent
+                    .map(
+                      (item) => `
+                    <button class="compose-recent-item" data-attach-recent="${escapeHtml(item.url)}" data-attach-name="${escapeHtml(item.name || "图片")}" type="button" aria-label="添加${escapeHtml(item.name || "图片")}">
+                      <img src="${escapeHtml(item.url)}" alt="" loading="lazy" onerror="this.closest('button').remove()" />
+                    </button>
+                  `,
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+        <input class="compose-upload-input" type="file" accept="image/*" capture="environment" data-upload-input="camera" hidden />
+        <input class="compose-upload-input" type="file" accept="image/*" multiple data-upload-input="gallery" hidden />
+        <input class="compose-upload-input" type="file" data-upload-input="file" hidden />
+      </section>
+    `;
+  }
+
   function renderComposer(page) {
     if (state.sheet === "plus") {
       const isOpening = pendingSheetAnimation === "plus";
@@ -5975,20 +6084,10 @@
         <div class="chat-composer-wrap is-extended">
           <div class="composer-extension-stack">
             ${renderMobileQuotePreview()}
+            ${renderComposerAttachments()}
             ${renderComposerControls({ embedded: true })}
             <div class="composer-extension-panel-wrap ${isOpening ? "is-opening" : ""}">
-              <section class="composer-extension-panel" role="group" aria-label="添加内容">
-                <div class="compose-action-grid">
-                  ${COMPOSE_ACTIONS.map(
-                    (item) => `
-                      <button class="compose-action-tile" data-toast="${escapeHtml(item[0])} · 已选择" type="button" aria-label="${escapeHtml(item[0])}">
-                        <span class="compose-action-icon">${icon(item[2])}</span>
-                        <span class="compose-action-label">${escapeHtml(item[0])}</span>
-                      </button>
-                    `,
-                  ).join("")}
-                </div>
-              </section>
+              ${renderComposePanel()}
             </div>
           </div>
         </div>
@@ -5997,6 +6096,7 @@
     return `
       <div class="chat-composer-wrap">
         ${renderMobileQuotePreview()}
+        ${renderComposerAttachments()}
         ${renderComposerControls()}
       </div>
     `;
@@ -6129,25 +6229,11 @@
     if (day === 0 || day === 6) {
       return "周末愉快 🎉 今天慢一点～";
     }
-    const months = [
-      "一",
-      "二",
-      "三",
-      "四",
-      "五",
-      "六",
-      "七",
-      "八",
-      "九",
-      "十",
-      "十一",
-      "十二",
-    ];
-    const month = months[now.getMonth()];
-    if (now.getDate() === 1) {
-      return `${month}月第一天，来冒个泡～`;
-    }
-    return `${month}月${now.getDate()}日，来冒个泡～`;
+    // 普通日子不提日期/星期/时段；只保留轻招呼。
+    const normal = ["来冒个泡～", "今天也在这儿，想聊点什么？", "在呢，慢慢来～"];
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    return normal[dayOfYear % normal.length];
   }
 
   function renderHomeInsightCard() {
@@ -10646,10 +10732,138 @@ export async function run(input, context) {
     updateIcons();
   }
 
+  const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+  const ATTACHMENT_TEXT_LIMIT = 100 * 1024;
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("读取文件失败"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("读取文件失败"));
+      reader.readAsText(file);
+    });
+  }
+
+  function isTextLikeFile(name, mimeType) {
+    const ext = String(name || "").toLowerCase().split(".").pop();
+    return (
+      String(mimeType || "").startsWith("text/") ||
+      [
+        "md", "markdown", "txt", "csv", "json", "log", "js", "ts", "jsx",
+        "tsx", "py", "java", "html", "css", "xml", "yaml", "yml", "sql", "sh",
+      ].includes(ext)
+    );
+  }
+
+  function rememberRecentImage(url, name) {
+    if (!url) return;
+    const item = { url, name: name || "图片" };
+    state.recentImages = [
+      item,
+      ...(state.recentImages || []).filter((entry) => entry.url !== url),
+    ].slice(0, 8);
+    try {
+      localStorage.setItem(
+        "qianbian-recent-images",
+        JSON.stringify(state.recentImages),
+      );
+    } catch {}
+  }
+
+  async function addAttachmentsFromFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (!api || !state.backendConnected) {
+      showToast("连接后才能发送附件", "circle-alert");
+      return;
+    }
+    if (state.uploadingAttachments) return;
+    state.uploadingAttachments = true;
+    showToast(
+      files.length > 1 ? `正在上传 ${files.length} 个附件…` : "正在上传附件…",
+      "upload-cloud",
+    );
+    try {
+      for (const file of files) {
+        if (file.size > ATTACHMENT_MAX_BYTES) {
+          showToast(`${file.name} 超过 10MB，已跳过`, "circle-alert");
+          continue;
+        }
+        const isImage = /^image\//i.test(file.type || "");
+        let previewUrl = "";
+        let text = "";
+        if (isImage) previewUrl = await readFileAsDataUrl(file);
+        else if (isTextLikeFile(file.name, file.type)) {
+          text = (await readFileAsText(file)).slice(0, ATTACHMENT_TEXT_LIMIT);
+        }
+        const dataUrl = isImage ? previewUrl : await readFileAsDataUrl(file);
+        const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+        const uploaded = await api.uploadFile({
+          name: file.name,
+          mimeType: file.type || "application/octet-stream",
+          dataBase64: base64,
+        });
+        if (!uploaded?.url) throw new Error("附件地址缺失");
+        state.attachments.push({
+          id: uploaded.id || `${Date.now()}-${file.name}`,
+          url: uploaded.url,
+          name: uploaded.name || file.name,
+          mimeType: uploaded.mimeType || file.type,
+          size: uploaded.size || file.size,
+          isImage,
+          previewUrl,
+          text,
+        });
+        if (isImage) rememberRecentImage(uploaded.url, uploaded.name || file.name);
+      }
+      closeSheet();
+      showToast("附件已添加", "check");
+    } catch (error) {
+      showToast(error.message || "附件上传失败", "circle-alert");
+    } finally {
+      state.uploadingAttachments = false;
+      renderPhone();
+      updateIcons();
+    }
+  }
+
+  function attachmentMessageText(attachments) {
+    const items = attachments || [];
+    if (!items.length) return "";
+    const lines = [];
+    const hidden = [];
+    items.forEach((item) => {
+      if (item.isImage) {
+        lines.push(`[图片: ${item.url}]`);
+      } else {
+        lines.push(`[文件: ${item.name} ${item.url}]`);
+        if (item.text) hidden.push(`【${item.name}】\n${item.text}`);
+      }
+    });
+    if (items.some((item) => item.isImage)) {
+      hidden.unshift(
+        "图片已上传，但当前模型不能识别图像内容；如需要，请让用户描述图片。",
+      );
+    }
+    return `${lines.join("\n")}${
+      hidden.length ? `\n<<<附件资料\n${hidden.join("\n\n")}\n>>>` : ""
+    }`;
+  }
+
   async function handleSendMessage(options = {}) {
     const input = document.getElementById("chat-input");
-    const draftText = input?.value.trim();
-    if (!draftText) {
+    const attachments = [...(state.attachments || [])];
+    const draftText = input?.value.trim() || "";
+    if (!draftText && !attachments.length) {
       showToast("先输入一条消息", "info");
       return;
     }
@@ -10660,7 +10874,7 @@ export async function run(input, context) {
       state.voiceReplyPendingAt = Date.now();
       state.voiceReplyForce = true;
     }
-    if (!options.bypassPhone && window.QianbianPhone?.available?.()) {
+    if (draftText && !options.bypassPhone && window.QianbianPhone?.available?.()) {
       try {
         const handled = await window.QianbianPhone.handleTextCommand(draftText);
         if (handled) {
@@ -10676,14 +10890,17 @@ export async function run(input, context) {
       }
     }
     const quotedText = state.quotedMessage?.text.trim();
-    const text = quotedText
+    const bodyText = quotedText
       ? `> ${quotedText.replaceAll("\n", "\n> ")}\n\n${draftText}`
       : draftText;
+    const attachmentText = attachmentMessageText(attachments);
+    const text = [attachmentText, bodyText].filter(Boolean).join("\n\n");
     const wasNewChat =
       state.current === "home" ||
       (state.page?.kind === "chat" && state.page?.mode === "empty");
     state.chatDraft = "";
     state.quotedMessage = null;
+    state.attachments = [];
     showToast("消息已发送", "send");
     if (api && state.backendConnected) {
       if (wasNewChat) resetBackendChat();
@@ -10712,6 +10929,7 @@ export async function run(input, context) {
         state.backendTurnId = payload?.turnId || null;
       } catch (error) {
         state.backendTyping = false;
+        state.attachments = attachments;
         renderPhone();
         showToast(error.message || "消息发送失败", "circle-alert");
       }
@@ -10798,6 +11016,31 @@ export async function run(input, context) {
 
   function handleDocumentClick(event) {
     if (event.target.closest("#mobile-login-gate")) return;
+    const uploadPick = event.target.closest("[data-upload-pick]");
+    if (uploadPick) {
+      event.preventDefault();
+      const kind = uploadPick.dataset.uploadPick;
+      document.querySelector(`[data-upload-input="${kind}"]`)?.click();
+      return;
+    }
+    const recentAttach = event.target.closest("[data-attach-recent]");
+    if (recentAttach) {
+      event.preventDefault();
+      const url = recentAttach.dataset.attachRecent;
+      if (!url) return;
+      state.attachments.push({
+        id: url,
+        url,
+        name: recentAttach.dataset.attachName || "图片",
+        isImage: true,
+        previewUrl: url,
+      });
+      closeSheet();
+      showToast("已添加到待发送", "check");
+      renderPhone();
+      updateIcons();
+      return;
+    }
     const voiceAction = event.target.closest("[data-voice-action]");
     if (voiceAction) {
       event.preventDefault();
@@ -11311,6 +11554,14 @@ export async function run(input, context) {
         document.getElementById("chat-input")?.focus();
         showToast("消息已引用", "quote");
       }
+      else if (action === "remove-attachment") {
+        const id = actionTarget.dataset.id || "";
+        state.attachments = (state.attachments || []).filter(
+          (item) => String(item.id || item.url) !== id,
+        );
+        renderPhone();
+        updateIcons();
+      }
       else if (action === "clear-quote") {
         state.chatDraft =
           document.getElementById("chat-input")?.value ?? state.chatDraft;
@@ -11809,6 +12060,13 @@ export async function run(input, context) {
 
   function bindEvents() {
     document.addEventListener("click", handleDocumentClick);
+    document.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-upload-input]");
+      if (!input) return;
+      const files = input.files ? Array.from(input.files) : [];
+      input.value = "";
+      if (files.length) addAttachmentsFromFiles(files);
+    });
     bindVoicePlugin();
     window.addEventListener("qianbian:mobile-auth-success", () => loadCareUnread());
     window.setInterval(() => {

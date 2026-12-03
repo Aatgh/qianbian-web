@@ -418,9 +418,9 @@
   color: #ffffff;
 }
 
-/* 普通输入态右侧比左侧多一个语音按钮，提示文字补正半个按钮的偏移 */
+/* 提示文字始终在输入框内居中；不要按整条输入栏补偿偏移 */
 #phone-screen .phone-composer:has(.composer-voice) .composer-hold-hint {
-  transform: translateX(22px);
+  transform: none;
 }
 
 /* 展开添加面板时，输入条与面板是同一张卡：
@@ -2184,6 +2184,170 @@ html.is-voice-holding #phone-screen {
 
 #phone-screen .composer-input:not(:focus)::placeholder {
   color: transparent;
+}
+
+/* 附件面板：仿豆包，一排四个大按钮 + 最近图片 */
+#phone-screen .composer-extension-panel {
+  padding: 12px 10px 10px;
+  border: 0;
+  background: var(--qb-card-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#phone-screen .compose-action-grid {
+  gap: 10px;
+}
+
+#phone-screen .compose-action-tile {
+  aspect-ratio: 1 / 1.06;
+  gap: 10px;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--phone-ink) 6%, var(--phone-surface));
+  box-shadow: none;
+}
+
+#phone-screen .compose-action-tile:active {
+  background: color-mix(in srgb, var(--phone-ink) 11%, var(--phone-surface));
+  transform: scale(0.97);
+}
+
+#phone-screen .compose-action-icon {
+  width: auto;
+  height: auto;
+  color: var(--phone-ink);
+}
+
+#phone-screen .compose-action-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.7;
+}
+
+#phone-screen .compose-action-label {
+  color: var(--phone-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#phone-screen .compose-recent {
+  margin-top: 14px;
+}
+
+#phone-screen .compose-recent-title {
+  margin: 0 4px 8px;
+  color: var(--phone-muted);
+  font-size: 13px;
+}
+
+#phone-screen .compose-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#phone-screen .compose-recent-item {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--phone-surface-soft);
+}
+
+#phone-screen .compose-recent-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 待发送附件 */
+#phone-screen .composer-attachments {
+  display: flex;
+  gap: 8px;
+  padding: 2px 12px 6px;
+  overflow-x: auto;
+}
+
+#phone-screen .composer-attachment {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--phone-surface-soft);
+}
+
+#phone-screen .composer-attachment img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#phone-screen .composer-attachment.is-file {
+  display: grid;
+  place-items: center;
+  color: var(--phone-muted);
+}
+
+#phone-screen .composer-attachment-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+#phone-screen .composer-attachment-remove svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 用户消息里的图片/文件 */
+#phone-screen .user-bubble-images {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+#phone-screen .user-bubble-images.is-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#phone-screen .user-bubble-images img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+#phone-screen .user-bubble-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#phone-screen .user-bubble-files a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
 }
 
 /* 微信式语音条 */

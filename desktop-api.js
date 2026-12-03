@@ -358,6 +358,14 @@
     dailyGreeting(signal) {
       return request("/greeting", { signal, timeoutMs: 20000 });
     },
+    uploadFile(payload, signal) {
+      return request("/uploads", {
+        method: "POST",
+        body: payload,
+        signal,
+        timeoutMs: 60000,
+      });
+    },
     transcribeVoice(payload, signal) {
       return request("/voice/transcribe", {
         method: "POST",

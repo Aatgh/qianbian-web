@@ -224,6 +224,18 @@ async function mockBackend(page, calls, options = {}) {
         },
       });
     }
+    if (pathname === "/uploads" && request.method() === "POST") {
+      return route.fulfill({
+        headers,
+        json: {
+          id: "u1",
+          url: `${apiBase}/uploads/u1.png`,
+          name: "photo.png",
+          mimeType: "image/png",
+          size: 68,
+        },
+      });
+    }
     if (pathname === "/upcoming") {
       return route.fulfill({
         headers,
@@ -1550,4 +1562,51 @@ test("mobile voice reply preference persists from settings", async ({
       '[data-segment="settings::语音回复"][data-segment-index="1"]',
     ),
   ).toHaveClass(/is-active/);
+});
+
+test("composer plus panel uploads an image and sends its reference", async ({
+  page,
+}) => {
+  const calls = [];
+  await mockBackend(page, calls);
+  await page.goto(mobileUrl);
+  await waitForMobileBackend(page);
+
+  await page.locator('[data-sheet="plus"]').click();
+  await expect(page.locator(".compose-action-tile")).toHaveCount(4);
+  await expect(page.locator(".compose-action-label")).toHaveText([
+    "相机",
+    "相册",
+    "文件",
+    "打电话",
+  ]);
+
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+    "base64",
+  );
+  await page.locator('[data-upload-input="gallery"]').setInputFiles({
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+
+  await expect
+    .poll(() => calls.find((call) => call.pathname === "/uploads"))
+    .toBeTruthy();
+  const upload = calls.find((call) => call.pathname === "/uploads");
+  expect(upload.body.name).toBe("photo.png");
+  expect(upload.body.dataBase64.length).toBeGreaterThan(10);
+  await expect(page.locator(".composer-attachment img")).toBeVisible();
+
+  await page.locator("#chat-input").fill("看看这张图");
+  await page.locator('[data-action="send-message"]').click();
+  await expect.poll(() => calls.find((call) => call.pathname === "/turn")).toBeTruthy();
+
+  const turn = calls.find((call) => call.pathname === "/turn");
+  expect(turn.body.text).toContain(
+    "[图片: http://backend.test/api/uploads/u1.png]",
+  );
+  expect(turn.body.text).toContain("看看这张图");
+  await expect(page.locator(".user-bubble-images img")).toBeVisible();
 });
