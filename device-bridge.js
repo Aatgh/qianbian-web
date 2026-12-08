@@ -202,11 +202,26 @@
         stepsTotal: Math.max(0, Math.round(finite(steps.today) || 0)),
         stepsDelta2h: Math.max(0, Math.round(finite(steps.delta2h) || 0)),
       };
-      await request("/api/care/signals", {
+      const response = await request("/api/care/signals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      // 服务端会用 GPS 坐标反查城市（运营商的 IP 城市经常是错的），
+      // 把纠正后的城市回写到原生上下文，供语音通话和后台任务使用。
+      let signal = null;
+      try {
+        signal = await response.json();
+      } catch {}
+      signal = signal && signal.data ? signal.data : signal;
+      if (signal && signal.city && signal.city !== body.city) {
+        await bridge
+          .setDeviceContext({
+            city: signal.city,
+            region: signal.region || signal.city,
+          })
+          .catch(() => {});
+      }
     } catch {
       // 设备信号失败不影响主流程
     } finally {
