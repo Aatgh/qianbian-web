@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#a62466" />
     <meta
       name="description"
-      content="千变换算 A 与 B 的 Agent 习惯，让智能体通过 AI 对话协作完成购物、社交与同城生活任务。"
+      content="千变是你的个人生活 Agent，替你和商家、朋友与同城 Agent 沟通协作，完成购物、社交与同城生活任务。"
     />
-    <title>千变 · Agent 习惯换算</title>
+    <title>千变 · 你的个人生活 Agent</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214ag" />
+    <link rel="stylesheet" href="official.css?v=20261214aj" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -36,24 +36,18 @@
     <main id="main-content">
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero-inner">
-          <img
-            class="hero-logo"
-            src="assets/brand/qianbian-tile.png"
-            alt="千变"
-          />
+          <div class="hero-persona">
+            <span aria-hidden="true"></span>
+            <img
+              class="hero-logo"
+              src="assets/brand/qianbian-tile.png"
+              alt="千变"
+            />
+          </div>
           <h1 id="hero-title">
             让你的Agent与他的Agent<br />
             <em>聊成同一件事。</em>
           </h1>
-
-          <div class="hero-bridge" aria-hidden="true">
-            <span class="bridge-agent is-a">A</span>
-            <span class="bridge-track">
-              <i></i>
-              <b>⇄</b>
-            </span>
-            <span class="bridge-agent is-b">B</span>
-          </div>
 
           <a
             class="download-button"
@@ -76,10 +70,10 @@
         <div class="cases-inner">
           <header class="cases-head">
             <div>
-              <span class="cases-label">A to A 协作案例</span>
-              <h2 id="cases-title">三个生活场景，<br />由 Agent 协作完成。</h2>
+              <span class="cases-label">我的千变 · 生活协作</span>
+              <h2 id="cases-title">我的生活小事，<br />由我的千变替我完成。</h2>
             </div>
-            <p>以上为功能演示，实际价格、库存、档期与服务内容以合作方实时信息为准。</p>
+            <p>千变理解我的习惯，与对方 Agent 沟通；付款、邀约和预订前由我确认。</p>
           </header>
 
           <div class="case-tabs" role="tablist" aria-label="Agent 协作案例">
@@ -142,7 +136,13 @@
 
             <div class="case-chat">
               <header>
-                <span>Agent 对话</span>
+                <span class="chat-agent-id">
+                  <img src="assets/brand/qianbian-tile.png" alt="" />
+                  <span>
+                    <strong>我的千变</strong>
+                    <small>正在替我沟通</small>
+                  </span>
+                </span>
                 <span class="live-pill"><i></i><span data-live-status>协作中</span></span>
               </header>
               <div class="habit-shift" id="habit-shift"></div>
@@ -202,6 +202,6 @@
     </div>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214ag"></script>
+    <script src="official.js?v=20261214aj"></script>
   </body>
 </html>
