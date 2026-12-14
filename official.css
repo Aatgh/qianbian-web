@@ -7,6 +7,8 @@
   --line: rgba(21, 25, 23, 0.12);
   --brand: #a62466;
   --brand-deep: #85184f;
+  --control: #34383b;
+  --control-hover: #24282b;
   --signal: #f2c7dc;
   --signal-ink: #6f1643;
   --font-sans: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
@@ -164,7 +166,7 @@ a:focus-visible {
   justify-content: center;
   padding: 0 17px;
   border-radius: 999px;
-  background: var(--brand);
+  background: var(--control);
   color: var(--white);
   font-size: 11px;
   font-weight: 650;
@@ -175,7 +177,7 @@ a:focus-visible {
 
 .login-link:hover {
   transform: translateY(-1px);
-  background: var(--brand-deep);
+  background: var(--control-hover);
 }
 
 .hero {
@@ -212,20 +214,6 @@ a:focus-visible {
   object-fit: cover;
 }
 
-.hero-mode {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 12px;
-  border: 1px solid rgba(128, 128, 128, 0.28);
-  border-radius: 999px;
-  background: rgba(128, 128, 128, 0.16);
-  color: rgba(255, 255, 255, 0.84);
-  font-size: 11px;
-  font-weight: 650;
-  backdrop-filter: blur(8px);
-}
-
 .hero h1 {
   max-width: 920px;
   margin: 4px 0 0;
@@ -247,18 +235,18 @@ a:focus-visible {
 }
 
 .download-button {
-  display: grid;
+  position: relative;
+  display: flex;
   width: min(100%, 176px);
   min-height: 48px;
-  grid-template-columns: 28px minmax(0, 1fr) 24px;
-  gap: 8px;
   align-items: center;
+  justify-content: center;
   margin: 0 auto;
-  padding: 7px 10px;
+  padding: 0 14px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--control);
   color: var(--white);
-  text-align: left;
+  text-align: center;
   transition:
     transform 200ms var(--ease),
     box-shadow 200ms var(--ease),
@@ -267,35 +255,22 @@ a:focus-visible {
 
 .download-button:hover {
   transform: translateY(-2px);
-  background: #2a1520;
+  background: var(--control-hover);
   box-shadow: 0 12px 24px rgba(21, 25, 23, 0.13);
 }
 
-.download-icon,
 .download-arrow {
   display: grid;
+  position: absolute;
+  top: 50%;
+  right: 9px;
   place-items: center;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.download-icon {
-  width: 28px;
-  height: 28px;
-}
-
-.download-arrow {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
   border-radius: 50%;
   background: var(--signal);
   color: var(--signal-ink);
-}
-
-.download-icon svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 1.6;
 }
 
 .download-arrow svg {
@@ -304,8 +279,8 @@ a:focus-visible {
 }
 
 .download-copy {
-  display: grid;
-  gap: 5px;
+  display: block;
+  text-align: center;
 }
 
 .download-copy strong {
@@ -854,7 +829,7 @@ a:focus-visible {
   padding: 0 14px;
   transform: translate(-50%, 18px);
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--control);
   box-shadow: 0 18px 42px rgba(21, 25, 23, 0.17);
   color: var(--white);
   visibility: hidden;
@@ -873,11 +848,6 @@ a:focus-visible {
   pointer-events: auto;
 }
 
-.floating-download svg {
-  width: 14px;
-  height: 14px;
-}
-
 .floating-download strong {
   font-size: 11px;
   font-weight: 700;
@@ -885,7 +855,7 @@ a:focus-visible {
 }
 
 .floating-download:hover {
-  background: #2a1520;
+  background: var(--control-hover);
 }
 
 @media (max-width: 760px) {
@@ -945,33 +915,21 @@ a:focus-visible {
     border-width: 3px;
   }
 
-  .hero-mode {
-    padding: 6px 10px;
-    font-size: 10px;
-  }
-
   .hero h1 {
     margin-top: 2px;
-    font-size: 30px;
+    font-size: 26px;
     line-height: 1.2;
   }
 
   .download-button {
     width: min(100%, 176px);
     min-height: 48px;
-    grid-template-columns: 28px minmax(0, 1fr) 24px;
-    gap: 8px;
-    padding: 7px 10px;
-  }
-
-  .download-icon {
-    width: 28px;
-    height: 28px;
+    padding: 0 14px;
   }
 
   .download-arrow {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   .download-copy strong {
