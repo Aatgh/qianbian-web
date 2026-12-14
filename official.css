@@ -234,9 +234,17 @@ a:focus-visible {
   color: #efaccb;
 }
 
+.hero-downloads {
+  display: grid;
+  width: min(100%, 318px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 auto;
+}
+
 .download-button {
   display: flex;
-  width: min(100%, 176px);
+  width: 100%;
   min-height: 48px;
   align-items: center;
   justify-content: center;
@@ -261,17 +269,15 @@ a:focus-visible {
 
 .download-icon {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 16px;
+  height: 16px;
   place-items: center;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .download-icon svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.7;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
 }
 
 .download-copy {
@@ -923,9 +929,13 @@ a:focus-visible {
   }
 
   .download-button {
-    width: min(100%, 176px);
+    width: 100%;
     min-height: 48px;
     padding: 0 15px;
+  }
+
+  .hero-downloads {
+    width: min(100%, 330px);
   }
 
   .download-copy strong {

@@ -14,16 +14,21 @@ test("official page uses one adaptive download button", async ({
     "让你的Agent与他的Agent",
   );
   await expect(page.locator("#hero-title")).toContainText("聊成同一件事");
-  await expect(page.locator(".download-button")).toHaveCount(1);
-  await expect(page.locator("[data-adaptive-download]")).toHaveCount(2);
-  await expect(page.locator(".download-button")).toContainText("下载");
-  await expect(page.locator(".download-button .download-icon")).toHaveCount(1);
+  await expect(page.locator(".download-button")).toHaveCount(2);
+  await expect(page.locator("[data-adaptive-download]")).toHaveCount(1);
+  await expect(
+    page.locator('[data-download-platform="android"]'),
+  ).toContainText("Android");
+  await expect(page.locator('[data-download-platform="ios"]')).toContainText(
+    "iOS",
+  );
+  await expect(page.locator(".download-button .download-icon")).toHaveCount(2);
   await expect(page.locator(".download-arrow")).toHaveCount(0);
-  await expect(page.locator(".download-copy")).toHaveCSS(
+  await expect(page.locator(".download-copy").first()).toHaveCSS(
     "text-align",
     "center",
   );
-  await expect(page.locator(".download-button")).toHaveCSS(
+  await expect(page.locator(".download-button").first()).toHaveCSS(
     "background-color",
     "rgb(21, 25, 23)",
   );
@@ -133,7 +138,7 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
     const page = await context.newPage();
     await page.goto(officialUrl);
 
-    const download = page.locator(".download-button");
+    const download = page.locator("#floating-download");
     await expect(download).toHaveAttribute("data-platform", item.platform);
     await expect(download).toHaveAttribute(
       "href",
@@ -144,19 +149,23 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
   }
 });
 
-test("mobile first view includes the adaptive download button without overflow", async ({
+test("mobile first view includes both platform download buttons without overflow", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(officialUrl);
 
-  const button = page.locator(".download-button");
-  await expect(button).toHaveCount(1);
-  await expect(button).toBeVisible();
+  const buttons = page.locator(".download-button");
+  await expect(buttons).toHaveCount(2);
+  await expect(buttons.nth(0)).toBeVisible();
+  await expect(buttons.nth(1)).toBeVisible();
 
   expect(
-    await button.evaluate(
-      (element) => element.getBoundingClientRect().bottom <= window.innerHeight,
+    await buttons.evaluateAll((items) =>
+      items.every(
+        (element) =>
+          element.getBoundingClientRect().bottom <= window.innerHeight,
+      ),
     ),
   ).toBeTruthy();
 
