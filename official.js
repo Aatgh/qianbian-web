@@ -30,92 +30,101 @@
 
   const caseData = {
     shopping: {
-      overline: "购物协作",
-      title: "把“今天要用”说成商家 Agent 听得懂的话",
-      quote: "“预算 500 元，两个人用，最好今天能自提。”",
-      chain: ["我的千变", "习惯换算", "商家 Agent"],
-      aHabit: ["我的习惯", "预算优先 · 今天要用"],
-      bHabit: ["商家习惯", "券后价 · 同城库存"],
-      metrics: [
-        ["3 款", "匹配商品"],
-        ["399 元", "最低到手"],
-        ["2.4 公里", "最近自提点"],
-      ],
+      peer: "购物 Agent",
       messages: [
-        ["a", "我的千变", "预算 500 元以内，今天能拿到最好。"],
         [
-          "translation",
-          "千变换算",
-          "把“今天要用”换算为“同城现货优先”，把“预算优先”换算为“券后到手价”。",
+          "other",
+          "购物 Agent",
+          "你好，我是购物 Agent。请告诉我使用场景、预算范围和履约偏好。",
         ],
-        ["b", "商家 Agent", "同城有 4 款现货，券后价需要线上下单。"],
-        ["a", "我的千变", "接受线上下单，优先 2.4 公里内自提。"],
-        ["b", "商家 Agent", "已锁定 399 元款，库存保留 40 分钟。"],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "用户需要一台两人用的空气炸锅，预算 500 元以内，希望今天可以自提。",
+        ],
+        [
+          "other",
+          "购物 Agent",
+          "已按偏好筛选：同城 4 款有现货，399 元款支持线上下单和门店自提。",
+        ],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "请优先保留 2.4 公里内门店库存，并生成三款候选供用户确认。",
+        ],
+        [
+          "other",
+          "购物 Agent",
+          "已生成个性化推荐清单，399 元款库存保留 40 分钟，等待用户授权支付。",
+        ],
       ],
-      result: "已生成商品对比与自提方案，付款前等你确认。",
     },
     social: {
-      overline: "社交协作",
-      title: "让隐私边界，不影响朋友 Agent 协同",
-      quote: "“周六想约 5 个朋友玩桌游，别太远。”",
-      chain: ["我的千变", "隐私换算", "朋友 Agent"],
-      aHabit: ["我的习惯", "常联系朋友 · 不公开日程"],
-      bHabit: ["朋友习惯", "只返回空档 · 不读取详情"],
-      metrics: [
-        ["周六 14:00", "共同空档"],
-        ["6 人房", "合适场地"],
-        ["2 家", "备选门店"],
-      ],
+      peer: "社交 Agent",
       messages: [
-        ["a", "我的千变", "帮我问 5 位常联系朋友，周六下午有没有空。"],
         [
-          "translation",
-          "千变换算",
-          "把关系范围换算成匿名时间询问，只返回可用或不可用，不交换具体日历。",
+          "other",
+          "社交 Agent",
+          "你好，我可以协助协调已授权联系人的可用时间。",
         ],
-        ["b", "朋友 Agent", "只返回共同空档，不读取任何人的详细行程。"],
-        ["a", "我的千变", "如果达到 4 人，再找一家 6 人桌游房。"],
-        ["b", "朋友 Agent", "周六 14:00 已达到 5 人，附近有 2 家合适场地。"],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "用户想约 5 位常用联系人周六下午玩桌游，不公开任何人的具体日程。",
+        ],
+        [
+          "other",
+          "社交 Agent",
+          "已按隐私边界完成匿名时间协商，周六 14:00 有 5 人可用。",
+        ],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "请补充 6 人桌游场地，优先 3 公里内且支持临时预订的门店。",
+        ],
+        [
+          "other",
+          "社交 Agent",
+          "已个性化推荐 2 家合适场地，并生成邀请草稿，等待用户确认发送。",
+        ],
       ],
-      result: "已汇总 5 人档期，邀请发送前等你确认。",
     },
     local: {
-      overline: "同城生活协作",
-      title: "把“少走路”换算成商户 Agent 的服务条件",
-      quote: "“周末带父母出去走走，少走路，最好有停车位。”",
-      chain: ["我的千变", "需求换算", "同城 Agent"],
-      aHabit: ["我的习惯", "父母同行 · 少走路 · 要停车"],
-      bHabit: ["商户习惯", "提前预约 · 南门落客"],
-      metrics: [
-        ["2 个", "附近活动"],
-        ["1.8 公里", "总步行"],
-        ["有空位", "停车信息"],
-      ],
+      peer: "同城 Agent",
       messages: [
-        ["a", "我的千变", "找附近适合父母的半日活动，尽量少走路。"],
         [
-          "translation",
-          "千变换算",
-          "把“少走路”换算为南门落客和无障碍入口，把“要停车”换算为实时车位查询。",
+          "other",
+          "同城 Agent",
+          "你好，我可以根据位置、体力和停车偏好推荐半日行程。",
         ],
-        ["b", "同城 Agent", "南门可以落客，停车场现有 12 个空位，需提前 2 小时预约。"],
-        ["a", "我的千变", "把两个活动控制在 1.8 公里内，中间安排休息点。"],
-        ["b", "同城 Agent", "路线已确认：2 个活动、总步行 1.8 公里、含 2 个休息点。"],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "用户带父母出行，希望减少步行、有停车位，行程控制在半天以内。",
+        ],
+        [
+          "other",
+          "同城 Agent",
+          "已筛选 2 个适老活动，南门可落客，停车场现有 12 个空位。",
+        ],
+        [
+          "self",
+          "千变 · 用户端 Agent",
+          "请将总步行距离控制在 2 公里内，并加入合适的休息点。",
+        ],
+        [
+          "other",
+          "同城 Agent",
+          "已生成个性化路线：总步行 1.8 公里，包含 2 个休息点，确认后可加入日历。",
+        ],
       ],
-      result: "已生成半日行程，确认后可加入日历。",
     },
   };
 
   const caseTabs = Array.from(document.querySelectorAll("[data-case-tab]"));
   const casePanel = document.getElementById("case-panel");
-  const caseOverline = document.getElementById("case-overline");
-  const caseTitle = document.getElementById("case-title");
-  const caseQuote = document.getElementById("case-quote");
-  const caseChain = document.getElementById("case-chain");
-  const caseMetrics = document.getElementById("case-metrics");
-  const habitShift = document.getElementById("habit-shift");
+  const chatPeer = document.getElementById("chat-peer");
   const chatThread = document.getElementById("chat-thread");
-  const caseResult = document.getElementById("case-result");
   const liveStatus = document.querySelector("[data-live-status]");
   let liveTimer = 0;
 
@@ -124,7 +133,7 @@
     if (!item || !casePanel) return;
 
     window.clearTimeout(liveTimer);
-    if (liveStatus) liveStatus.textContent = "协作中";
+    if (liveStatus) liveStatus.textContent = "对话中";
 
     caseTabs.forEach((tab) => {
       const active = tab.getAttribute("data-case-tab") === key;
@@ -138,55 +147,14 @@
       }
     });
 
-    if (caseOverline) caseOverline.textContent = item.overline;
-    if (caseTitle) caseTitle.textContent = item.title;
-    if (caseQuote) caseQuote.textContent = item.quote;
-    if (caseChain) {
-      caseChain.innerHTML = item.chain
-        .map((node, index) => {
-          const arrow =
-            index < item.chain.length - 1
-              ? '<span class="chain-arrow" aria-hidden="true">→</span>'
-              : "";
-          return `<span class="chain-node" style="--node:${index}">${node}</span>${arrow}`;
-        })
-        .join("");
-    }
-    if (caseMetrics) {
-      caseMetrics.innerHTML = item.metrics
-        .map(
-          ([value, label]) =>
-            `<div class="case-metric"><strong>${value}</strong><span>${label}</span></div>`,
-        )
-        .join("");
-    }
-    if (habitShift) {
-      habitShift.innerHTML = `
-        <div class="habit-item">
-          <span>${item.aHabit[0]}</span>
-          <strong>${item.aHabit[1]}</strong>
-        </div>
-        <span class="habit-convert"><i>⇄</i>千变换算</span>
-        <div class="habit-item is-b">
-          <span>${item.bHabit[0]}</span>
-          <strong>${item.bHabit[1]}</strong>
-        </div>
-      `;
-    }
+    if (chatPeer) chatPeer.textContent = `正在与${item.peer} 对话`;
     if (chatThread) {
       chatThread.innerHTML = item.messages
         .map(([type, speaker, text], index) => {
-          if (type === "translation") {
-            return `
-              <div class="chat-translation" style="--message-index:${index}">
-                <span>${speaker}</span>
-                <p>${text}</p>
-              </div>
-            `;
-          }
+          const side = type === "self" ? "b" : "a";
 
           return `
-            <div class="chat-message is-${type}" style="--message-index:${index}">
+            <div class="chat-message is-${side}" style="--message-index:${index}">
               <span class="chat-speaker">${speaker}</span>
               <p>${text}</p>
             </div>
@@ -194,7 +162,6 @@
         })
         .join("");
     }
-    if (caseResult) caseResult.textContent = item.result;
 
     casePanel.style.animation = "none";
     void casePanel.offsetWidth;
@@ -263,7 +230,7 @@
       setFloatingDownloadVisible(
         bounds.top <= enterLine &&
           bounds.bottom >= exitLine &&
-          footerTop > window.innerHeight - 132,
+          footerTop > window.innerHeight - 80,
       );
       siteHeader?.classList.toggle(
         "is-over-light",

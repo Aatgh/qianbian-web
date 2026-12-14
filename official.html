@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#a62466" />
     <meta
       name="description"
-      content="千变是你的个人生活 Agent，替你和商家、朋友与同城 Agent 沟通协作，完成购物、社交与同城生活任务。"
+      content="千变是用户端个人 Agent，通过 A to A 模式完成意图解析、语义对齐、偏好协商与个性化推荐，连接购物、社交与同城生活服务 Agent。"
     />
-    <title>千变 · 你的个人生活 Agent</title>
+    <title>千变 · 用户端个人 Agent</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214aj" />
+    <link rel="stylesheet" href="official.css?v=20261214al" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -70,10 +70,10 @@
         <div class="cases-inner">
           <header class="cases-head">
             <div>
-              <span class="cases-label">我的千变 · 生活协作</span>
-              <h2 id="cases-title">我的生活小事，<br />由我的千变替我完成。</h2>
+              <span class="cases-label">A to A 模式</span>
+              <h2 id="cases-title">你的千变，<br />与服务 Agent 直接对话。</h2>
             </div>
-            <p>千变理解我的习惯，与对方 Agent 沟通；付款、邀约和预订前由我确认。</p>
+            <p>千变位于用户端，负责意图解析、语义对齐与偏好协商；服务 Agent 提供个性化推荐，关键决策由你确认。</p>
           </header>
 
           <div class="case-tabs" role="tablist" aria-label="Agent 协作案例">
@@ -87,7 +87,7 @@
               data-case-tab="shopping"
             >
               <span class="case-tab-icon"><i data-lucide="shopping-bag" aria-hidden="true"></i></span>
-              <span><strong>购物</strong><small>从需求到自提</small></span>
+              <span><strong>购物</strong><small>与购物 Agent 对话</small></span>
             </button>
             <button
               class="case-tab"
@@ -100,7 +100,7 @@
               tabindex="-1"
             >
               <span class="case-tab-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
-              <span><strong>社交</strong><small>从邀约到成局</small></span>
+              <span><strong>社交</strong><small>与社交 Agent 对话</small></span>
             </button>
             <button
               class="case-tab"
@@ -113,7 +113,7 @@
               tabindex="-1"
             >
               <span class="case-tab-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
-              <span><strong>同城生活</strong><small>从附近到路线</small></span>
+              <span><strong>同城生活</strong><small>与同城 Agent 对话</small></span>
             </button>
           </div>
 
@@ -124,34 +124,17 @@
             aria-labelledby="case-tab-shopping"
             tabindex="0"
           >
-            <div class="case-story">
-              <span class="case-overline" id="case-overline">购物协作</span>
-              <h3 id="case-title">从“想买空气炸锅”到可自提方案</h3>
-              <p class="case-quote" id="case-quote">
-                “预算 500 元，两个人用，最好今天能自提。”
-              </p>
-              <div class="agent-chain" id="case-chain"></div>
-              <div class="case-metrics" id="case-metrics"></div>
-            </div>
-
-            <div class="case-chat">
-              <header>
-                <span class="chat-agent-id">
-                  <img src="assets/brand/qianbian-tile.png" alt="" />
-                  <span>
-                    <strong>我的千变</strong>
-                    <small>正在替我沟通</small>
-                  </span>
+            <header>
+              <span class="chat-agent-id">
+                <img src="assets/brand/qianbian-tile.png" alt="" />
+                <span>
+                  <strong>千变 · 用户端 Agent</strong>
+                  <small id="chat-peer">正在与购物 Agent 对话</small>
                 </span>
-                <span class="live-pill"><i></i><span data-live-status>协作中</span></span>
-              </header>
-              <div class="habit-shift" id="habit-shift"></div>
-              <div class="chat-thread" id="chat-thread"></div>
-              <footer class="process-result">
-                <span>最终结果</span>
-                <strong id="case-result">已生成商品对比与自提方案</strong>
-              </footer>
-            </div>
+              </span>
+              <span class="live-pill"><i></i><span data-live-status>对话中</span></span>
+            </header>
+            <div class="chat-thread" id="chat-thread"></div>
           </div>
         </div>
       </section>
@@ -202,6 +185,6 @@
     </div>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214aj"></script>
+    <script src="official.js?v=20261214al"></script>
   </body>
 </html>

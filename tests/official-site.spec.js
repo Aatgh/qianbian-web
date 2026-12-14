@@ -64,21 +64,25 @@ test("case lab explains shopping, social and local agent collaboration", async (
 }) => {
   await page.goto(officialUrl);
 
-  await expect(page.locator("#cases-title")).toContainText("我的生活小事");
-  await expect(page.locator(".cases-head > p")).toContainText("由我确认");
+  await expect(page.locator("#cases-title")).toContainText("与服务 Agent 直接对话");
+  await expect(page.locator(".cases-head > p")).toContainText("意图解析");
+  await expect(page.locator(".cases-head > p")).toContainText("由你确认");
   await expect(page.locator("[data-case-tab]")).toHaveCount(3);
-  await expect(page.locator("#case-title")).toContainText("今天要用");
-  await expect(page.locator(".chain-node")).toHaveCount(3);
-  await expect(page.locator(".chain-node").first()).toHaveText("我的千变");
-  await expect(page.locator(".chain-node").nth(1)).toHaveText("习惯换算");
-  await expect(page.locator(".chat-message")).toHaveCount(4);
-  await expect(page.locator(".chat-translation")).toHaveCount(1);
-  await expect(page.locator(".habit-shift")).toContainText("我的习惯");
-  await expect(page.locator(".habit-shift")).toContainText("商家习惯");
-  await expect(page.locator("#case-result")).toContainText("付款前等你确认");
+  await expect(page.locator("#chat-peer")).toHaveText("正在与购物 Agent 对话");
+  await expect(page.locator(".chat-message")).toHaveCount(5);
+  await expect(page.locator(".chat-message").first()).toHaveClass(/is-a/);
+  await expect(page.locator(".chat-message").nth(1)).toHaveClass(/is-b/);
+  await expect(page.locator(".chat-message").first()).toContainText(
+    "购物 Agent",
+  );
+  await expect(page.locator(".chat-message").nth(1)).toContainText(
+    "千变 · 用户端 Agent",
+  );
+  await expect(page.locator(".chat-translation")).toHaveCount(0);
+  await expect(page.locator(".habit-shift")).toHaveCount(0);
   await expect(page.locator(".chat-message p").first()).toHaveCSS(
     "font-size",
-    "14px",
+    "15px",
   );
   await expect(page.locator(".chat-message").first()).toHaveCSS(
     "animation-name",
@@ -86,11 +90,20 @@ test("case lab explains shopping, social and local agent collaboration", async (
   );
 
   await page.locator('[data-case-tab="social"]').click();
-  await expect(page.locator("#case-title")).toContainText("隐私边界");
-  await expect(page.locator("#case-chain")).toContainText("我的千变");
-  await expect(page.locator("#case-chain")).toContainText("隐私换算");
-  await expect(page.locator("#case-chain")).toContainText("朋友 Agent");
-  await expect(page.locator(".chat-translation")).toContainText("不交换具体日历");
+  await expect(page.locator("#chat-peer")).toHaveText("正在与社交 Agent 对话");
+  await expect(page.locator(".chat-message")).toContainText([
+    "社交 Agent",
+    "千变 · 用户端 Agent",
+    "社交 Agent",
+    "千变 · 用户端 Agent",
+    "社交 Agent",
+  ]);
+  await expect(page.locator(".chat-message").nth(1)).toContainText(
+    "不公开任何人的具体日程",
+  );
+  await expect(page.locator(".chat-message").nth(2)).toContainText(
+    "匿名时间协商",
+  );
   await expect(page.locator('[data-case-tab="social"]')).toHaveAttribute(
     "aria-selected",
     "true",
@@ -98,9 +111,8 @@ test("case lab explains shopping, social and local agent collaboration", async (
 
   await page.locator('[data-case-tab="social"]').focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#case-title")).toContainText("少走路");
-  await expect(page.locator("#case-chain")).toContainText("同城 Agent");
-  await expect(page.locator(".habit-shift")).toContainText("南门落客");
+  await expect(page.locator("#chat-peer")).toHaveText("正在与同城 Agent 对话");
+  await expect(page.locator(".chat-message").last()).toContainText("1.8 公里");
   await expect(page.locator(".phone-card")).toHaveCount(0);
   await expect(page.locator('.site-nav a[href="#cases"]')).toHaveText(
     "协作案例",
