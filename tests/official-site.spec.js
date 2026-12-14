@@ -18,7 +18,7 @@ test("official page uses one adaptive download button", async ({
   await expect(page.locator("[data-adaptive-download]")).toHaveCount(2);
   await expect(page.locator(".download-button")).toContainText("下载");
   await expect(page.locator(".hero-copy")).toHaveCount(0);
-  await expect(page.locator(".hero-mode")).toHaveText("A to A 应用方式");
+  await expect(page.locator(".hero-mode")).toHaveText("Agent 与 Agent 协作");
   await expect(page.locator(".hero-logo")).toHaveCSS("border-radius", "50%");
   await expect(page.locator(".hero")).toHaveCSS(
     "background-image",
@@ -35,20 +35,27 @@ test("official page uses one adaptive download button", async ({
   ).toBeTruthy();
 });
 
-test("convenience cases replace generic phone screenshots", async ({ page }) => {
+test("cases follow shopping, social and local agent collaboration", async ({
+  page,
+}) => {
   await page.goto(officialUrl);
 
-  await expect(page.locator("#cases-title")).toContainText("生活里的小事");
-  await expect(page.locator(".case-card")).toHaveCount(4);
+  await expect(page.locator("#cases-title")).toContainText("三个生活场景");
+  await expect(page.locator(".case-card")).toHaveCount(3);
   await expect(page.locator(".case-card")).toContainText([
-    "新生儿医保怎么办理",
-    "老人能申请哪些社区服务",
-    "一周通知整理成时间表",
-    "住院报销一次准备清楚",
+    "挑一台适合周末下厨的空气炸锅",
+    "组织一场周末桌游局",
+    "安排一个适合父母的周末",
+  ]);
+  await expect(page.locator(".agent-chain")).toHaveCount(3);
+  await expect(page.locator(".agent-chain")).toContainText([
+    "你的 Agent",
+    "你的 Agent",
+    "你的 Agent",
   ]);
   await expect(page.locator(".phone-card")).toHaveCount(0);
   await expect(page.locator('.site-nav a[href="#cases"]')).toHaveText(
-    "便民案例",
+    "协作案例",
   );
 });
 
