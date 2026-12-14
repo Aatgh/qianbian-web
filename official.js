@@ -108,7 +108,7 @@
 
   const scenarioData = {
     research: {
-      kicker: "RESEARCH MODE",
+      kicker: "研究模式",
       title: "把散落的信息，变成有判断的报告。",
       description:
         "千变会拆解研究问题、并行检索、核对来源，再按照你需要的结构输出摘要、证据与下一步建议。",
@@ -125,7 +125,7 @@
           </div>
           <div class="stage-content">
             <div class="research-prompt">
-              梳理三款 AI 产品的最新体验，找出关键差异，给我一份适合管理层阅读的报告。
+              梳理三款智能产品的最新体验，找出关键差异，给我一份适合管理层阅读的报告。
             </div>
             <div class="research-agent">
               <img src="assets/brand/qianbian-tile.png" alt="" />
@@ -140,13 +140,13 @@
             </div>
             <div class="research-report">
               <div class="report-cover">
-                <span>QIANBIAN INSIGHT / 12</span>
-                <strong>AI 产品体验<br />关键差异洞察</strong>
-                <small>2026 · DECEMBER</small>
+                <span>千变洞察 / 12</span>
+                <strong>智能产品体验<br />关键差异洞察</strong>
+                <small>2026 · 12 月</small>
               </div>
               <div class="report-detail">
                 <div>
-                  <span>EXECUTIVE SUMMARY</span>
+                  <span>核心摘要</span>
                   <strong>从工具能力竞争，转向连续工作体验竞争。</strong>
                 </div>
                 <div class="insight-bars">
@@ -161,7 +161,7 @@
       `,
     },
     create: {
-      kicker: "CREATE MODE",
+      kicker: "创作模式",
       title: "从一个方向，长出完整的页面。",
       description:
         "品牌、文案与版式不必分别交给不同工具。千变能在同一段上下文中完成设计与实现，并保持每个端的一致体验。",
@@ -183,19 +183,19 @@
             </aside>
             <div class="create-canvas">
               <div class="create-toolbar">
-                <span>HOMEPAGE / DESKTOP</span>
+                <span>页面 / 移动端</span>
                 <strong><i></i>实时预览</strong>
               </div>
               <div class="site-preview">
                 <div class="preview-nav">
-                  <strong>QIANBIAN</strong>
+                  <strong>千变</strong>
                   <span><i></i><i></i><i></i></span>
                 </div>
                 <h4>Make the next<br />change happen.</h4>
                 <p>一个会理解、会行动，也懂得停下来的智能工作空间。</p>
                 <span class="preview-cta">开始一次改变 →</span>
                 <div class="create-chat">
-                  <span>QIANBIAN AGENT</span>
+                  <span>千变助手</span>
                   <strong>首屏结构已生成</strong>
                   <p>移动端使用同一套节奏，正在补充交互状态。</p>
                 </div>
@@ -206,8 +206,8 @@
       `,
     },
     operate: {
-      kicker: "COMPUTER MODE",
-      title: "让电脑开始替你动手。",
+      kicker: "执行模式",
+      title: "让任务开始自己向前。",
       description:
         "千变连接你的本机环境，可以整理文件、运行命令、修改代码。关键操作会暂停等待确认，过程与结果都可以追溯。",
       points: [
@@ -219,30 +219,30 @@
         <div class="stage-window">
           <div class="stage-topbar">
             <span><img src="assets/brand/qianbian-tile.png" alt="" />千变 / 本机连接</span>
-            <span><i></i>这台电脑在线</span>
+            <span><i></i>手机在线</span>
           </div>
           <div class="operate-window">
             <div class="file-browser">
               <header>
-                <span><i data-lucide="folder-open" aria-hidden="true"></i>Downloads / 项目资料</span>
+                <span><i data-lucide="folder-open" aria-hidden="true"></i>下载 / 项目资料</span>
                 <span>42 items</span>
               </header>
               <div class="file-list">
                 <div class="file-row"><i data-lucide="folder" aria-hidden="true"></i><span>Brand assets</span><span>12 items</span></div>
                 <div class="file-row"><i data-lucide="folder" aria-hidden="true"></i><span>Research</span><span>8 items</span></div>
-                <div class="file-row is-selected"><i data-lucide="file-text" aria-hidden="true"></i><span>Q4 项目说明.pdf</span><span>2.4 MB</span></div>
-                <div class="file-row is-selected"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span>项目排期.xlsx</span><span>840 KB</span></div>
-                <div class="file-row"><i data-lucide="file-image" aria-hidden="true"></i><span>cover-final.png</span><span>4.1 MB</span></div>
-                <div class="file-row"><i data-lucide="file-text" aria-hidden="true"></i><span>notes-weekly.md</span><span>18 KB</span></div>
-                <div class="file-row"><i data-lucide="file" aria-hidden="true"></i><span>archive-old.zip</span><span>18 MB</span></div>
+                <div class="file-row is-selected"><i data-lucide="file-text" aria-hidden="true"></i><span>第四季度项目说明</span><span>2.4 兆</span></div>
+                <div class="file-row is-selected"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span>项目排期表</span><span>840 千字节</span></div>
+                <div class="file-row"><i data-lucide="file-image" aria-hidden="true"></i><span>封面最终版</span><span>4.1 兆</span></div>
+                <div class="file-row"><i data-lucide="file-text" aria-hidden="true"></i><span>每周笔记</span><span>18 千字节</span></div>
+                <div class="file-row"><i data-lucide="file" aria-hidden="true"></i><span>旧备份压缩包</span><span>18 兆</span></div>
               </div>
             </div>
             <div class="operate-approval">
-              <span>APPROVAL REQUIRED</span>
+              <span>等待你的确认</span>
               <h4>准备移动 12 个重复文件。</h4>
               <p>目标目录：~/Desktop/待清理<br />该操作不会删除内容，可以随时撤销。</p>
               <div class="operate-code">
-                $ organize --dedupe ./project-files<br />
+                整理 --去重 项目资料<br />
                 <span>✓</span> 目标目录已确认<br />
                 <span>→</span> 等待你的授权
               </div>

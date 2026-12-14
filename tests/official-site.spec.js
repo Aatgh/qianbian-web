@@ -13,10 +13,18 @@ test("official site leads with downloads and renders mobile screenshots", async 
   await expect(page.locator("#hero-title")).toContainText("千变");
   await expect(page.locator(".hero-download-grid")).toBeVisible();
   await expect(page.locator("[data-download-platform]")).toHaveCount(2);
-  await expect(page.locator('[data-download-platform="windows"]')).toHaveAttribute(
+  await expect(page.locator('[data-download-platform="android"]')).toHaveAttribute(
     "href",
     "connectors.html",
   );
+  await expect(page.locator('[data-download-platform="ios"]')).toHaveAttribute(
+    "href",
+    "connectors.html",
+  );
+  await expect(page.locator(".dual-phone")).toHaveCount(2);
+  await expect(page.locator(".desktop-device")).toHaveCount(0);
+  await expect(page.locator(".hero-copy")).not.toContainText("Windows");
+  await expect(page.locator(".hero-copy")).not.toContainText("Android");
   await expect(page.locator("#mobile-showcase")).toBeVisible();
   await expect(page.locator(".mobile-screenshot")).toHaveCount(3);
   expect(
