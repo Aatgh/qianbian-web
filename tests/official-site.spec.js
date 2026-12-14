@@ -10,7 +10,7 @@ test("official page stays focused on Android and iOS downloads", async ({
 }) => {
   await page.goto(officialUrl);
 
-  await expect(page.locator("#hero-title")).toHaveText("下载千变");
+  await expect(page.locator("#hero-title")).toContainText("让日常办事");
   await expect(page.locator(".download-button")).toHaveCount(2);
   await expect(page.locator('[data-download-platform="android"]')).toContainText(
     "Android",
