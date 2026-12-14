@@ -31,55 +31,76 @@
   const caseData = {
     shopping: {
       overline: "购物协作",
-      title: "从“想买空气炸锅”到可自提方案",
+      title: "把“今天要用”说成商家 Agent 听得懂的话",
       quote: "“预算 500 元，两个人用，最好今天能自提。”",
-      chain: ["你的 Agent", "购物 Agent", "门店 Agent"],
+      chain: ["A 的 Agent", "千变", "B 的 Agent"],
+      aHabit: ["A 的习惯", "预算优先 · 今天要用"],
+      bHabit: ["B 的习惯", "券后价 · 同城库存"],
       metrics: [
         ["3 款", "匹配商品"],
         ["399 元", "最低到手"],
         ["2.4 公里", "最近自提点"],
       ],
-      steps: [
-        ["需求解析", "识别预算、容量、使用人数与今天自提要求。", "0.3 秒"],
-        ["能力发现", "购物 Agent 找到 4 家支持自提且有库存的门店。", "0.8 秒"],
-        ["协作协商", "门店 Agent 返回实时库存、优惠和距离。", "1.2 秒"],
-        ["方案生成", "按到手价、距离和自提时间生成三款候选。", "完成"],
+      messages: [
+        ["a", "A 的 Agent", "预算 500 元以内，今天能拿到最好。"],
+        [
+          "translation",
+          "千变换算",
+          "把“今天要用”换算为“同城现货优先”，把“预算优先”换算为“券后到手价”。",
+        ],
+        ["b", "B 的 Agent", "同城有 4 款现货，券后价需要线上下单。"],
+        ["a", "A 的 Agent", "接受线上下单，优先 2.4 公里内自提。"],
+        ["b", "B 的 Agent", "已锁定 399 元款，库存保留 40 分钟。"],
       ],
       result: "已生成商品对比与自提方案，库存保留 40 分钟。",
     },
     social: {
       overline: "社交协作",
-      title: "把一场周末聚会，从想法变成邀请",
+      title: "让隐私边界，不影响朋友 Agent 协同",
       quote: "“周六想约 5 个朋友玩桌游，别太远。”",
-      chain: ["你的 Agent", "社交 Agent", "场地 Agent"],
+      chain: ["A 的 Agent", "千变", "B 的 Agent"],
+      aHabit: ["A 的习惯", "常联系朋友 · 不公开日程"],
+      bHabit: ["B 的习惯", "只返回空档 · 不读取详情"],
       metrics: [
         ["周六 14:00", "共同空档"],
         ["6 人房", "合适场地"],
         ["2 家", "备选门店"],
       ],
-      steps: [
-        ["确认边界", "只联系你授权的常联系朋友，不公开具体行程。", "0.2 秒"],
-        ["时间协调", "并行询问可用时间，汇总共同空档。", "0.9 秒"],
-        ["场地匹配", "场地 Agent 检查 6 人房、价格和临时空位。", "1.1 秒"],
-        ["生成邀请", "整理时间、地点与备选方案，等待你确认发送。", "完成"],
+      messages: [
+        ["a", "A 的 Agent", "帮我问 5 位常联系朋友，周六下午有没有空。"],
+        [
+          "translation",
+          "千变换算",
+          "把关系范围换算成匿名时间询问，只返回可用或不可用，不交换具体日历。",
+        ],
+        ["b", "B 的 Agent", "只返回共同空档，不读取任何人的详细行程。"],
+        ["a", "A 的 Agent", "如果达到 4 人，再找一家 6 人桌游房。"],
+        ["b", "B 的 Agent", "周六 14:00 已达到 5 人，附近有 2 家合适场地。"],
       ],
       result: "已汇总 5 人档期，生成邀请草稿与 2 个场地备选。",
     },
     local: {
       overline: "同城生活协作",
-      title: "一条路线，照顾父母的体力和停车",
+      title: "把“少走路”换算成商户 Agent 的服务条件",
       quote: "“周末带父母出去走走，少走路，最好有停车位。”",
-      chain: ["你的 Agent", "同城 Agent", "商户 Agent"],
+      chain: ["A 的 Agent", "千变", "B 的 Agent"],
+      aHabit: ["A 的习惯", "父母同行 · 少走路 · 要停车"],
+      bHabit: ["B 的习惯", "提前预约 · 南门落客"],
       metrics: [
         ["2 个", "附近活动"],
         ["1.8 公里", "总步行"],
         ["有空位", "停车信息"],
       ],
-      steps: [
-        ["偏好建模", "读取父母年龄、步行耐受和出发时间。", "0.3 秒"],
-        ["本地发现", "同城 Agent 找到 6 个适合长辈的活动。", "0.7 秒"],
-        ["设施核对", "商户 Agent 确认开放时间、车位和无障碍设施。", "1.0 秒"],
-        ["行程编排", "按步行距离与休息点组合半日路线。", "完成"],
+      messages: [
+        ["a", "A 的 Agent", "找附近适合父母的半日活动，尽量少走路。"],
+        [
+          "translation",
+          "千变换算",
+          "把“少走路”换算为南门落客和无障碍入口，把“要停车”换算为实时车位查询。",
+        ],
+        ["b", "B 的 Agent", "南门可以落客，停车场现有 12 个空位，需提前 2 小时预约。"],
+        ["a", "A 的 Agent", "把两个活动控制在 1.8 公里内，中间安排休息点。"],
+        ["b", "B 的 Agent", "路线已确认：2 个活动、总步行 1.8 公里、含 2 个休息点。"],
       ],
       result: "已生成半日行程：2 个活动、总步行 1.8 公里、含 2 个休息点。",
     },
@@ -92,7 +113,8 @@
   const caseQuote = document.getElementById("case-quote");
   const caseChain = document.getElementById("case-chain");
   const caseMetrics = document.getElementById("case-metrics");
-  const processList = document.getElementById("process-list");
+  const habitShift = document.getElementById("habit-shift");
+  const chatThread = document.getElementById("chat-thread");
   const caseResult = document.getElementById("case-result");
   const liveStatus = document.querySelector("[data-live-status]");
   let liveTimer = 0;
@@ -138,20 +160,38 @@
         )
         .join("");
     }
-    if (processList) {
-      processList.innerHTML = item.steps
-        .map(
-          ([title, description, time], index) => `
-            <li class="process-step" style="--step:${index}">
-              <span class="process-step-index">${String(index + 1).padStart(2, "0")}</span>
-              <span class="process-step-copy">
-                <strong>${title}</strong>
-                <p>${description}</p>
-              </span>
-              <span class="process-step-time">${time}</span>
-            </li>
-          `,
-        )
+    if (habitShift) {
+      habitShift.innerHTML = `
+        <div class="habit-item">
+          <span>${item.aHabit[0]}</span>
+          <strong>${item.aHabit[1]}</strong>
+        </div>
+        <span class="habit-convert"><i>⇄</i>千变换算</span>
+        <div class="habit-item is-b">
+          <span>${item.bHabit[0]}</span>
+          <strong>${item.bHabit[1]}</strong>
+        </div>
+      `;
+    }
+    if (chatThread) {
+      chatThread.innerHTML = item.messages
+        .map(([type, speaker, text], index) => {
+          if (type === "translation") {
+            return `
+              <div class="chat-translation" style="--message-index:${index}">
+                <span>${speaker}</span>
+                <p>${text}</p>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="chat-message is-${type}" style="--message-index:${index}">
+              <span class="chat-speaker">${speaker}</span>
+              <p>${text}</p>
+            </div>
+          `;
+        })
         .join("");
     }
     if (caseResult) caseResult.textContent = item.result;
@@ -162,7 +202,7 @@
 
     liveTimer = window.setTimeout(() => {
       if (liveStatus) liveStatus.textContent = "已完成";
-    }, 1450);
+    }, 1650);
   }
 
   caseTabs.forEach((tab, index) => {
