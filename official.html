@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#d78bb5" />
+    <meta name="theme-color" content="#1a0f16" />
     <meta
       name="description"
       content="千变通过 Agent 与 Agent 协作，连接购物、社交与同城生活。"
@@ -11,7 +11,7 @@
     <title>千变 · Agent 生活协作</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214t" />
+    <link rel="stylesheet" href="official.css?v=20261214v" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -76,63 +76,75 @@
             <p>以下为功能演示，实际政策与办理要求请以当地官方信息为准。</p>
           </header>
 
-          <div class="case-grid">
-            <article class="case-card">
-              <header>
-                <span class="case-icon"><i data-lucide="shopping-bag" aria-hidden="true"></i></span>
-                <span>购物</span>
-              </header>
-              <h3>挑一台适合周末下厨的空气炸锅</h3>
-              <p class="case-question">“帮我比较三款，再找同城今天能自提的店。”</p>
-              <div class="agent-chain">
-                <span>你的 Agent</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-                <span>购物 Agent</span>
-              </div>
-              <ul class="case-result">
-                <li><i data-lucide="check" aria-hidden="true"></i><span>候选商品</span><strong>3 款</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>同城自提</span><strong>今天可取</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>到手价格</span><strong>最低 399 元</strong></li>
-              </ul>
-            </article>
+          <div class="case-tabs" role="tablist" aria-label="Agent 协作案例">
+            <button
+              class="case-tab is-active"
+              id="case-tab-shopping"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="case-panel"
+              data-case-tab="shopping"
+            >
+              <span class="case-tab-icon"><i data-lucide="shopping-bag" aria-hidden="true"></i></span>
+              <span><strong>购物</strong><small>从需求到自提</small></span>
+            </button>
+            <button
+              class="case-tab"
+              id="case-tab-social"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="case-panel"
+              data-case-tab="social"
+              tabindex="-1"
+            >
+              <span class="case-tab-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
+              <span><strong>社交</strong><small>从邀约到成局</small></span>
+            </button>
+            <button
+              class="case-tab"
+              id="case-tab-local"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="case-panel"
+              data-case-tab="local"
+              tabindex="-1"
+            >
+              <span class="case-tab-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
+              <span><strong>同城生活</strong><small>从附近到路线</small></span>
+            </button>
+          </div>
 
-            <article class="case-card">
-              <header>
-                <span class="case-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
-                <span>社交</span>
-              </header>
-              <h3>组织一场周末桌游局</h3>
-              <p class="case-question">“问问常联系的朋友谁有空，再订一家合适的店。”</p>
-              <div class="agent-chain">
-                <span>你的 Agent</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-                <span>社交 Agent</span>
-              </div>
-              <ul class="case-result">
-                <li><i data-lucide="check" aria-hidden="true"></i><span>共同空档</span><strong>周六下午</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>合适场地</span><strong>2 家</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>待确认人数</span><strong>3 人</strong></li>
-              </ul>
-            </article>
+          <div
+            class="case-panel"
+            id="case-panel"
+            role="tabpanel"
+            aria-labelledby="case-tab-shopping"
+            tabindex="0"
+          >
+            <div class="case-story">
+              <span class="case-overline" id="case-overline">购物协作</span>
+              <h3 id="case-title">从“想买空气炸锅”到可自提方案</h3>
+              <p class="case-quote" id="case-quote">
+                “预算 500 元，两个人用，最好今天能自提。”
+              </p>
+              <div class="agent-chain" id="case-chain"></div>
+              <div class="case-metrics" id="case-metrics"></div>
+            </div>
 
-            <article class="case-card">
+            <div class="case-process">
               <header>
-                <span class="case-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
-                <span>同城生活</span>
+                <span>Agent 协作过程</span>
+                <span class="live-pill"><i></i><span data-live-status>协作中</span></span>
               </header>
-              <h3>安排一个适合父母的周末</h3>
-              <p class="case-question">“找附近不累的活动，再安排一条顺路的路线。”</p>
-              <div class="agent-chain">
-                <span>你的 Agent</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-                <span>同城 Agent</span>
-              </div>
-              <ul class="case-result">
-                <li><i data-lucide="check" aria-hidden="true"></i><span>附近活动</span><strong>2 个</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>步行距离</span><strong>1.8 公里</strong></li>
-                <li><i data-lucide="check" aria-hidden="true"></i><span>停车位</span><strong>有空位</strong></li>
-              </ul>
-            </article>
+              <ol class="process-list" id="process-list"></ol>
+              <footer class="process-result">
+                <span>最终结果</span>
+                <strong id="case-result">已生成商品对比与自提方案</strong>
+              </footer>
+            </div>
           </div>
         </div>
       </section>
@@ -171,6 +183,6 @@
     </a>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214t"></script>
+    <script src="official.js?v=20261214v"></script>
   </body>
 </html>
