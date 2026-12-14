@@ -11,7 +11,7 @@
     <title>千变 · Agent 习惯换算</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214ac" />
+    <link rel="stylesheet" href="official.css?v=20261214ad" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -46,34 +46,20 @@
             <em>聊成同一件事。</em>
           </h1>
 
-          <div class="hero-downloads" id="downloads">
-            <a
-              class="download-button"
-              href="connectors.html?platform=android#release-list"
-              data-download-platform="android"
-              aria-label="下载 Android 版"
-            >
-              <span class="download-icon">
-                <i data-lucide="download" aria-hidden="true"></i>
-              </span>
-              <span class="download-copy">
-                <strong>Android</strong>
-              </span>
-            </a>
-            <a
-              class="download-button"
-              href="connectors.html?platform=ios#release-list"
-              data-download-platform="ios"
-              aria-label="下载 iOS 版"
-            >
-              <span class="download-icon">
-                <i data-lucide="download" aria-hidden="true"></i>
-              </span>
-              <span class="download-copy">
-                <strong>iOS</strong>
-              </span>
-            </a>
-          </div>
+          <a
+            class="download-button"
+            id="downloads"
+            href="connectors.html"
+            data-adaptive-download
+            aria-label="下载"
+          >
+            <span class="download-icon">
+              <i data-lucide="download" aria-hidden="true"></i>
+            </span>
+            <span class="download-copy">
+              <strong>下载</strong>
+            </span>
+          </a>
         </div>
       </section>
 
@@ -182,19 +168,31 @@
       </div>
     </footer>
 
-    <a
+    <div
       class="floating-download"
       id="floating-download"
-      href="connectors.html"
-      data-adaptive-download
       aria-hidden="true"
       inert
     >
-      <i data-lucide="download" aria-hidden="true"></i>
-      <strong>下载</strong>
-    </a>
+      <a
+        class="floating-platform"
+        href="connectors.html?platform=android#release-list"
+        data-floating-platform="android"
+      >
+        <i data-lucide="download" aria-hidden="true"></i>
+        <strong>Android</strong>
+      </a>
+      <a
+        class="floating-platform"
+        href="connectors.html?platform=ios#release-list"
+        data-floating-platform="ios"
+      >
+        <i data-lucide="download" aria-hidden="true"></i>
+        <strong>iOS</strong>
+      </a>
+    </div>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214ac"></script>
+    <script src="official.js?v=20261214ad"></script>
   </body>
 </html>

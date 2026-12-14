@@ -14,15 +14,10 @@ test("official page uses one adaptive download button", async ({
     "让你的Agent与他的Agent",
   );
   await expect(page.locator("#hero-title")).toContainText("聊成同一件事");
-  await expect(page.locator(".download-button")).toHaveCount(2);
+  await expect(page.locator(".download-button")).toHaveCount(1);
   await expect(page.locator("[data-adaptive-download]")).toHaveCount(1);
-  await expect(
-    page.locator('[data-download-platform="android"]'),
-  ).toContainText("Android");
-  await expect(page.locator('[data-download-platform="ios"]')).toContainText(
-    "iOS",
-  );
-  await expect(page.locator(".download-button .download-icon")).toHaveCount(2);
+  await expect(page.locator(".download-button")).toContainText("下载");
+  await expect(page.locator(".download-button .download-icon")).toHaveCount(1);
   await expect(page.locator(".download-arrow")).toHaveCount(0);
   await expect(page.locator(".download-copy").first()).toHaveCSS(
     "text-align",
@@ -110,9 +105,13 @@ test("download dock appears only while browsing convenience cases", async ({
   await page.locator("#cases").scrollIntoViewIfNeeded();
   await expect(dock).toHaveClass(/is-visible/);
   await expect(dock).toHaveAttribute("aria-hidden", "false");
-  await expect(dock).toHaveAttribute("data-adaptive-download", "");
-  await expect(dock).toContainText("下载");
-  await expect(dock).toHaveCSS("background-color", "rgb(21, 25, 23)");
+  await expect(page.locator("[data-floating-platform]")).toHaveCount(2);
+  await expect(dock).toContainText("Android");
+  await expect(dock).toContainText("iOS");
+  await expect(page.locator(".floating-platform").first()).toHaveCSS(
+    "background-color",
+    "rgb(21, 25, 23)",
+  );
   await expect(page.locator(".site-header")).toHaveClass(/is-over-light/);
 });
 
@@ -138,7 +137,7 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
     const page = await context.newPage();
     await page.goto(officialUrl);
 
-    const download = page.locator("#floating-download");
+    const download = page.locator(".download-button");
     await expect(download).toHaveAttribute("data-platform", item.platform);
     await expect(download).toHaveAttribute(
       "href",
@@ -149,23 +148,19 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
   }
 });
 
-test("mobile first view includes both platform download buttons without overflow", async ({
+test("mobile first view includes the download button without overflow", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(officialUrl);
 
-  const buttons = page.locator(".download-button");
-  await expect(buttons).toHaveCount(2);
-  await expect(buttons.nth(0)).toBeVisible();
-  await expect(buttons.nth(1)).toBeVisible();
+  const button = page.locator(".download-button");
+  await expect(button).toHaveCount(1);
+  await expect(button).toBeVisible();
 
   expect(
-    await buttons.evaluateAll((items) =>
-      items.every(
-        (element) =>
-          element.getBoundingClientRect().bottom <= window.innerHeight,
-      ),
+    await button.evaluate(
+      (element) => element.getBoundingClientRect().bottom <= window.innerHeight,
     ),
   ).toBeTruthy();
 

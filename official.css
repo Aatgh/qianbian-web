@@ -234,17 +234,9 @@ a:focus-visible {
   color: #efaccb;
 }
 
-.hero-downloads {
-  display: grid;
-  width: min(100%, 318px);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0 auto;
-}
-
 .download-button {
   display: flex;
-  width: 100%;
+  width: 150px;
   min-height: 48px;
   align-items: center;
   justify-content: center;
@@ -824,16 +816,10 @@ a:focus-visible {
   bottom: max(18px, env(safe-area-inset-bottom));
   left: 50%;
   display: flex;
-  min-height: 38px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
   transform: translate(-50%, 18px);
-  border-radius: 999px;
-  background: var(--control);
-  box-shadow: 0 18px 42px rgba(21, 25, 23, 0.17);
-  color: var(--white);
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -850,19 +836,32 @@ a:focus-visible {
   pointer-events: auto;
 }
 
-.floating-download strong {
+.floating-platform {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--control);
+  box-shadow: 0 14px 32px rgba(21, 25, 23, 0.18);
+  color: var(--white);
   font-size: 11px;
   font-weight: 700;
-  white-space: nowrap;
+  transition:
+    transform 180ms var(--ease),
+    background 180ms ease;
 }
 
-.floating-download svg {
+.floating-platform:hover {
+  transform: translateY(-2px);
+  background: var(--control-hover);
+}
+
+.floating-platform svg {
   width: 14px;
   height: 14px;
-}
-
-.floating-download:hover {
-  background: var(--control-hover);
 }
 
 @media (max-width: 760px) {
@@ -929,13 +928,9 @@ a:focus-visible {
   }
 
   .download-button {
-    width: 100%;
+    width: 150px;
     min-height: 48px;
     padding: 0 15px;
-  }
-
-  .hero-downloads {
-    width: min(100%, 330px);
   }
 
   .download-copy strong {
@@ -1065,8 +1060,11 @@ a:focus-visible {
 
   .floating-download {
     bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .floating-platform {
     min-height: 38px;
-    padding: 0 14px;
+    padding: 0 13px;
   }
 
   .site-footer {
