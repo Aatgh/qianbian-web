@@ -11,7 +11,7 @@
     <title>千变 | 让想法持续生长</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214a" />
+    <link rel="stylesheet" href="official.css?v=20261214b" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -29,7 +29,7 @@
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="主导航">
-        <a href="#workflow">工作方式</a>
+        <a href="#mobile-showcase">手机体验</a>
         <a href="#capabilities">核心能力</a>
         <a href="#scenarios">使用场景</a>
         <a href="#devices">多端协同</a>
@@ -37,9 +37,9 @@
 
       <div class="header-actions">
         <a class="header-login" href="desktop.html">登录</a>
-        <a class="button button-small button-ink" href="desktop.html">
-          进入千变
-          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        <a class="button button-small button-ink" href="connectors.html">
+          下载千变
+          <i data-lucide="download" aria-hidden="true"></i>
         </a>
       </div>
 
@@ -74,12 +74,12 @@
           </p>
 
           <div class="hero-actions reveal">
-            <a class="button button-primary" href="desktop.html">
-              开始一次改变
-              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            <a class="button button-primary" href="connectors.html">
+              下载千变
+              <i data-lucide="download" aria-hidden="true"></i>
             </a>
-            <a class="text-link" href="#scenarios">
-              看看它能做什么
+            <a class="text-link" href="#mobile-showcase">
+              查看手机端演示
               <i data-lucide="chevron-down" aria-hidden="true"></i>
             </a>
           </div>
@@ -88,238 +88,152 @@
             <span><i data-lucide="infinity" aria-hidden="true"></i>跨任务连续上下文</span>
             <span><i data-lucide="shield-check" aria-hidden="true"></i>本机执行，全程可控</span>
           </div>
-
-          <div class="hero-prompt-picker reveal">
-            <span>此刻，试着让它</span>
-            <div class="prompt-options" role="group" aria-label="选择首屏演示任务">
-              <button class="prompt-chip is-active" type="button" data-hero-prompt="research">
-                做一份研究
-              </button>
-              <button class="prompt-chip" type="button" data-hero-prompt="build">
-                做一个页面
-              </button>
-              <button class="prompt-chip" type="button" data-hero-prompt="file">
-                整理本机文件
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div class="hero-visual reveal">
-          <div class="visual-index" aria-hidden="true">
-            <span>MORPH</span>
-            <strong>01</strong>
-          </div>
-          <div class="visual-caption visual-caption-top" aria-hidden="true">
-            <span>LIVE WORKSPACE</span>
-            <i></i>
-          </div>
-          <div class="visual-caption visual-caption-side" aria-hidden="true">
-            INTENT → CONTEXT → RESULT
-          </div>
-
-          <div class="product-window" id="hero-product-window">
-            <div class="product-titlebar">
-              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="window-title">
-                <i data-lucide="sparkles" aria-hidden="true"></i>
-                千变 / 新任务
-              </span>
-              <span class="window-status">
-                <i></i>
-                本地安全连接
-              </span>
-            </div>
-
-            <div class="product-shell">
-              <aside class="product-rail" aria-label="产品导航示意">
-                <img src="assets/brand/qianbian-tile.png" alt="" />
-                <button class="rail-button is-active" type="button" aria-label="会话">
-                  <i data-lucide="message-square" aria-hidden="true"></i>
-                </button>
-                <button class="rail-button" type="button" aria-label="搜索">
-                  <i data-lucide="search" aria-hidden="true"></i>
-                </button>
-                <button class="rail-button" type="button" aria-label="资源库">
-                  <i data-lucide="library" aria-hidden="true"></i>
-                </button>
-                <button class="rail-button" type="button" aria-label="自动化">
-                  <i data-lucide="workflow" aria-hidden="true"></i>
-                </button>
-                <span class="rail-spacer"></span>
-                <button class="rail-button" type="button" aria-label="设置">
-                  <i data-lucide="equal" aria-hidden="true"></i>
-                </button>
-              </aside>
-
-              <div class="product-conversation">
-                <header class="conversation-head">
-                  <div>
-                    <span class="conversation-kicker">ACTIVE TASK</span>
-                    <strong id="hero-task-title">竞品体验研究</strong>
-                  </div>
-                  <span class="saved-state">
-                    <i data-lucide="cloud-check" aria-hidden="true"></i>
-                    自动保存
-                  </span>
-                </header>
-
-                <div class="conversation-stream">
-                  <div class="user-message" id="hero-user-message">
-                    帮我梳理这三家 AI 产品的最新体验，整理成一份能直接汇报的洞察。
-                  </div>
-
-                  <div class="agent-response">
-                    <div class="agent-signature">
-                      <span class="agent-mark">
-                        <img src="assets/brand/qianbian-tile.png" alt="" />
-                      </span>
-                      <span>
-                        <strong>千变</strong>
-                        <small id="hero-agent-state">正在核对来源与关键差异</small>
-                      </span>
-                      <span class="agent-pulse" aria-hidden="true"></span>
-                    </div>
-
-                    <div class="tool-trace" id="hero-tool-trace">
-                      <span><i data-lucide="check" aria-hidden="true"></i>读取 14 个页面</span>
-                      <span><i data-lucide="check" aria-hidden="true"></i>提炼 6 个差异</span>
-                      <span class="is-running"><i></i>生成汇报文档</span>
-                    </div>
-
-                    <article class="result-preview" id="hero-result-preview">
-                      <header>
-                        <span class="file-icon file-icon-report">
-                          <i data-lucide="file-text" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                          <strong>AI 产品体验洞察</strong>
-                          <small>8 页 · 刚刚更新</small>
-                        </div>
-                        <button type="button" aria-label="预览文件">
-                          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
-                        </button>
-                      </header>
-                      <div class="result-lines" aria-hidden="true">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                      </div>
-                      <footer>
-                        <span>01 产品定位</span>
-                        <span>02 关键体验</span>
-                        <span>03 机会判断</span>
-                      </footer>
-                    </article>
-                  </div>
-                </div>
-
-                <div class="composer-mock" aria-hidden="true">
-                  <button type="button" aria-label="添加内容">
-                    <i data-lucide="plus" aria-hidden="true"></i>
-                  </button>
-                  <span>继续补充要求，或交给千变推进…</span>
-                  <button class="composer-send" type="button" aria-label="发送">
-                    <i data-lucide="arrow-up" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <aside class="product-context" aria-label="任务上下文示意">
-                <div class="context-head">
-                  <span>任务上下文</span>
-                  <i data-lucide="panel-right" aria-hidden="true"></i>
-                </div>
-                <div class="context-block">
-                  <span class="context-label">工作模式</span>
-                  <strong>研究 / 深度执行</strong>
-                  <div class="context-meter" aria-hidden="true"><i></i></div>
-                </div>
-                <div class="context-block">
-                  <span class="context-label">已连接</span>
-                  <div class="context-device">
-                    <span><i data-lucide="monitor" aria-hidden="true"></i></span>
-                    <div><strong>这台电脑</strong><small>文件与浏览器已授权</small></div>
-                    <i class="status-dot" aria-label="在线"></i>
-                  </div>
-                </div>
-                <div class="context-block">
-                  <span class="context-label">上下文</span>
-                  <div class="context-tags">
-                    <span>品牌手册</span>
-                    <span>竞品清单</span>
-                    <span>市场报告</span>
-                  </div>
-                </div>
-                <div class="approval-note">
-                  <i data-lucide="shield-check" aria-hidden="true"></i>
-                  <span><strong>每次本机操作</strong>都需要你的确认</span>
-                </div>
-              </aside>
-            </div>
-          </div>
-
-          <div class="floating-note floating-note-a" aria-hidden="true">
-            <span class="floating-icon"><i data-lucide="scan-text"></i></span>
-            <span><small>CONTEXT</small><strong>已理解 3 份资料</strong></span>
-          </div>
-          <div class="floating-note floating-note-b" aria-hidden="true">
-            <span class="floating-icon floating-icon-signal">
-              <i data-lucide="mouse-pointer-2"></i>
+        <div class="download-stage reveal" id="download">
+          <header class="download-stage-head">
+            <span>
+              <i data-lucide="download" aria-hidden="true"></i>
+              DOWNLOAD QIANBIAN
             </span>
-            <span><small>NEXT ACTION</small><strong>等待你的确认</strong></span>
-          </div>
-        </div>
-      </section>
+            <span class="download-stage-status"><i></i>官方安装包</span>
+          </header>
 
-      <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
-        <div class="section-shell workflow-layout">
-          <div class="workflow-intro">
-            <span class="section-index">01 / WORKFLOW</span>
-            <h2 id="workflow-title">不是一次回答，<br />是一段完整工作。</h2>
-            <p>
-              千变把复杂任务拆成可观察的步骤：理解、规划、执行、验证。
-              你始终知道它在做什么，也随时可以改变方向。
-            </p>
-            <a class="text-link" href="desktop.html">
-              进入真实工作空间
-              <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+          <div class="download-stage-copy">
+            <span>选择你的设备</span>
+            <h2>把千变，<br />装进每一块屏幕。</h2>
+            <p>电脑端负责深度执行，手机端接住灵感。选择当前设备，立即开始。</p>
+          </div>
+
+          <div class="download-list">
+            <a
+              class="download-option is-primary"
+              href="connectors.html"
+              data-download-platform="windows"
+            >
+              <span class="download-option-icon">
+                <i data-lucide="laptop" aria-hidden="true"></i>
+              </span>
+              <span class="download-option-copy">
+                <small>WINDOWS 10 / 11</small>
+                <strong>下载 Windows 版</strong>
+                <em>本机文件、终端、自动化与深度工作</em>
+              </span>
+              <i class="download-option-arrow" data-lucide="arrow-down-to-line" aria-hidden="true"></i>
+            </a>
+
+            <a
+              class="download-option"
+              href="connectors.html"
+              data-download-platform="android"
+            >
+              <span class="download-option-icon">
+                <i data-lucide="smartphone" aria-hidden="true"></i>
+              </span>
+              <span class="download-option-copy">
+                <small>ANDROID 10+</small>
+                <strong>下载 Android 版</strong>
+                <em>随时对话、任务审批与跨设备接力</em>
+              </span>
+              <i class="download-option-arrow" data-lucide="arrow-down-to-line" aria-hidden="true"></i>
+            </a>
+
+            <a class="download-option is-web" href="desktop.html">
+              <span class="download-option-icon">
+                <i data-lucide="globe-2" aria-hidden="true"></i>
+              </span>
+              <span class="download-option-copy">
+                <small>WEB</small>
+                <strong>直接打开网页版</strong>
+                <em>无需安装，在浏览器中继续</em>
+              </span>
+              <i class="download-option-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
             </a>
           </div>
 
-          <div class="workflow-list">
-            <article class="workflow-item reveal">
-              <span class="workflow-number">01</span>
-              <div>
-                <h3>理解真实意图</h3>
-                <p>从对话、文件、网页与历史任务中收拢上下文，不把一句需求当成全部。</p>
+          <footer class="download-stage-foot">
+            <span><i data-lucide="shield-check" aria-hidden="true"></i>版本与校验值由官方下载页提供</span>
+            <a href="connectors.html">查看全部版本 <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+          </footer>
+        </div>
+      </section>
+
+      <section
+        class="mobile-showcase-section"
+        id="mobile-showcase"
+        aria-labelledby="mobile-showcase-title"
+      >
+        <div class="section-shell">
+          <header class="mobile-showcase-head">
+            <div>
+              <span class="section-index">01 / MOBILE EXPERIENCE</span>
+              <h2 id="mobile-showcase-title">手机里的千变，<br />每一步都在手边。</h2>
+            </div>
+            <div class="mobile-showcase-intro">
+              <p>
+                从发出任务、查看执行过程，到确认关键操作，完整能力都在手机上。
+                不用守着电脑，也能随时接住下一段思路。
+              </p>
+              <a class="text-link" href="index.html?mobile=1#/home">
+                打开手机版
+                <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </header>
+
+          <div class="mobile-screenshot-gallery">
+            <figure class="mobile-screenshot reveal">
+              <div class="mobile-screenshot-frame">
+                <span class="phone-island" aria-hidden="true"></span>
+                <img
+                  src="assets/official/mobile-home.png"
+                  alt="千变手机端首页，展示品牌、输入框和开始对话入口"
+                />
               </div>
-              <span class="workflow-tag">CONTEXT</span>
-            </article>
-            <article class="workflow-item reveal">
-              <span class="workflow-number">02</span>
-              <div>
-                <h3>组织合适能力</h3>
-                <p>按任务需要调用搜索、文件、代码、浏览器与专业技能，自动组合执行路径。</p>
+              <figcaption>
+                <span>01 / START</span>
+                <strong>一句话，马上开始</strong>
+                <p>打开手机就能发起任务，对话、技能与工作上下文自然接续。</p>
+              </figcaption>
+            </figure>
+
+            <figure class="mobile-screenshot reveal">
+              <div class="mobile-screenshot-frame">
+                <span class="phone-island" aria-hidden="true"></span>
+                <img
+                  src="assets/official/mobile-workbench.png"
+                  alt="千变手机端会话工作台，展示工具调用、执行轨迹和上下文用量"
+                />
               </div>
-              <span class="workflow-tag">PLAN</span>
-            </article>
-            <article class="workflow-item reveal">
-              <span class="workflow-number">03</span>
-              <div>
-                <h3>持续推进结果</h3>
-                <p>任务可长可短，过程持续可见。遇到关键操作时停下确认，而不是擅自越界。</p>
+              <figcaption>
+                <span>02 / TRACE</span>
+                <strong>复杂过程，一眼看清</strong>
+                <p>工具调用、执行轨迹与上下文占用都收在同一个工作台里。</p>
+              </figcaption>
+            </figure>
+
+            <figure class="mobile-screenshot reveal">
+              <div class="mobile-screenshot-frame">
+                <span class="phone-island" aria-hidden="true"></span>
+                <img
+                  src="assets/official/mobile-approval.png"
+                  alt="千变手机端审批界面，展示允许或拒绝本机命令的确认操作"
+                />
               </div>
-              <span class="workflow-tag">ACT</span>
-            </article>
-            <article class="workflow-item reveal">
-              <span class="workflow-number">04</span>
-              <div>
-                <h3>交付可验证成果</h3>
-                <p>输出文档、页面、数据与修改结果，并把依据、步骤和风险留在结果旁边。</p>
-              </div>
-              <span class="workflow-tag">VERIFY</span>
-            </article>
+              <figcaption>
+                <span>03 / CONTROL</span>
+                <strong>关键操作，由你决定</strong>
+                <p>需要执行本机命令时，千变会停下来，把最终选择交给你。</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="mobile-showcase-foot reveal">
+            <span><i data-lucide="scan-line" aria-hidden="true"></i>截图来自千变真实移动端界面</span>
+            <a class="button button-outline" href="connectors.html">
+              下载 Android 版
+              <i data-lucide="download" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
       </section>
@@ -620,7 +534,7 @@
           </div>
           <div>
             <span>了解</span>
-            <a href="#workflow">工作方式</a>
+            <a href="#mobile-showcase">手机体验</a>
             <a href="#capabilities">核心能力</a>
             <a href="#scenarios">使用场景</a>
           </div>
@@ -642,6 +556,6 @@
 
     <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden></div>
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214a"></script>
+    <script src="official.js?v=20261214b"></script>
   </body>
 </html>

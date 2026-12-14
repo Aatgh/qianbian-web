@@ -30,6 +30,7 @@ python -m http.server 8080
 ## 目录
 
 - `official.html`、`official.css`、`official.js`：千变官网首页、产品演示与场景切换交互
+- `assets/official/`：官网使用的千变手机端真实界面截图
 - `desktop.html`、`desktop.css`、`desktop-refresh.css`、`desktop-workspace.css`：电脑端界面
 - `desktop-login.css`、`desktop-login.js`：电脑端登录界面、动画和本地登录状态
 - `src/login-three-scene.js`、`assets/login-three-scene.min.js`：Three.js 登录场景源码与离线构建产物

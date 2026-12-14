@@ -5,20 +5,25 @@ const officialUrl = `file:///${path
   .resolve(__dirname, "..", "official.html")
   .replaceAll("\\", "/")}`;
 
-test("official site renders a complete desktop hero and switches tasks", async ({
+test("official site leads with downloads and renders mobile screenshots", async ({
   page,
 }) => {
   await page.goto(officialUrl);
 
   await expect(page.locator("#hero-title")).toContainText("千变");
-  await expect(page.locator("#hero-product-window")).toBeVisible();
-  await expect(page.getByRole("link", { name: "开始一次改变" })).toBeVisible();
-
-  await page.locator('[data-hero-prompt="build"]').click();
-  await expect(page.locator("#hero-task-title")).toHaveText("发布会官网设计");
-  await expect(page.locator("#hero-agent-state")).toHaveText(
-    "正在生成页面结构并同步样式",
+  await expect(page.locator(".download-stage")).toBeVisible();
+  await expect(page.locator("[data-download-platform]")).toHaveCount(2);
+  await expect(page.locator('[data-download-platform="windows"]')).toHaveAttribute(
+    "href",
+    "connectors.html",
   );
+  await expect(page.locator("#mobile-showcase")).toBeVisible();
+  await expect(page.locator(".mobile-screenshot")).toHaveCount(3);
+  expect(
+    await page
+      .locator(".mobile-screenshot img")
+      .evaluateAll((images) => images.every((image) => image.naturalWidth > 0)),
+  ).toBeTruthy();
 
   expect(
     await page.evaluate(
