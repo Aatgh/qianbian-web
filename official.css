@@ -66,6 +66,9 @@ a:focus-visible {
   z-index: 50;
   top: 12px;
   left: 12px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   padding: 10px 14px;
   transform: translateY(-150%);
   border-radius: 5px;
@@ -121,6 +124,7 @@ a:focus-visible {
 .brand {
   display: inline-flex;
   width: max-content;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
 }
@@ -144,6 +148,9 @@ a:focus-visible {
 }
 
 .site-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: rgba(255, 255, 255, 0.6);
   font-size: 12px;
   font-weight: 600;
@@ -161,7 +168,7 @@ a:focus-visible {
 
 .login-link {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0 17px;
@@ -234,6 +241,77 @@ a:focus-visible {
   color: #efaccb;
 }
 
+.hero-bridge {
+  display: grid;
+  width: min(100%, 286px);
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 9px;
+  align-items: center;
+  height: 42px;
+}
+
+.bridge-agent {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  justify-self: center;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.18);
+  box-shadow: 0 8px 20px rgba(75, 21, 48, 0.14);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 780;
+  backdrop-filter: blur(10px);
+  animation: bridge-node 3s ease-in-out infinite;
+}
+
+.bridge-agent.is-b {
+  animation-delay: 1.5s;
+}
+
+.bridge-track {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.16)
+  );
+}
+
+.bridge-track i {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+  animation: bridge-travel 3s linear infinite;
+}
+
+.bridge-track b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 8px 22px rgba(95, 21, 59, 0.24);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 760;
+}
+
 .download-button {
   display: flex;
   width: 150px;
@@ -285,9 +363,10 @@ a:focus-visible {
 }
 
 .cases {
-  padding: 92px var(--gutter) 108px;
+  padding: 92px var(--gutter) 150px;
   border-top: 1px solid var(--line);
   background: #fff8fb;
+  scroll-margin-top: 96px;
 }
 
 .cases-inner {
@@ -319,7 +398,7 @@ a:focus-visible {
 .cases-head > p {
   margin: 0 0 3px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -389,13 +468,13 @@ a:focus-visible {
 }
 
 .case-tab strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .case-tab small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .case-tab.is-active small {
@@ -428,7 +507,7 @@ a:focus-visible {
 
 .case-overline {
   color: var(--brand);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -444,7 +523,7 @@ a:focus-visible {
   max-width: 500px;
   margin: 23px 0 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
 }
 
@@ -458,14 +537,14 @@ a:focus-visible {
 
 .chain-node {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 36px;
   align-items: center;
   padding: 0 11px;
   border: 1px solid rgba(166, 36, 102, 0.2);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.6);
   color: var(--brand);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   animation: chain-node 2.4s ease-in-out infinite;
   animation-delay: calc(var(--node) * 180ms);
@@ -507,13 +586,13 @@ a:focus-visible {
 
 .case-metric strong {
   color: var(--brand);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 720;
 }
 
 .case-metric span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .case-chat {
@@ -533,7 +612,7 @@ a:focus-visible {
   padding-bottom: 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.64);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -542,7 +621,7 @@ a:focus-visible {
   align-items: center;
   gap: 6px;
   color: #f3a9cb;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -573,13 +652,13 @@ a:focus-visible {
 }
 
 .habit-item span {
-  color: rgba(255, 255, 255, 0.34);
-  font-size: 8px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
 }
 
 .habit-item strong {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -596,7 +675,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--brand);
   color: var(--white);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -637,20 +716,20 @@ a:focus-visible {
 }
 
 .chat-speaker {
-  color: rgba(255, 255, 255, 0.38);
-  font-size: 9px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
   font-weight: 700;
 }
 
 .chat-message.is-b .chat-speaker {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.74);
 }
 
 .chat-message p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
-  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .chat-translation {
@@ -666,14 +745,14 @@ a:focus-visible {
 
 .chat-translation span {
   color: #efaccb;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 .chat-translation p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 10px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12px;
   line-height: 1.65;
 }
 
@@ -688,13 +767,13 @@ a:focus-visible {
 }
 
 .process-result span {
-  color: rgba(255, 255, 255, 0.34);
-  font-size: 9px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
 }
 
 .process-result strong {
   color: #f2b1cf;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   text-align: right;
 }
@@ -717,6 +796,7 @@ a:focus-visible {
 .footer-brand {
   display: inline-flex;
   width: max-content;
+  min-height: 44px;
   align-items: center;
   gap: 9px;
 }
@@ -738,6 +818,11 @@ a:focus-visible {
 }
 
 .footer-links a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   color: var(--ink-soft);
   font-size: 11px;
 }
@@ -756,6 +841,39 @@ a:focus-visible {
 
 .footer-legal a:hover {
   color: var(--ink);
+}
+
+.footer-legal a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+@keyframes bridge-travel {
+  0% {
+    transform: translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(180px) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes bridge-node {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
 }
 
 @keyframes case-panel-in {
@@ -838,7 +956,7 @@ a:focus-visible {
 
 .floating-platform {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -862,6 +980,12 @@ a:focus-visible {
 .floating-platform svg {
   width: 14px;
   height: 14px;
+}
+
+@media (max-width: 900px) {
+  .hero h1 {
+    font-size: 54px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -900,7 +1024,7 @@ a:focus-visible {
   }
 
   .login-link {
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 14px;
     font-size: 10px;
   }
@@ -938,7 +1062,7 @@ a:focus-visible {
   }
 
   .cases {
-    padding: 70px var(--gutter) 80px;
+    padding: 70px var(--gutter) 140px;
   }
 
   .cases-head {
@@ -979,7 +1103,7 @@ a:focus-visible {
   }
 
   .case-tab strong {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .case-tab small {
@@ -1003,13 +1127,13 @@ a:focus-visible {
   }
 
   .case-quote {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .chain-node {
-    min-height: 30px;
+    min-height: 36px;
     padding: 0 9px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .case-metrics {
@@ -1021,7 +1145,7 @@ a:focus-visible {
   }
 
   .case-metric strong {
-    font-size: 15px;
+    font-size: 17px;
   }
 
   .case-chat {
@@ -1063,7 +1187,7 @@ a:focus-visible {
   }
 
   .floating-platform {
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 13px;
   }
 

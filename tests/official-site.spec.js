@@ -29,6 +29,12 @@ test("official page uses one adaptive download button", async ({
   );
   await expect(page.locator(".hero-copy")).toHaveCount(0);
   await expect(page.locator(".hero-mode")).toHaveCount(0);
+  await expect(page.locator(".hero-bridge")).toBeVisible();
+  await expect(page.locator(".bridge-agent")).toHaveCount(2);
+  await expect(page.locator(".bridge-track i")).toHaveCSS(
+    "animation-name",
+    "bridge-travel",
+  );
   await expect(page.locator(".hero-logo")).toHaveCSS("border-radius", "50%");
   await expect(page.locator(".hero")).toHaveCSS(
     "background-image",
@@ -59,6 +65,7 @@ test("case lab explains shopping, social and local agent collaboration", async (
   await page.goto(officialUrl);
 
   await expect(page.locator("#cases-title")).toContainText("三个生活场景");
+  await expect(page.locator(".cases-head > p")).toContainText("合作方实时信息");
   await expect(page.locator("[data-case-tab]")).toHaveCount(3);
   await expect(page.locator("#case-title")).toContainText("今天要用");
   await expect(page.locator(".chain-node")).toHaveCount(3);
@@ -67,6 +74,10 @@ test("case lab explains shopping, social and local agent collaboration", async (
   await expect(page.locator(".chat-translation")).toHaveCount(1);
   await expect(page.locator(".habit-shift")).toContainText("A 的习惯");
   await expect(page.locator(".habit-shift")).toContainText("B 的习惯");
+  await expect(page.locator(".chat-message p").first()).toHaveCSS(
+    "font-size",
+    "14px",
+  );
   await expect(page.locator(".chat-message").first()).toHaveCSS(
     "animation-name",
     "message-in",
@@ -74,9 +85,9 @@ test("case lab explains shopping, social and local agent collaboration", async (
 
   await page.locator('[data-case-tab="social"]').click();
   await expect(page.locator("#case-title")).toContainText("隐私边界");
-  await expect(page.locator("#case-chain")).toContainText("A 的 Agent");
+  await expect(page.locator("#case-chain")).toContainText("你的 Agent · A");
   await expect(page.locator("#case-chain")).toContainText("千变");
-  await expect(page.locator("#case-chain")).toContainText("B 的 Agent");
+  await expect(page.locator("#case-chain")).toContainText("对方 Agent · B");
   await expect(page.locator(".chat-translation")).toContainText("不交换具体日历");
   await expect(page.locator('[data-case-tab="social"]')).toHaveAttribute(
     "aria-selected",
@@ -112,7 +123,14 @@ test("download dock appears only while browsing convenience cases", async ({
     "background-color",
     "rgb(21, 25, 23)",
   );
+  expect(
+    (await page.locator(".floating-platform").first().boundingBox()).height,
+  ).toBeGreaterThanOrEqual(44);
   await expect(page.locator(".site-header")).toHaveClass(/is-over-light/);
+
+  await page.locator(".site-footer").scrollIntoViewIfNeeded();
+  await expect(dock).not.toHaveClass(/is-visible/);
+  await expect(dock).toHaveAttribute("aria-hidden", "true");
 });
 
 test("download target adapts to Android and iOS", async ({ browser }) => {
@@ -169,4 +187,28 @@ test("mobile first view includes the download button without overflow", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBeTruthy();
+
+  const loginBox = await page.locator(".login-link").boundingBox();
+  expect(loginBox.height).toBeGreaterThanOrEqual(44);
+
+  await page.locator(".site-footer").scrollIntoViewIfNeeded();
+  expect(
+    await page
+      .locator(".footer-links a")
+      .evaluateAll((items) =>
+        items.every((item) => item.getBoundingClientRect().height >= 44),
+      ),
+  ).toBeTruthy();
+});
+
+test("tablet hero keeps the slogan on two clean lines", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto(officialUrl);
+
+  const metrics = await page.locator("#hero-title").evaluate((element) => ({
+    height: element.getBoundingClientRect().height,
+    lineHeight: parseFloat(getComputedStyle(element).lineHeight),
+  }));
+
+  expect(metrics.height).toBeLessThan(metrics.lineHeight * 2.5);
 });
