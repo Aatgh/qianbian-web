@@ -46,6 +46,21 @@ test("convenience cases replace generic phone screenshots", async ({ page }) => 
   );
 });
 
+test("download dock appears only while browsing convenience cases", async ({
+  page,
+}) => {
+  await page.goto(officialUrl);
+
+  const dock = page.locator("#floating-download");
+  await expect(dock).not.toHaveClass(/is-visible/);
+  await expect(dock).toHaveAttribute("aria-hidden", "true");
+
+  await page.locator("#cases").scrollIntoViewIfNeeded();
+  await expect(dock).toHaveClass(/is-visible/);
+  await expect(dock).toHaveAttribute("aria-hidden", "false");
+  await expect(page.locator("[data-floating-platform]")).toHaveCount(2);
+});
+
 test("mobile first view includes both download buttons without overflow", async ({
   page,
 }) => {

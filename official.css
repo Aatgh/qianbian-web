@@ -523,6 +523,96 @@ a:focus-visible {
   color: var(--ink);
 }
 
+.floating-download {
+  position: fixed;
+  z-index: 30;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 8px 7px 10px;
+  transform: translate(-50%, 18px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 42px rgba(21, 25, 23, 0.17);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(16px);
+  transition:
+    transform 240ms var(--ease),
+    opacity 200ms ease,
+    visibility 200ms;
+}
+
+.floating-download.is-visible {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.floating-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floating-brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.floating-brand strong {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.floating-platforms {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.floating-platform {
+  display: inline-flex;
+  min-width: 70px;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border-radius: 999px;
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  transition:
+    transform 180ms var(--ease),
+    background 180ms ease;
+}
+
+.floating-platform:hover {
+  transform: translateY(-1px);
+}
+
+.floating-platform.is-android {
+  background: var(--brand);
+}
+
+.floating-platform.is-android:hover {
+  background: var(--brand-deep);
+}
+
+.floating-platform.is-ios {
+  background: var(--ink);
+}
+
+.floating-platform.is-ios:hover {
+  background: #2a322e;
+}
+
 @media (max-width: 760px) {
   :root {
     --gutter: 18px;
@@ -648,6 +738,28 @@ a:focus-visible {
 
   .case-question {
     font-size: 12px;
+  }
+
+  .floating-download {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 8px 7px 10px;
+  }
+
+  .floating-brand img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .floating-platforms {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .floating-platform {
+    min-width: 68px;
   }
 
   .site-footer {
