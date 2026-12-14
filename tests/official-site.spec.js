@@ -28,16 +28,21 @@ test("official page stays focused on Android and iOS downloads", async ({
   ).toBeTruthy();
 });
 
-test("mobile interface images load and remain visible", async ({ page }) => {
+test("convenience cases replace generic phone screenshots", async ({ page }) => {
   await page.goto(officialUrl);
 
-  const images = page.locator(".phone-card img");
-  await expect(images).toHaveCount(2);
-  expect(
-    await images.evaluateAll((items) =>
-      items.every((image) => image.naturalWidth > 0),
-    ),
-  ).toBeTruthy();
+  await expect(page.locator("#cases-title")).toContainText("生活里的小事");
+  await expect(page.locator(".case-card")).toHaveCount(4);
+  await expect(page.locator(".case-card")).toContainText([
+    "新生儿医保怎么办理",
+    "老人能申请哪些社区服务",
+    "一周通知整理成时间表",
+    "住院报销一次准备清楚",
+  ]);
+  await expect(page.locator(".phone-card")).toHaveCount(0);
+  await expect(page.locator('.site-nav a[href="#cases"]')).toHaveText(
+    "便民案例",
+  );
 });
 
 test("mobile first view includes both download buttons without overflow", async ({

@@ -323,83 +323,150 @@ a:focus-visible {
   color: var(--brand);
 }
 
-.screens {
-  padding: 90px var(--gutter) 110px;
+.cases {
+  padding: 92px var(--gutter) 108px;
   border-top: 1px solid var(--line);
   background: var(--white);
 }
 
-.screens-inner {
+.cases-inner {
   width: min(100%, var(--shell));
   margin: 0 auto;
 }
 
-.screens-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 30px;
+.cases-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.45fr);
+  gap: 60px;
+  align-items: end;
 }
 
-.screens-head h2 {
-  margin: 0;
-  font-size: 40px;
+.cases-label {
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cases-head h2 {
+  margin: 13px 0 0;
+  font-size: 44px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: 0;
 }
 
-.screens-head p {
-  margin: 0 0 4px;
+.cases-head > p {
+  margin: 0 0 3px;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.75;
 }
 
-.phone-grid {
+.case-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 260px));
-  gap: 50px;
-  justify-content: center;
-  margin-top: 56px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 48px;
 }
 
-.phone-card {
+.case-card {
+  --case-accent: var(--brand);
+  --case-soft: rgba(166, 36, 102, 0.1);
   display: grid;
-  gap: 18px;
-  margin: 0;
+  align-content: start;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--case-accent);
+  border-radius: 7px;
+  background: var(--paper);
 }
 
-.phone-frame {
-  aspect-ratio: 390 / 844;
-  overflow: hidden;
-  border: 8px solid var(--ink);
-  border-radius: 30px;
-  background: var(--ink);
-  box-shadow: 0 24px 52px rgba(21, 25, 23, 0.18);
+.case-card.is-senior {
+  --case-accent: #27866b;
+  --case-soft: rgba(39, 134, 107, 0.11);
 }
 
-.phone-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
+.case-card.is-community {
+  --case-accent: #3b66c8;
+  --case-soft: rgba(59, 102, 200, 0.1);
 }
 
-.phone-card figcaption {
+.case-card.is-medical {
+  --case-accent: #c65a3d;
+  --case-soft: rgba(198, 90, 61, 0.1);
+}
+
+.case-card > header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
 }
 
-.phone-card figcaption strong {
-  font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 14px;
+.case-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--case-soft);
+  color: var(--case-accent);
 }
 
-.phone-card figcaption span {
+.case-icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+
+.case-card > header > span:last-child {
+  color: var(--case-accent);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.case-card h3 {
+  margin: 20px 0 0;
+  font-size: 21px;
+  font-weight: 680;
+  line-height: 1.35;
+}
+
+.case-question {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.case-result {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-result li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.case-result li > svg {
+  width: 13px;
+  height: 13px;
+  color: var(--case-accent);
+}
+
+.case-result strong {
   color: var(--muted);
   font-size: 11px;
+  font-weight: 600;
 }
 
 .site-footer {
@@ -549,49 +616,40 @@ a:focus-visible {
     margin-top: 16px;
   }
 
-  .screens {
+  .cases {
     padding: 70px var(--gutter) 80px;
   }
 
-  .screens-head {
+  .cases-head {
     display: grid;
+    grid-template-columns: 1fr;
     gap: 8px;
   }
 
-  .screens-head h2 {
-    font-size: 32px;
+  .cases-head h2 {
+    font-size: 31px;
   }
 
-  .screens-head p {
-    margin: 0;
+  .cases-head > p {
+    margin-top: 10px;
   }
 
-  .phone-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 34px;
+  .case-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 30px;
   }
 
-  .phone-card {
-    gap: 12px;
+  .case-card {
+    padding: 20px;
   }
 
-  .phone-frame {
-    border-width: 5px;
-    border-radius: 22px;
+  .case-card h3 {
+    font-size: 19px;
   }
 
-  .phone-card figcaption {
-    display: grid;
-    gap: 3px;
-  }
-
-  .phone-card figcaption strong {
+  .case-question {
     font-size: 12px;
-  }
-
-  .phone-card figcaption span {
-    font-size: 9px;
   }
 
   .site-footer {
