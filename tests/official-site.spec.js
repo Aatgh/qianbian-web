@@ -13,18 +13,19 @@ test("official page uses one adaptive download button", async ({
   await expect(page.locator("#hero-title")).toContainText(
     "让你的Agent与他的Agent",
   );
-  await expect(page.locator("#hero-title")).toContainText("聊同一件事");
+  await expect(page.locator("#hero-title")).toContainText("聊成同一件事");
   await expect(page.locator(".download-button")).toHaveCount(1);
   await expect(page.locator("[data-adaptive-download]")).toHaveCount(2);
   await expect(page.locator(".download-button")).toContainText("下载");
-  await expect(page.locator(".download-button .download-icon")).toHaveCount(0);
+  await expect(page.locator(".download-button .download-icon")).toHaveCount(1);
+  await expect(page.locator(".download-arrow")).toHaveCount(0);
   await expect(page.locator(".download-copy")).toHaveCSS(
     "text-align",
     "center",
   );
   await expect(page.locator(".download-button")).toHaveCSS(
     "background-color",
-    "rgb(52, 56, 59)",
+    "rgb(21, 25, 23)",
   );
   await expect(page.locator(".hero-copy")).toHaveCount(0);
   await expect(page.locator(".hero-mode")).toHaveCount(0);
@@ -41,7 +42,7 @@ test("official page uses one adaptive download button", async ({
   await expect(page.locator(".login-link")).toHaveCSS("border-radius", "999px");
   await expect(page.locator(".login-link")).toHaveCSS(
     "background-color",
-    "rgb(52, 56, 59)",
+    "rgb(21, 25, 23)",
   );
   await expect(page.locator(".small-download")).toHaveCount(0);
 
@@ -106,7 +107,7 @@ test("download dock appears only while browsing convenience cases", async ({
   await expect(dock).toHaveAttribute("aria-hidden", "false");
   await expect(dock).toHaveAttribute("data-adaptive-download", "");
   await expect(dock).toContainText("下载");
-  await expect(dock).toHaveCSS("background-color", "rgb(52, 56, 59)");
+  await expect(dock).toHaveCSS("background-color", "rgb(21, 25, 23)");
   await expect(page.locator(".site-header")).toHaveClass(/is-over-light/);
 });
 

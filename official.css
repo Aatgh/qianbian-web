@@ -7,8 +7,8 @@
   --line: rgba(21, 25, 23, 0.12);
   --brand: #a62466;
   --brand-deep: #85184f;
-  --control: #34383b;
-  --control-hover: #24282b;
+  --control: #151917;
+  --control-hover: #292e2c;
   --signal: #f2c7dc;
   --signal-ink: #6f1643;
   --font-sans: "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
@@ -235,14 +235,14 @@ a:focus-visible {
 }
 
 .download-button {
-  position: relative;
   display: flex;
   width: min(100%, 176px);
   min-height: 48px;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   margin: 0 auto;
-  padding: 0 14px;
+  padding: 0 15px;
   border-radius: 999px;
   background: var(--control);
   color: var(--white);
@@ -259,23 +259,19 @@ a:focus-visible {
   box-shadow: 0 12px 24px rgba(21, 25, 23, 0.13);
 }
 
-.download-arrow {
+.download-icon {
   display: grid;
-  position: absolute;
-  top: 50%;
-  right: 9px;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: var(--signal);
-  color: var(--signal-ink);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.download-arrow svg {
-  width: 11px;
-  height: 11px;
+.download-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
 }
 
 .download-copy {
@@ -854,6 +850,11 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+.floating-download svg {
+  width: 14px;
+  height: 14px;
+}
+
 .floating-download:hover {
   background: var(--control-hover);
 }
@@ -924,12 +925,7 @@ a:focus-visible {
   .download-button {
     width: min(100%, 176px);
     min-height: 48px;
-    padding: 0 14px;
-  }
-
-  .download-arrow {
-    width: 22px;
-    height: 22px;
+    padding: 0 15px;
   }
 
   .download-copy strong {
