@@ -26,12 +26,12 @@ test("official page uses one adaptive download button", async ({
   await expect(page.locator(".hero-logo")).toHaveCSS("border-radius", "50%");
   await expect(page.locator(".hero")).toHaveCSS(
     "background-image",
-    /linear-gradient/,
+    /rgb\(166, 36, 102\)/,
   );
   await expect(page.locator(".site-header")).toHaveCSS("position", "fixed");
   await expect(page.locator(".site-header")).toHaveCSS(
     "background-color",
-    "rgba(24, 14, 20, 0.72)",
+    "rgba(128, 128, 128, 0.12)",
   );
   await expect(page.locator(".login-link")).toHaveCSS("border-radius", "999px");
   await expect(page.locator(".small-download")).toHaveCount(0);
@@ -97,6 +97,7 @@ test("download dock appears only while browsing convenience cases", async ({
   await expect(dock).toHaveAttribute("aria-hidden", "false");
   await expect(dock).toHaveAttribute("data-adaptive-download", "");
   await expect(dock).toContainText("下载");
+  await expect(page.locator(".site-header")).toHaveClass(/is-over-light/);
 });
 
 test("download target adapts to Android and iOS", async ({ browser }) => {

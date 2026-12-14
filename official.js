@@ -236,6 +236,7 @@
 
   const cases = document.getElementById("cases");
   const floatingDownload = document.getElementById("floating-download");
+  const siteHeader = document.querySelector(".site-header");
 
   if (cases && floatingDownload) {
     let frame = 0;
@@ -257,6 +258,10 @@
       const exitLine = Math.max(120, window.innerHeight * 0.15);
       setFloatingDownloadVisible(
         bounds.top <= enterLine && bounds.bottom >= exitLine,
+      );
+      siteHeader?.classList.toggle(
+        "is-over-light",
+        window.scrollY > window.innerHeight * 0.42,
       );
       frame = 0;
     }
