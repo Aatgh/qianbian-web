@@ -29,8 +29,6 @@
       : platform === "android"
         ? "下载 Android 版"
         : "下载千变";
-  const downloadHint =
-    platform === "other" ? "用手机打开可自动匹配" : "自动匹配当前手机系统";
 
   document.querySelectorAll("[data-adaptive-download]").forEach((link) => {
     link.href = downloadUrl;
@@ -39,10 +37,6 @@
 
   document.querySelectorAll("[data-download-label]").forEach((label) => {
     label.textContent = downloadLabel;
-  });
-
-  document.querySelectorAll("[data-download-hint]").forEach((hint) => {
-    hint.textContent = downloadHint;
   });
 
   const cases = document.getElementById("cases");

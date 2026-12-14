@@ -10,14 +10,14 @@ test("official page uses one adaptive download button", async ({
 }) => {
   await page.goto(officialUrl);
 
-  await expect(page.locator("#hero-title")).toContainText("让日常办事");
+  await expect(page.locator("#hero-title")).toContainText("生活小事");
   await expect(page.locator(".download-button")).toHaveCount(1);
   await expect(page.locator("[data-adaptive-download]")).toHaveCount(2);
   await expect(page.locator(".download-button")).toContainText("下载千变");
+  await expect(page.locator(".hero-copy")).toHaveCount(0);
+  await expect(page.locator(".site-header")).toHaveCSS("position", "fixed");
+  await expect(page.locator(".login-link")).toHaveCSS("border-radius", "999px");
   await expect(page.locator(".small-download")).toHaveCount(0);
-  await expect(page.locator(".download-panel")).toContainText(
-    "用手机打开可自动匹配",
-  );
 
   expect(
     await page.evaluate(
