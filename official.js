@@ -23,20 +23,9 @@
       : platform === "android"
         ? "connectors.html?platform=android#release-list"
         : "connectors.html#release-list";
-  const downloadLabel =
-    platform === "ios"
-      ? "下载 iOS 版"
-      : platform === "android"
-        ? "下载 Android 版"
-        : "下载千变";
-
   document.querySelectorAll("[data-adaptive-download]").forEach((link) => {
     link.href = downloadUrl;
     link.dataset.platform = platform;
-  });
-
-  document.querySelectorAll("[data-download-label]").forEach((label) => {
-    label.textContent = downloadLabel;
   });
 
   const cases = document.getElementById("cases");

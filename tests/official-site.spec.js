@@ -10,11 +10,20 @@ test("official page uses one adaptive download button", async ({
 }) => {
   await page.goto(officialUrl);
 
-  await expect(page.locator("#hero-title")).toContainText("生活小事");
+  await expect(page.locator("#hero-title")).toContainText("都在千变");
+  await expect(page.locator("#hero-title")).toContainText("购物");
+  await expect(page.locator("#hero-title")).toContainText("社交");
+  await expect(page.locator("#hero-title")).toContainText("同城生活");
   await expect(page.locator(".download-button")).toHaveCount(1);
   await expect(page.locator("[data-adaptive-download]")).toHaveCount(2);
-  await expect(page.locator(".download-button")).toContainText("下载千变");
+  await expect(page.locator(".download-button")).toContainText("下载");
   await expect(page.locator(".hero-copy")).toHaveCount(0);
+  await expect(page.locator(".hero-mode")).toHaveText("A to A 应用方式");
+  await expect(page.locator(".hero-logo")).toHaveCSS("border-radius", "50%");
+  await expect(page.locator(".hero")).toHaveCSS(
+    "background-image",
+    /linear-gradient/,
+  );
   await expect(page.locator(".site-header")).toHaveCSS("position", "fixed");
   await expect(page.locator(".login-link")).toHaveCSS("border-radius", "999px");
   await expect(page.locator(".small-download")).toHaveCount(0);
@@ -56,7 +65,7 @@ test("download dock appears only while browsing convenience cases", async ({
   await expect(dock).toHaveClass(/is-visible/);
   await expect(dock).toHaveAttribute("aria-hidden", "false");
   await expect(dock).toHaveAttribute("data-adaptive-download", "");
-  await expect(dock).toContainText("下载千变");
+  await expect(dock).toContainText("下载");
 });
 
 test("download target adapts to Android and iOS", async ({ browser }) => {
@@ -65,13 +74,11 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
       platform: "android",
       userAgent:
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36",
-      label: "下载 Android 版",
     },
     {
       platform: "ios",
       userAgent:
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
-      label: "下载 iOS 版",
     },
   ];
 
@@ -89,7 +96,7 @@ test("download target adapts to Android and iOS", async ({ browser }) => {
       "href",
       `connectors.html?platform=${item.platform}#release-list`,
     );
-    await expect(download).toContainText(item.label);
+    await expect(download).toContainText("下载");
     await context.close();
   }
 });
