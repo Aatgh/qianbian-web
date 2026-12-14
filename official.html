@@ -11,7 +11,7 @@
     <title>千变手机版</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/brand/icon-180.png" />
-    <link rel="stylesheet" href="official.css?v=20261214k" />
+    <link rel="stylesheet" href="official.css?v=20261214n" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -55,33 +55,16 @@
 
             <div class="download-grid">
               <a
-                class="download-button is-android"
+                class="download-button"
                 href="connectors.html"
-                data-download-platform="android"
+                data-adaptive-download
               >
                 <span class="download-icon">
-                  <i data-lucide="smartphone" aria-hidden="true"></i>
+                  <i data-lucide="download" aria-hidden="true"></i>
                 </span>
                 <span class="download-copy">
-                  <strong>Android</strong>
-                  <small>下载安卓版</small>
-                </span>
-                <span class="download-arrow">
-                  <i data-lucide="arrow-down-to-line" aria-hidden="true"></i>
-                </span>
-              </a>
-
-              <a
-                class="download-button is-ios"
-                href="connectors.html"
-                data-download-platform="ios"
-              >
-                <span class="download-icon">
-                  <i data-lucide="apple" aria-hidden="true"></i>
-                </span>
-                <span class="download-copy">
-                  <strong>iOS</strong>
-                  <small>下载苹果版</small>
+                  <strong data-download-label>下载千变</strong>
+                  <small data-download-hint>自动匹配手机系统</small>
                 </span>
                 <span class="download-arrow">
                   <i data-lucide="arrow-down-to-line" aria-hidden="true"></i>
@@ -188,35 +171,19 @@
       </div>
     </footer>
 
-    <div
+    <a
       class="floating-download"
       id="floating-download"
+      href="connectors.html"
+      data-adaptive-download
       aria-hidden="true"
       inert
     >
-      <span class="floating-brand">
-        <img src="assets/brand/qianbian-tile.png" alt="" />
-        <strong>下载千变</strong>
-      </span>
-      <span class="floating-platforms">
-        <a
-          class="floating-platform is-android"
-          href="connectors.html"
-          data-floating-platform="android"
-        >
-          Android
-        </a>
-        <a
-          class="floating-platform is-ios"
-          href="connectors.html"
-          data-floating-platform="ios"
-        >
-          iOS
-        </a>
-      </span>
-    </div>
+      <i data-lucide="download" aria-hidden="true"></i>
+      <strong data-download-label>下载千变</strong>
+    </a>
 
     <script src="assets/lucide.min.js"></script>
-    <script src="official.js?v=20261214l"></script>
+    <script src="official.js?v=20261214n"></script>
   </body>
 </html>

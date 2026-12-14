@@ -10,6 +10,41 @@
     });
   }
 
+  const userAgent = navigator.userAgent || "";
+  const isIPadOS =
+    /Macintosh/i.test(userAgent) && Number(navigator.maxTouchPoints) > 1;
+  const isIOS =
+    isIPadOS || /iPad|iPhone|iPod/i.test(userAgent);
+  const isAndroid = /Android/i.test(userAgent);
+  const platform = isIOS ? "ios" : isAndroid ? "android" : "other";
+  const downloadUrl =
+    platform === "ios"
+      ? "connectors.html?platform=ios#release-list"
+      : platform === "android"
+        ? "connectors.html?platform=android#release-list"
+        : "connectors.html#release-list";
+  const downloadLabel =
+    platform === "ios"
+      ? "下载 iOS 版"
+      : platform === "android"
+        ? "下载 Android 版"
+        : "下载千变";
+  const downloadHint =
+    platform === "other" ? "用手机打开可自动匹配" : "自动匹配当前手机系统";
+
+  document.querySelectorAll("[data-adaptive-download]").forEach((link) => {
+    link.href = downloadUrl;
+    link.dataset.platform = platform;
+  });
+
+  document.querySelectorAll("[data-download-label]").forEach((label) => {
+    label.textContent = downloadLabel;
+  });
+
+  document.querySelectorAll("[data-download-hint]").forEach((hint) => {
+    hint.textContent = downloadHint;
+  });
+
   const cases = document.getElementById("cases");
   const floatingDownload = document.getElementById("floating-download");
 
