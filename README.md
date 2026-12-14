@@ -10,6 +10,7 @@ AIDesigner 精选分类置顶展示 Holo Foil、Silk Waves、Liquid Metal、Liqu
 
 ## 页面入口
 
+- 官网：`official.html`
 - 电脑端：`desktop.html`
 - 手机端：`index.html`
 - 设备连接下载页：`connectors.html`
@@ -22,11 +23,13 @@ python -m http.server 8080
 
 打开：
 
+- <http://127.0.0.1:8080/official.html>
 - <http://127.0.0.1:8080/desktop.html>
 - <http://127.0.0.1:8080/index.html>
 
 ## 目录
 
+- `official.html`、`official.css`、`official.js`：千变官网首页、产品演示与场景切换交互
 - `desktop.html`、`desktop.css`、`desktop-refresh.css`、`desktop-workspace.css`：电脑端界面
 - `desktop-login.css`、`desktop-login.js`：电脑端登录界面、动画和本地登录状态
 - `src/login-three-scene.js`、`assets/login-three-scene.min.js`：Three.js 登录场景源码与离线构建产物
