@@ -11,7 +11,7 @@ test("official site leads with downloads and renders mobile screenshots", async 
   await page.goto(officialUrl);
 
   await expect(page.locator("#hero-title")).toContainText("千变");
-  await expect(page.locator(".download-stage")).toBeVisible();
+  await expect(page.locator(".hero-download-grid")).toBeVisible();
   await expect(page.locator("[data-download-platform]")).toHaveCount(2);
   await expect(page.locator('[data-download-platform="windows"]')).toHaveAttribute(
     "href",
@@ -60,6 +60,21 @@ test("mobile navigation opens, closes and keeps the page within viewport", async
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(officialUrl);
+
+  const mobileDownloads = page.locator(".hero-download-button");
+  await expect(mobileDownloads).toHaveCount(2);
+  await expect(mobileDownloads.nth(0)).toBeVisible();
+  await expect(mobileDownloads.nth(1)).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const buttons = Array.from(
+        document.querySelectorAll(".hero-download-button"),
+      );
+      return buttons.every(
+        (button) => button.getBoundingClientRect().bottom <= window.innerHeight,
+      );
+    }),
+  ).toBeTruthy();
 
   const menuToggle = page.locator("#menu-toggle");
   await menuToggle.click();
