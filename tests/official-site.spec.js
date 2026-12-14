@@ -18,6 +18,7 @@ test("official page stays focused on Android and iOS downloads", async ({
   await expect(page.locator('[data-download-platform="ios"]')).toContainText(
     "iOS",
   );
+  await expect(page.locator(".small-download")).toHaveCount(0);
   await expect(page.locator(".download-stage")).toHaveCount(0);
   await expect(page.locator(".desktop-device")).toHaveCount(0);
 

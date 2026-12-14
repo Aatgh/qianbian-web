@@ -149,32 +149,6 @@ a:focus-visible {
   gap: 22px;
 }
 
-.small-download {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 15px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 650;
-  transition:
-    transform 180ms var(--ease),
-    background 180ms ease;
-}
-
-.small-download:hover {
-  transform: translateY(-1px);
-  background: var(--brand);
-}
-
-.small-download svg {
-  width: 14px;
-  height: 14px;
-}
-
 .hero {
   display: flex;
   min-height: 560px;
@@ -569,17 +543,12 @@ a:focus-visible {
   }
 
   .brand small,
-  .site-nav,
-  .login-link {
+  .site-nav {
     display: none;
   }
 
   .header-actions {
     gap: 0;
-  }
-
-  .small-download {
-    min-height: 36px;
   }
 
   .hero {
