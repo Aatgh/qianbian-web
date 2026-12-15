@@ -27,11 +27,16 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "87%",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "独立书店",
+    "杭州 · 独立出版编辑",
   );
-  await expect(page.locator("[data-profile-card]").first()).toContainText(
+  await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "为什么推荐给你",
   );
+  await expect(page.locator(".card-tags")).toHaveCount(0);
+  await expect(page.locator(".card-reason")).toHaveCount(0);
+  await expect(page.locator(".card-footer")).toHaveCount(0);
+  await expect(page.locator("[data-card-save]")).toHaveCount(0);
+  await expect(page.locator(".card-chevron")).toHaveCount(3);
 
   await page.locator('[data-profile-card="lin"]').click();
 
@@ -101,11 +106,13 @@ test("mobile menu, saved sheet and matching signal sheet work inside the phone c
 }) => {
   await page.goto(pluginUrl);
 
-  await page.locator('[data-card-save="lin"]').click();
-  await expect(page.locator('[data-card-save="lin"]')).toHaveAttribute(
+  await page.locator('[data-profile-card="lin"]').click();
+  await page.locator('[data-profile-action="save"]').click();
+  await expect(page.locator('[data-profile-action="save"]')).toHaveAttribute(
     "aria-pressed",
     "true",
   );
+  await page.locator("#back-to-chat").click();
 
   await page.locator("#open-menu").click();
   await expect(page.locator("#sheet-backdrop")).toBeVisible();

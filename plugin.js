@@ -433,50 +433,18 @@
         tabindex="0"
         aria-label="查看${profile.name}的个人资料"
       >
-        <div class="card-head">
-          <span class="card-avatar">
-            <img src="${profile.avatar}" alt="" />
-          </span>
-          <span class="card-person">
-            <strong>${profile.name}${icon("badge-check")}</strong>
-            <span>${profile.city} · ${profile.job}</span>
-          </span>
-          <span class="match-score">
-            <strong>${profile.match}%</strong>
-            <span>同频</span>
-          </span>
-        </div>
-
-        <div class="card-tags">
-          ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-        </div>
-
-        <div class="card-reason">
-          <span>为什么推荐给你</span>
-          <p>${escapeHtml(profile.reason)}</p>
-        </div>
-
-        <div class="card-footer">
-          <span class="common-count">
-            ${icon("waypoints")}
-            ${profile.common} 个共同习惯
-          </span>
-          <span class="card-actions">
-            <button
-              class="card-save${isSaved ? " is-active" : ""}"
-              type="button"
-              data-card-save="${profile.id}"
-              aria-label="${isSaved ? "取消收藏" : "收藏"}${profile.name}"
-              aria-pressed="${String(isSaved)}"
-            >
-              ${icon("bookmark")}
-            </button>
-            <span class="card-open">
-              查看资料
-              ${icon("arrow-up-right")}
-            </span>
-          </span>
-        </div>
+        <span class="card-avatar">
+          <img src="${profile.avatar}" alt="" />
+        </span>
+        <span class="card-person">
+          <strong>${profile.name}${icon("badge-check")}</strong>
+          <span>${profile.city} · ${profile.job}</span>
+        </span>
+        <span class="card-match">
+          <strong>${profile.match}%</strong>
+          <span>同频</span>
+        </span>
+        <span class="card-chevron">${icon("chevron-right")}</span>
       </article>
     `;
   }
@@ -766,17 +734,9 @@
   function updateSavedUi() {
     updateSavedCount();
 
-    chatThread.querySelectorAll("[data-card-save]").forEach((button) => {
-      const id = button.dataset.cardSave;
-      const isSaved = state.saved.has(id);
-      button.classList.toggle("is-active", isSaved);
-      button.setAttribute("aria-pressed", String(isSaved));
-      button.setAttribute(
-        "aria-label",
-        `${isSaved ? "取消收藏" : "收藏"}${profiles[id].name}`,
-      );
-      const card = button.closest("[data-profile-card]");
-      if (card) card.classList.toggle("is-saved", isSaved);
+    chatThread.querySelectorAll("[data-profile-card]").forEach((card) => {
+      const id = card.dataset.profileCard;
+      card.classList.toggle("is-saved", state.saved.has(id));
     });
 
     syncProfileSaveButtons();
@@ -1515,13 +1475,6 @@
   });
 
   chatThread.addEventListener("click", (event) => {
-    const saveButton = event.target.closest("[data-card-save]");
-    if (saveButton) {
-      event.stopPropagation();
-      toggleSaved(saveButton.dataset.cardSave);
-      return;
-    }
-
     const card = event.target.closest("[data-profile-card]");
     if (card) openProfile(card.dataset.profileCard);
   });

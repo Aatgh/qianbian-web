@@ -532,8 +532,10 @@ textarea,
 .profile-card {
   display: grid;
   min-width: 0;
-  gap: 9px;
-  padding: 12px;
+  grid-template-columns: 46px minmax(0, 1fr) auto 15px;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 12px;
   border: 1px solid var(--phone-line);
   border-radius: 8px;
   background: var(--phone-surface);
@@ -554,16 +556,8 @@ textarea,
 .profile-card.is-saved {
   border-color: rgba(166, 36, 102, 0.24);
   background:
-    linear-gradient(135deg, rgba(245, 223, 235, 0.55), transparent 46%),
+    linear-gradient(135deg, rgba(245, 223, 235, 0.4), transparent 38%),
     var(--phone-surface);
-}
-
-.card-head {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
 }
 
 .card-avatar {
@@ -624,136 +618,38 @@ textarea,
   white-space: nowrap;
 }
 
-.match-score {
+.card-match {
   display: grid;
   justify-items: end;
   gap: 1px;
 }
 
-.match-score strong {
+.card-match strong {
   color: var(--sage-deep);
-  font-size: 16px;
-  font-weight: 760;
+  font-size: 15px;
+  font-weight: 720;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.match-score span {
+.card-match span {
   color: var(--phone-muted);
   font-size: 7.5px;
   font-weight: 620;
 }
 
-.card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.card-tags span {
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  padding: 0 7px;
-  border-radius: 5px;
-  background: var(--phone-soft);
-  color: var(--phone-ink-soft);
-  font-size: 8.5px;
-  font-weight: 590;
-}
-
-.card-reason {
+.card-chevron {
   display: grid;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--phone-line);
-}
-
-.card-reason span {
-  color: var(--accent);
-  font-size: 8px;
-  font-weight: 680;
-}
-
-.card-reason p {
-  margin: 0;
-  color: var(--phone-ink-soft);
-  font-size: 10.5px;
-  line-height: 1.6;
-}
-
-.card-footer {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.common-count {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  color: var(--phone-muted);
-  font-size: 8.5px;
-  white-space: nowrap;
-}
-
-.common-count svg {
-  width: 12px;
-  height: 12px;
-  color: var(--sage);
-}
-
-.card-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.card-save {
-  display: grid;
-  width: 29px;
-  height: 29px;
+  width: 15px;
+  height: 15px;
   place-items: center;
-  padding: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--phone-muted);
+  color: rgba(107, 119, 114, 0.7);
 }
 
-.card-save:hover,
-.card-save.is-active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.card-save.is-active svg {
-  fill: currentColor;
-}
-
-.card-save svg {
-  width: 13px;
-  height: 13px;
-}
-
-.card-open {
-  display: inline-flex;
-  height: 30px;
-  align-items: center;
-  gap: 4px;
-  padding: 0 9px;
-  border-radius: 7px;
-  background: var(--phone-ink);
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 660;
-}
-
-.card-open svg {
-  width: 11px;
-  height: 11px;
+.card-chevron svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
 }
 
 .typing-row {
