@@ -12,6 +12,7 @@
       handle: "@zhixia",
       avatar: "assets/plugin/avatar-lin.svg",
       age: 28,
+      gender: "女",
       city: "杭州",
       district: "西湖区",
       job: "独立出版编辑",
@@ -123,6 +124,7 @@
       handle: "@yuan_zhou",
       avatar: "assets/plugin/avatar-zhou.svg",
       age: 30,
+      gender: "男",
       city: "杭州",
       district: "滨江区",
       job: "产品设计师",
@@ -234,6 +236,7 @@
       handle: "@chencheng",
       avatar: "assets/plugin/avatar-chen.svg",
       age: 27,
+      gender: "女",
       city: "杭州",
       district: "拱墅区",
       job: "策展助理",
@@ -440,7 +443,7 @@
         </span>
         <span class="card-person">
           <strong>${profile.name}${icon("badge-check")}</strong>
-          <span>${profile.city} · ${profile.job}</span>
+          <span>${profile.age} 岁 · ${profile.gender} · ${profile.tags[0]} / ${profile.tags[1]}</span>
         </span>
         <span class="card-match">
           <strong>${profile.match}%</strong>

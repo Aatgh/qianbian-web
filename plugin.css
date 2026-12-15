@@ -541,10 +541,10 @@ textarea,
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: 46px minmax(0, 1fr) auto 15px;
-  gap: 10px;
+  grid-template-columns: 44px minmax(0, 1fr) auto 13px;
+  gap: 8px;
   align-items: center;
-  padding: 11px 12px;
+  padding: 11px 10px;
   border: 1px solid var(--phone-line);
   border-radius: 7px;
   background: var(--phone-surface);
@@ -590,8 +590,8 @@ textarea,
 
 .card-avatar {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
 }
 
 .card-avatar img {
@@ -640,7 +640,7 @@ textarea,
 .card-person span {
   overflow: hidden;
   color: var(--phone-muted);
-  font-size: 9.5px;
+  font-size: 8.8px;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -668,15 +668,15 @@ textarea,
 
 .card-chevron {
   display: grid;
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   place-items: center;
   color: rgba(107, 119, 114, 0.7);
 }
 
 .card-chevron svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   stroke-width: 1.8;
 }
 
