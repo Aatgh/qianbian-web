@@ -1,0 +1,1477 @@
+(function () {
+  "use strict";
+
+  const profileOrder = ["lin", "zhou", "chen"];
+  const weekDays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+  const weekLevels = ["较少", "偶尔", "经常", "高频"];
+
+  const profiles = {
+    lin: {
+      id: "lin",
+      name: "林知夏",
+      handle: "@zhixia",
+      avatar: "assets/plugin/avatar-lin.svg",
+      age: 28,
+      city: "杭州",
+      district: "西湖区",
+      job: "独立出版编辑",
+      company: "纸间工作室",
+      match: 87,
+      common: 4,
+      totalInfo: 25,
+      complete: 92,
+      updated: "14:28",
+      status: "2 小时前活跃",
+      tags: ["独立书店", "浅烘手冲", "城市散步"],
+      bio: "把周末过成一间慢慢营业的小书店。喜欢浅烘手冲、独立杂志，也爱沿着运河没有目的地走。",
+      reason: "你们都收藏了单向空间，也都喜欢在周末上午逛书店。",
+      matchPoints: [
+        {
+          icon: "book-open",
+          title: "阅读口味",
+          text: "都收藏了 4 家独立书店，重合地点包括单向空间和晓风书屋。",
+        },
+        {
+          icon: "coffee",
+          title: "咖啡习惯",
+          text: "偏爱浅烘水洗和手冲，通常会在周末上午到店坐一会儿。",
+        },
+        {
+          icon: "footprints",
+          title: "生活节奏",
+          text: "周六上午更活跃，喜欢 5-8 公里、不赶时间的城市散步。",
+        },
+      ],
+      habitBars: [
+        { label: "阅读与书店", value: 92, note: "每周 3 次" },
+        { label: "手冲咖啡", value: 86, note: "浅烘 / 水洗" },
+        { label: "城市散步", value: 78, note: "5-8 km" },
+        { label: "安静社交", value: 74, note: "2-4 人" },
+      ],
+      week: [
+        { label: "上午", cells: [0, 0, 1, 0, 0, 3, 2] },
+        { label: "下午", cells: [1, 2, 1, 2, 2, 2, 1] },
+        { label: "晚上", cells: [1, 0, 2, 1, 1, 1, 0] },
+      ],
+      peaks: ["0-5", "0-6"],
+      lifestyle: [
+        { icon: "coffee", title: "咖啡", text: "浅烘手冲、少糖，偶尔会配一只刚出炉的可颂。" },
+        { icon: "book-open", title: "阅读", text: "独立杂志、城市观察和非虚构，习惯在书页里夹票根。" },
+        { icon: "bike", title: "运动", text: "滨江骑行和周末徒步，不追求配速，更在意沿途。" },
+        { icon: "utensils", title: "饮食", text: "口味清淡，喜欢日式定食、手作面包和小馆子。" },
+        { icon: "plane", title: "旅行", text: "2-4 天慢旅行，优先坐火车，行程通常只排一半。" },
+        { icon: "house", title: "居住", text: "杭州西湖区，偏好安静街区，步行范围内有书店。" },
+      ],
+      timeline: [
+        {
+          date: "2023 - 至今",
+          role: "独立出版编辑",
+          place: "纸间工作室",
+          note: "负责城市观察与生活方式方向的选题、编辑和线下小展。",
+        },
+        {
+          date: "2020 - 2023",
+          role: "内容策划",
+          place: "小岛文化",
+          note: "策划书店联合活动与独立刊物，平均每月做一场小型分享。",
+        },
+        {
+          date: "2016 - 2020",
+          role: "编辑出版学",
+          place: "浙江传媒学院",
+          note: "在校期间参与校园独立杂志，做过一年书店志愿者。",
+        },
+      ],
+      interests: [
+        { icon: "book-open", title: "最近在读", text: "《看不见的城市》《重走》《东京八平米》" },
+        { icon: "headphones", title: "常听音乐", text: "城市民谣、氛围音乐、轻爵士" },
+        { icon: "podcast", title: "订阅播客", text: "随机波动、跳岛FM、忽左忽右" },
+        { icon: "film", title: "偏爱的电影", text: "小津安二郎、是枝裕和、慢节奏公路片" },
+      ],
+      moments: [
+        {
+          date: "昨天 21:40",
+          text: "在晓风书屋听完一场关于城市散步的分享，记下了三条运河支线。",
+          tag: "散步",
+        },
+        {
+          date: "12 月 10 日",
+          text: "新到一支埃塞俄比亚水洗，浅烘后像柑橘皮，适合周末上午慢慢喝。",
+          tag: "手冲",
+        },
+        {
+          date: "12 月 6 日",
+          text: "本周读完《看不见的城市》，重读依然会在同一页停下来。",
+          tag: "阅读",
+        },
+      ],
+      boundaries: [
+        ["认识方式", "先聊共同兴趣，不接受直接语音"],
+        ["社交能量", "小范围、安静场合，2-4 人更自在"],
+        ["回复节奏", "通常 1-2 天内回复，晚间更活跃"],
+        ["不想聊", "临时改计划、连续追问定位"],
+      ],
+      sources: [
+        { label: "本人填写", count: "16 项", note: "基础资料、生活方式与边界" },
+        { label: "习惯摘要", count: "6 项", note: "近 30 天公开行为" },
+        { label: "近期动态", count: "3 项", note: "主动公开内容" },
+      ],
+    },
+    zhou: {
+      id: "zhou",
+      name: "周予安",
+      handle: "@yuan_zhou",
+      avatar: "assets/plugin/avatar-zhou.svg",
+      age: 30,
+      city: "杭州",
+      district: "滨江区",
+      job: "产品设计师",
+      company: "栖木设计",
+      match: 82,
+      common: 3,
+      totalInfo: 25,
+      complete: 90,
+      updated: "13:52",
+      status: "1 小时前活跃",
+      tags: ["独立杂志", "滨江骑行", "胶片摄影"],
+      bio: "白天做产品，周末把相机挂在车把上。喜欢沿江骑到没去过的地方，再找一家小馆把胶卷看完。",
+      reason: "你们都习惯在周末上午出门，用步行或骑行认识一座城市。",
+      matchPoints: [
+        {
+          icon: "bike",
+          title: "城市探索",
+          text: "都喜欢把周末上午留给没有明确终点的骑行和步行路线。",
+        },
+        {
+          icon: "camera",
+          title: "记录习惯",
+          text: "会用胶片或文字留下沿途细节，而不是只去热门打卡点。",
+        },
+        {
+          icon: "book-open",
+          title: "内容口味",
+          text: "都关注独立杂志、城市文化和慢节奏的非虚构内容。",
+        },
+      ],
+      habitBars: [
+        { label: "滨江骑行", value: 90, note: "每周 2-3 次" },
+        { label: "胶片摄影", value: 84, note: "每月 2 卷" },
+        { label: "独立杂志", value: 79, note: "固定订阅" },
+        { label: "探索新店", value: 71, note: "优先步行可达" },
+      ],
+      week: [
+        { label: "上午", cells: [0, 0, 0, 1, 0, 3, 3] },
+        { label: "下午", cells: [1, 1, 2, 1, 2, 2, 2] },
+        { label: "晚上", cells: [1, 2, 1, 2, 1, 1, 0] },
+      ],
+      peaks: ["0-5", "0-6", "1-6"],
+      lifestyle: [
+        { icon: "coffee", title: "咖啡", text: "手冲和冷萃都喝，偏爱中浅烘，不太加糖。" },
+        { icon: "book-open", title: "阅读", text: "独立杂志、设计方法和城市文化，常做边读边记。" },
+        { icon: "bike", title: "运动", text: "每周骑行 40-60 公里，偶尔夜跑，不追配速。" },
+        { icon: "utensils", title: "饮食", text: "简餐、面包店和小面馆，愿意为一家店多走两站。" },
+        { icon: "plane", title: "旅行", text: "轻装 2-3 天，优先带相机和一双好走的鞋。" },
+        { icon: "house", title: "居住", text: "杭州滨江区，生活半径基本沿着钱塘江展开。" },
+      ],
+      timeline: [
+        {
+          date: "2022 - 至今",
+          role: "产品设计师",
+          place: "栖木设计",
+          note: "负责城市生活类产品体验与线下服务设计，关注真实使用场景。",
+        },
+        {
+          date: "2019 - 2022",
+          role: "交互设计师",
+          place: "云帆科技",
+          note: "参与工具类产品从 0 到 1 的体验设计，也做过骑行社区项目。",
+        },
+        {
+          date: "2015 - 2019",
+          role: "工业设计",
+          place: "中国美术学院",
+          note: "做过城市公共设施课题，毕业设计是一套沿江骑行导视。",
+        },
+      ],
+      interests: [
+        { icon: "camera", title: "摄影", text: "街头、江岸、日常静物，常用 35mm 和 50mm" },
+        { icon: "book-open", title: "常翻杂志", text: "设计、建筑、城市漫游与独立出版" },
+        { icon: "podcast", title: "通勤播客", text: "设计考古、商业访谈、城市观察" },
+        { icon: "music", title: "骑行歌单", text: "合成器流行、后摇、轻电子" },
+      ],
+      moments: [
+        {
+          date: "昨天 18:20",
+          text: "从复兴大桥一路骑到闻涛路，太阳落下去之前刚好用完最后一格胶卷。",
+          tag: "骑行",
+        },
+        {
+          date: "12 月 11 日",
+          text: "把今年拍到的江边椅子整理成一组小样，想做成一本很薄的册子。",
+          tag: "胶片",
+        },
+        {
+          date: "12 月 7 日",
+          text: "新一期独立杂志到了，里面有一篇关于社区小店的采访很有意思。",
+          tag: "杂志",
+        },
+      ],
+      boundaries: [
+        ["认识方式", "先聊共同路线或相机，再约线下"],
+        ["社交能量", "一对一或 3 人以内，不偏好大型聚会"],
+        ["回复节奏", "工作日晚上更常回复"],
+        ["不想聊", "临时改计划、不断追问工作收入"],
+      ],
+      sources: [
+        { label: "本人填写", count: "15 项", note: "基础资料、生活方式与边界" },
+        { label: "习惯摘要", count: "7 项", note: "近 30 天公开行为" },
+        { label: "近期动态", count: "3 项", note: "主动公开内容" },
+      ],
+    },
+    chen: {
+      id: "chen",
+      name: "陈澄",
+      handle: "@chencheng",
+      avatar: "assets/plugin/avatar-chen.svg",
+      age: 27,
+      city: "杭州",
+      district: "拱墅区",
+      job: "策展助理",
+      company: "大运河美术馆",
+      match: 76,
+      common: 3,
+      totalInfo: 24,
+      complete: 88,
+      updated: "12:36",
+      status: "今天活跃",
+      tags: ["黑胶唱片", "旧书市集", "手作面包"],
+      bio: "在美术馆和旧货市场之间来回穿梭，喜欢把别人不要的旧物重新讲成一个故事。",
+      reason: "你们都偏爱小型线下活动，也会为一家旧书店专程绕路。",
+      matchPoints: [
+        {
+          icon: "disc-3",
+          title: "周末去处",
+          text: "都更容易被旧书市集、小型展览和独立唱片店吸引。",
+        },
+        {
+          icon: "croissant",
+          title: "收集习惯",
+          text: "会为有故事的旧物留位置，也喜欢把日常过得有一点仪式感。",
+        },
+        {
+          icon: "footprints",
+          title: "相处方式",
+          text: "偏好边逛边聊的慢社交，不需要一直寻找话题。",
+        },
+      ],
+      habitBars: [
+        { label: "旧物与黑胶", value: 88, note: "每周逛 1-2 次" },
+        { label: "手作面包", value: 82, note: "周末常去" },
+        { label: "慢社交", value: 81, note: "1-3 人" },
+        { label: "小型展览", value: 77, note: "每月 3 场" },
+      ],
+      week: [
+        { label: "上午", cells: [0, 0, 0, 0, 1, 2, 3] },
+        { label: "下午", cells: [1, 1, 2, 1, 2, 3, 2] },
+        { label: "晚上", cells: [2, 1, 1, 2, 1, 1, 1] },
+      ],
+      peaks: ["0-6", "1-5", "1-6"],
+      lifestyle: [
+        { icon: "coffee", title: "咖啡", text: "黑咖配手作面包，偶尔会为季节限定再去一次。" },
+        { icon: "book-open", title: "阅读", text: "旧书、艺术史和策展笔记，喜欢在页边写小字。" },
+        { icon: "footprints", title: "运动", text: "以散步为主，偶尔攀岩，更享受不赶时间的移动。" },
+        { icon: "utensils", title: "饮食", text: "面包、日式定食和当季蔬果，不追求重口味。" },
+        { icon: "plane", title: "旅行", text: "常为一个展览或旧货市场出发，行程围绕目的地展开。" },
+        { icon: "house", title: "居住", text: "杭州拱墅区，喜欢运河边有旧建筑和早市的街区。" },
+      ],
+      timeline: [
+        {
+          date: "2024 - 至今",
+          role: "策展助理",
+          place: "大运河美术馆",
+          note: "协助公共教育项目与小型主题展，关注艺术如何进入日常。",
+        },
+        {
+          date: "2021 - 2024",
+          role: "内容运营",
+          place: "微光文化",
+          note: "运营城市文化账号，采访独立店主和社区行动者。",
+        },
+        {
+          date: "2017 - 2021",
+          role: "艺术管理",
+          place: "中国美术学院",
+          note: "参与校园旧物交换和社区展览，做过旧书市集志愿者。",
+        },
+      ],
+      interests: [
+        { icon: "disc-3", title: "黑胶收藏", text: "爵士、巴西音乐、八九十年代华语" },
+        { icon: "book-open", title: "常逛旧书", text: "艺术史、展览图录、旧旅行手册" },
+        { icon: "croissant", title: "面包地图", text: "酸种、恰巴塔和季节果酱" },
+        { icon: "film", title: "偏爱的电影", text: "瓦尔达、动画长片、展览纪录片" },
+      ],
+      moments: [
+        {
+          date: "今天 10:10",
+          text: "在运河边淘到一本 1987 年的展览图录，扉页有上一任读者留下的日期。",
+          tag: "旧书",
+        },
+        {
+          date: "12 月 9 日",
+          text: "试了一家新的酸种面包店，外壳很脆，适合配浅烘黑咖。",
+          tag: "面包",
+        },
+        {
+          date: "12 月 5 日",
+          text: "把最近收的三张爵士唱片整理成歌单，周末准备循环播放。",
+          tag: "黑胶",
+        },
+      ],
+      boundaries: [
+        ["认识方式", "先聊最近看的展或淘到的旧物"],
+        ["社交能量", "一对一或 3 人以内，边逛边聊更自在"],
+        ["回复节奏", "白天工作间隙偶尔回复"],
+        ["不想聊", "临时取消、过度打听私人生活"],
+      ],
+      sources: [
+        { label: "本人填写", count: "15 项", note: "基础资料、生活方式与边界" },
+        { label: "习惯摘要", count: "6 项", note: "近 30 天公开行为" },
+        { label: "近期动态", count: "3 项", note: "主动公开内容" },
+      ],
+    },
+  };
+
+  const state = {
+    currentProfileId: "lin",
+    saved: new Set(),
+    currentRecommendations: profileOrder.slice(),
+    lastUserQuery: "",
+    toastTimer: 0,
+    dialogReturnFocus: null,
+  };
+
+  const chatView = document.getElementById("chat-view");
+  const profileView = document.getElementById("profile-view");
+  const chatThread = document.getElementById("chat-thread");
+  const chatScroll = document.getElementById("chat-scroll");
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+  const composerCount = document.getElementById("composer-count");
+  const profileContent = document.getElementById("profile-content");
+  const profileScroll = document.getElementById("profile-scroll");
+  const profileCrumbName = document.getElementById("profile-crumb-name");
+  const profileSaveTop = document.getElementById("profile-save-top");
+  const savedCount = document.getElementById("saved-count");
+  const toast = document.getElementById("toast");
+  const demoDialog = document.getElementById("demo-dialog");
+  const demoDialogClose = document.getElementById("demo-dialog-close");
+  const contextDemoButton = document.getElementById("context-demo-button");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function refreshIcons(root) {
+    if (!window.lucide || typeof window.lucide.createIcons !== "function") {
+      return;
+    }
+
+    if (root && root !== document) {
+      window.lucide.createIcons({
+        root,
+        attrs: {
+          "aria-hidden": "true",
+          focusable: "false",
+        },
+      });
+      return;
+    }
+
+    window.lucide.createIcons({
+      attrs: {
+        "aria-hidden": "true",
+        focusable: "false",
+      },
+    });
+  }
+
+  function icon(name, className) {
+    const classAttribute = className ? ` class="${className}"` : "";
+    return `<i data-lucide="${name}"${classAttribute} aria-hidden="true"></i>`;
+  }
+
+  function showToast(message) {
+    window.clearTimeout(state.toastTimer);
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    state.toastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  function scrollThreadToBottom(behavior) {
+    window.requestAnimationFrame(() => {
+      chatScroll.scrollTo({
+        top: chatScroll.scrollHeight,
+        behavior: behavior || "smooth",
+      });
+    });
+  }
+
+  function setActiveRail(action) {
+    document.querySelectorAll("[data-rail-action]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.railAction === action);
+    });
+  }
+
+  function setView(view) {
+    const isProfile = view === "profile";
+    chatView.hidden = isProfile;
+    profileView.hidden = !isProfile;
+    chatView.classList.toggle("is-active", !isProfile);
+    profileView.classList.toggle("is-active", isProfile);
+  }
+
+  function updateSavedCount() {
+    const count = state.saved.size;
+    savedCount.textContent = String(count);
+    savedCount.hidden = count === 0;
+  }
+
+  function profileCardMarkup(profile) {
+    const isSaved = state.saved.has(profile.id);
+    return `
+      <article
+        class="profile-card${isSaved ? " is-saved" : ""}"
+        data-profile-card="${profile.id}"
+        role="button"
+        tabindex="0"
+        aria-label="查看${profile.name}的个人资料"
+      >
+        <div class="card-head">
+          <span class="card-avatar">
+            <img src="${profile.avatar}" alt="" />
+          </span>
+          <span class="card-person">
+            <strong>${profile.name}${icon("badge-check")}</strong>
+            <span>${profile.city} · ${profile.job}</span>
+          </span>
+          <span class="match-pill">
+            <strong>${profile.match}%</strong>
+            <span>同频</span>
+          </span>
+        </div>
+
+        <div class="card-tags">
+          ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
+        </div>
+
+        <div class="card-reason">
+          <span>为什么推荐给你</span>
+          <p>${escapeHtml(profile.reason)}</p>
+        </div>
+
+        <div class="card-footer">
+          <span class="common-count">
+            ${icon("waypoints")}
+            ${profile.common} 个共同习惯
+          </span>
+          <span class="card-actions">
+            <button
+              class="card-action${isSaved ? " is-active" : ""}"
+              type="button"
+              data-card-save="${profile.id}"
+              aria-label="${isSaved ? "取消收藏" : "收藏"}${profile.name}"
+              aria-pressed="${String(isSaved)}"
+            >
+              ${icon("bookmark")}
+            </button>
+            <span class="card-open">
+              查看资料
+              ${icon("arrow-up-right")}
+            </span>
+          </span>
+        </div>
+      </article>
+    `;
+  }
+
+  function recommendationMarkup(options) {
+    const cards = options.ids
+      .map((id) => profiles[id])
+      .filter(Boolean)
+      .map(profileCardMarkup)
+      .join("");
+
+    return `
+      <article class="message-row is-assistant" data-recommendation-message>
+        <div class="message-avatar">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
+        </div>
+        <div class="message-body">
+          <div class="message-meta">
+            <strong>千变</strong>
+            <time>刚刚</time>
+          </div>
+          ${options.copy ? `<p class="assistant-copy">${escapeHtml(options.copy)}</p>` : ""}
+          <div class="insight-strip">
+            <div class="insight-strip-head">
+              <strong>${icon("sparkles")}${escapeHtml(options.insightTitle || "这次重点参考")}</strong>
+              <span>${options.insightChips.length} 个习惯线索</span>
+            </div>
+            <div class="insight-chips">
+              ${options.insightChips
+                .map(
+                  (chip) =>
+                    `<span class="insight-chip">${icon(chip.icon)}${escapeHtml(chip.label)}</span>`,
+                )
+                .join("")}
+            </div>
+          </div>
+          <section class="recommendation-block" aria-label="推荐人物">
+            <div class="recommendation-head">
+              <div>
+                <h2>${escapeHtml(options.title || "更可能聊得来的人")}</h2>
+                <p>${escapeHtml(options.subtitle || "卡片按习惯重合度排序，点开即可查看完整资料。")}</p>
+              </div>
+              <span class="recommendation-count"><i></i>${options.ids.length} 位候选</span>
+            </div>
+            <div class="profile-card-grid">${cards}</div>
+          </section>
+        </div>
+      </article>
+    `;
+  }
+
+  function simpleAssistantMarkup(copy) {
+    return `
+      <article class="message-row is-assistant">
+        <div class="message-avatar">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
+        </div>
+        <div class="message-body">
+          <div class="message-meta">
+            <strong>千变</strong>
+            <time>14:26</time>
+          </div>
+          <p class="assistant-copy">${escapeHtml(copy)}</p>
+        </div>
+      </article>
+    `;
+  }
+
+  function userMessageMarkup(text) {
+    return `
+      <article class="message-row is-user">
+        <div class="user-bubble">${escapeHtml(text)}</div>
+      </article>
+    `;
+  }
+
+  function typingMarkup() {
+    return `
+      <article class="message-row is-assistant" data-typing-row>
+        <div class="message-avatar">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
+        </div>
+        <div class="message-body">
+          <div class="message-meta">
+            <strong>千变</strong>
+            <time>正在整理</time>
+          </div>
+          <span class="typing-row" aria-label="正在整理匹配">
+            <i></i><i></i><i></i>
+          </span>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderInitialChat() {
+    const intro =
+      "下午好。我留意到你最近常把周末留给独立书店和浅烘手冲，所以从同频的人里挑了几位。资料都经过本人授权，你可以先看看，再决定要不要认识。";
+    const ask = "想认识一位周末也爱逛书店的人。最好是杭州同城，聊天不要太有压力。";
+
+    chatThread.innerHTML = `
+      <div class="day-divider"><span>今天 14:26</span></div>
+      ${simpleAssistantMarkup(intro)}
+      ${userMessageMarkup(ask)}
+      ${recommendationMarkup({
+        copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。下面这 3 位和你的习惯轨迹最接近。",
+        insightTitle: "这次重点参考",
+        insightChips: [
+          { icon: "map-pin", label: "杭州同城" },
+          { icon: "book-open", label: "独立书店" },
+          { icon: "coffee", label: "浅烘手冲" },
+          { icon: "footprints", label: "周末上午" },
+        ],
+        title: "更可能聊得来的人",
+        subtitle: "卡片按习惯重合度排序，点开即可查看完整资料。",
+        ids: profileOrder,
+      })}
+    `;
+
+    refreshIcons(chatThread);
+  }
+
+  function classifyQuery(query) {
+    if (/骑行|运动|户外|摄影|相机|胶片/.test(query)) {
+      return {
+        ids: ["zhou", "lin"],
+        reply:
+          "我把“户外行动和记录习惯”放进了优先条件。周予安和林知夏都习惯在周末上午出门，只是一个更偏骑行，一个更偏步行。",
+        insightChips: [
+          { icon: "bike", label: "周末骑行" },
+          { icon: "camera", label: "胶片记录" },
+          { icon: "map-pin", label: "杭州同城" },
+        ],
+        title: "更贴近这次表达的人",
+        subtitle: "共同兴趣已加权，资料完整度都在 88% 以上。",
+      };
+    }
+
+    if (/旧书|唱片|黑胶|面包|市集|展览/.test(query)) {
+      return {
+        ids: ["chen", "lin"],
+        reply:
+          "明白，你更在意有故事的小店和旧物。陈澄和林知夏都会为一家书店或市集专程绕路，相处节奏也偏慢。",
+        insightChips: [
+          { icon: "disc-3", label: "旧物与黑胶" },
+          { icon: "book-open", label: "旧书市集" },
+          { icon: "croissant", label: "手作面包" },
+        ],
+        title: "更贴近这次表达的人",
+        subtitle: "两位都更偏好小型线下活动，第一次见面压力会更低。",
+      };
+    }
+
+    if (/手冲|咖啡|拿铁|饮品/.test(query)) {
+      return {
+        ids: ["lin", "chen"],
+        reply:
+          "我把“手冲咖啡”放进了优先条件。林知夏和陈澄都把它当成日常习惯，不过一个偏爱浅烘水洗，一个更喜欢配手作面包。",
+        insightChips: [
+          { icon: "coffee", label: "手冲咖啡" },
+          { icon: "book-open", label: "独立书店" },
+          { icon: "footprints", label: "周末上午" },
+        ],
+        title: "更贴近这次表达的人",
+        subtitle: "已保留同城条件，并降低了热闹型社交偏好的权重。",
+      };
+    }
+
+    if (/安静|慢|独处|阅读|书店|压力/.test(query)) {
+      return {
+        ids: ["lin", "chen"],
+        reply:
+          "我把“安静一点”理解为更偏好小范围、低打扰的相处方式。先从这两位开始，她们都更习惯边逛边聊，不需要一直找话题。",
+        insightChips: [
+          { icon: "book-open", label: "安静阅读" },
+          { icon: "users-round", label: "1-3 人社交" },
+          { icon: "footprints", label: "慢节奏相处" },
+        ],
+        title: "更贴近这次表达的人",
+        subtitle: "根据你这次补充的社交能量，重新调整了推荐顺序。",
+      };
+    }
+
+    return {
+      ids: profileOrder.slice(),
+      reply:
+        "收到。我会把这句话作为临时偏好，和已有的阅读、咖啡、周末节奏一起加权。当前这 3 位仍然是最接近的结果。",
+      insightChips: [
+        { icon: "sparkles", label: "临时偏好已加入" },
+        { icon: "map-pin", label: "杭州同城" },
+        { icon: "waypoints", label: "习惯重合" },
+      ],
+      title: "更新后的候选",
+      subtitle: "如果还想收窄范围，可以继续告诉千变你更在意什么。",
+    };
+  }
+
+  function appendUserMessage(text) {
+    chatThread.insertAdjacentHTML("beforeend", userMessageMarkup(text));
+    scrollThreadToBottom();
+  }
+
+  function sendMessage(rawText) {
+    const text = String(rawText || "").trim();
+    if (!text) {
+      chatInput.focus();
+      return;
+    }
+
+    state.lastUserQuery = text;
+    appendUserMessage(text);
+
+    chatInput.value = "";
+    resizeComposer();
+
+    chatThread.insertAdjacentHTML("beforeend", typingMarkup());
+    scrollThreadToBottom();
+
+    window.setTimeout(() => {
+      const typingRow = chatThread.querySelector("[data-typing-row]");
+      if (typingRow) typingRow.remove();
+
+      const result = classifyQuery(text);
+      state.currentRecommendations = result.ids.slice();
+      chatThread.insertAdjacentHTML(
+        "beforeend",
+        recommendationMarkup({
+          copy: result.reply,
+          insightTitle: "这次重点参考",
+          insightChips: result.insightChips,
+          title: result.title,
+          subtitle: result.subtitle,
+          ids: result.ids,
+        }),
+      );
+      refreshIcons(chatThread);
+      scrollThreadToBottom();
+    }, 720);
+  }
+
+  function rotateRecommendations() {
+    const current = state.currentRecommendations.slice();
+    if (current.length <= 1) {
+      showToast("当前条件下只有这一位最贴近，继续补充偏好可以扩大范围");
+      return;
+    }
+
+    const rotated = current.slice(1).concat(current.slice(0, 1));
+    state.currentRecommendations = rotated;
+    chatThread.insertAdjacentHTML(
+      "beforeend",
+      recommendationMarkup({
+        copy: "我换了个顺序，把最近更活跃、资料更新更及时的人放到了前面。",
+        insightTitle: "重新排序依据",
+        insightChips: [
+          { icon: "clock", label: "最近活跃" },
+          { icon: "badge-check", label: "资料完整" },
+          { icon: "refresh-cw", label: "刚刚刷新" },
+        ],
+        title: "换一批看看",
+        subtitle: "候选范围不变，只调整了展示顺序。",
+        ids: rotated,
+      }),
+    );
+    refreshIcons(chatThread);
+    scrollThreadToBottom();
+    showToast("已按最近活跃重新排序");
+  }
+
+  function showSavedRecommendations() {
+    if (state.saved.size === 0) {
+      showToast("还没有收藏的人物卡片，点卡片右下角的书签即可收藏");
+      return;
+    }
+
+    showChat({ updateHash: true, railAction: "saved" });
+    const ids = profileOrder.filter((id) => state.saved.has(id));
+    state.currentRecommendations = ids.slice();
+    chatThread.insertAdjacentHTML(
+      "beforeend",
+      recommendationMarkup({
+        copy: "这是你之前收藏的人物。我保留了完整资料入口，也把最近更新的内容排在前面。",
+        insightTitle: "收藏视图",
+        insightChips: [
+          { icon: "bookmark", label: `${ids.length} 位已收藏` },
+          { icon: "lock-keyhole", label: "仅你可见" },
+        ],
+        title: "你收藏的人",
+        subtitle: "点击卡片可以继续查看完整资料。",
+        ids,
+      }),
+    );
+    refreshIcons(chatThread);
+    scrollThreadToBottom();
+    setActiveRail("saved");
+  }
+
+  function updateSavedUi() {
+    updateSavedCount();
+
+    chatThread.querySelectorAll("[data-card-save]").forEach((button) => {
+      const id = button.dataset.cardSave;
+      const isSaved = state.saved.has(id);
+      button.classList.toggle("is-active", isSaved);
+      button.setAttribute("aria-pressed", String(isSaved));
+      button.setAttribute(
+        "aria-label",
+        `${isSaved ? "取消收藏" : "收藏"}${profiles[id].name}`,
+      );
+      const card = button.closest("[data-profile-card]");
+      if (card) card.classList.toggle("is-saved", isSaved);
+    });
+
+    syncProfileSaveButtons();
+  }
+
+  function toggleSaved(profileId) {
+    const profile = profiles[profileId];
+    if (!profile) return;
+
+    if (state.saved.has(profileId)) {
+      state.saved.delete(profileId);
+      showToast(`已取消收藏 ${profile.name}`);
+    } else {
+      state.saved.add(profileId);
+      showToast(`已收藏 ${profile.name}，可在左侧书签中再次查看`);
+    }
+
+    updateSavedUi();
+  }
+
+  function syncProfileSaveButtons() {
+    const profileId = state.currentProfileId;
+    const isSaved = state.saved.has(profileId);
+
+    if (profileSaveTop) {
+      profileSaveTop.classList.toggle("is-active", isSaved);
+      profileSaveTop.setAttribute("aria-pressed", String(isSaved));
+      profileSaveTop.setAttribute(
+        "aria-label",
+        isSaved ? "取消收藏这份资料" : "收藏这份资料",
+      );
+    }
+
+    profileContent.querySelectorAll('[data-profile-action="save"]').forEach((button) => {
+      button.classList.toggle("is-active", isSaved);
+      button.setAttribute("aria-pressed", String(isSaved));
+      const label = button.querySelector("span");
+      if (label) label.textContent = isSaved ? "已收藏" : "收藏资料";
+    });
+  }
+
+  function habitBoardMarkup(profile) {
+    const bars = profile.habitBars
+      .map(
+        (bar) => `
+          <div class="habit-bar">
+            <div class="habit-bar-head">
+              <strong>${escapeHtml(bar.label)}</strong>
+              <span>${escapeHtml(bar.note)}</span>
+            </div>
+            <div class="habit-track" aria-label="${escapeHtml(bar.label)} ${bar.value}%">
+              <i style="--habit-value:${bar.value}%"></i>
+            </div>
+          </div>
+        `,
+      )
+      .join("");
+
+    const weekCells = [];
+    weekCells.push(`<span></span>`);
+    weekDays.forEach((day) => weekCells.push(`<span class="week-day">${day}</span>`));
+
+    profile.week.forEach((row, rowIndex) => {
+      weekCells.push(`<span class="week-label">${escapeHtml(row.label)}</span>`);
+      row.cells.forEach((level, columnIndex) => {
+        const isPeak = profile.peaks.includes(`${rowIndex}-${columnIndex}`);
+        const accessibleLabel = `${weekDays[columnIndex]}${row.label}，${weekLevels[level]}`;
+        weekCells.push(
+          `<span class="week-cell${isPeak ? " is-peak" : ""}" data-level="${level}" title="${accessibleLabel}" aria-label="${accessibleLabel}"></span>`,
+        );
+      });
+    });
+
+    return `
+      <div class="habit-board">
+        <div>
+          <div class="board-title">
+            <strong>习惯强度</strong>
+            <span>近 30 天</span>
+          </div>
+          <div class="habit-bars">${bars}</div>
+        </div>
+        <div>
+          <div class="board-title">
+            <strong>一周节奏</strong>
+            <span>颜色越深越活跃</span>
+          </div>
+          <div class="week-scroller">
+            <div class="week-grid">${weekCells.join("")}</div>
+          </div>
+          <div class="week-legend">
+            <span>较少</span>
+            <span class="week-legend-scale"><i></i><i></i><i></i><i></i></span>
+            <span>高频</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function matchPointsMarkup(profile) {
+    return profile.matchPoints
+      .map(
+        (point) => `
+          <div class="match-point">
+            <span class="match-point-icon">${icon(point.icon)}</span>
+            <strong>${escapeHtml(point.title)}</strong>
+            <p>${escapeHtml(point.text)}</p>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function lifestyleMarkup(profile) {
+    return profile.lifestyle
+      .map(
+        (item) => `
+          <div class="lifestyle-item">
+            <span class="lifestyle-icon">${icon(item.icon)}</span>
+            <div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <p>${escapeHtml(item.text)}</p>
+            </div>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function timelineMarkup(profile) {
+    return profile.timeline
+      .map(
+        (item) => `
+          <div class="timeline-item">
+            <span class="timeline-date">${escapeHtml(item.date)}</span>
+            <div class="timeline-copy">
+              <strong>${escapeHtml(item.role)}</strong>
+              <span>${escapeHtml(item.place)}</span>
+              <p>${escapeHtml(item.note)}</p>
+            </div>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function interestsMarkup(profile) {
+    return profile.interests
+      .map(
+        (item) => `
+          <div class="interest-item">
+            <span>${icon(item.icon)}</span>
+            <strong>${escapeHtml(item.title)}</strong>
+            <p>${escapeHtml(item.text)}</p>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function momentsMarkup(profile) {
+    return profile.moments
+      .map(
+        (moment) => `
+          <div class="moment-row">
+            <span class="moment-date">${escapeHtml(moment.date)}</span>
+            <div class="moment-copy">
+              <p>${escapeHtml(moment.text)}</p>
+            </div>
+            <span class="moment-tag">${escapeHtml(moment.tag)}</span>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function boundariesMarkup(profile) {
+    return profile.boundaries
+      .map(
+        ([label, value]) => `
+          <div class="side-row">
+            <span>${escapeHtml(label)}</span>
+            <strong>${escapeHtml(value)}</strong>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function sourcesMarkup(profile) {
+    return profile.sources
+      .map(
+        (source) => `
+          <div class="source-item">
+            <span>
+              <strong>${escapeHtml(source.label)}</strong>
+              <small>${escapeHtml(source.note)}</small>
+            </span>
+            <b>${escapeHtml(source.count)}</b>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
+  function renderProfile(profile) {
+    const isSaved = state.saved.has(profile.id);
+    const tocItems = [
+      { id: "profile-match", icon: "waypoints", label: "同频依据" },
+      { id: "profile-habits", icon: "layout-grid", label: "习惯图谱" },
+      { id: "profile-life", icon: "coffee", label: "生活方式" },
+      { id: "profile-experience", icon: "briefcase-business", label: "经历" },
+      { id: "profile-interests", icon: "heart", label: "兴趣坐标" },
+      { id: "profile-moments", icon: "history", label: "最近动态" },
+    ];
+
+    profileCrumbName.textContent = profile.name;
+    profileContent.innerHTML = `
+      <article class="profile-page" data-profile-id="${profile.id}">
+        <header class="profile-hero">
+          <div class="profile-hero-inner">
+            <div class="hero-person">
+              <div class="hero-portrait">
+                <img src="${profile.avatar}" alt="${profile.name}头像" />
+                <span class="hero-presence" title="${escapeHtml(profile.status)}"></span>
+              </div>
+              <div class="hero-identity">
+                <div class="identity-kicker">
+                  <span>${icon("badge-check")}资料已核验</span>
+                  <span>${icon("refresh-cw")}综合资料 · ${profile.updated} 更新</span>
+                </div>
+                <h1>${profile.name}${icon("badge-check")}</h1>
+                <p class="hero-handle">${escapeHtml(profile.handle)} · ${profile.city}${profile.district} · ${profile.age} 岁 · ${escapeHtml(profile.job)}</p>
+                <p class="hero-bio">${escapeHtml(profile.bio)}</p>
+                <div class="hero-tags">
+                  ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button class="button-primary" type="button" data-profile-action="greet">
+                ${icon("message-circle")}
+                <span>向 TA 打个招呼</span>
+              </button>
+              <button
+                class="button-secondary${isSaved ? " is-active" : ""}"
+                type="button"
+                data-profile-action="save"
+                aria-pressed="${String(isSaved)}"
+              >
+                ${icon("bookmark")}
+                <span>${isSaved ? "已收藏" : "收藏资料"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-metrics" aria-label="资料摘要">
+            <div class="hero-metric">
+              <strong>${profile.match}%</strong>
+              <span>与你同频</span>
+            </div>
+            <div class="hero-metric">
+              <strong>${profile.common} 个</strong>
+              <span>共同习惯</span>
+            </div>
+            <div class="hero-metric">
+              <strong>${profile.totalInfo} 项</strong>
+              <span>已授权资料</span>
+            </div>
+            <div class="hero-metric">
+              <strong>${profile.updated}</strong>
+              <span>最近同步</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="profile-toc-wrap">
+          <nav class="profile-toc" aria-label="资料章节">
+            ${tocItems
+              .map(
+                (item, index) => `
+                  <button
+                    type="button"
+                    class="${index === 0 ? "is-active" : ""}"
+                    data-toc-section="${item.id}"
+                  >
+                    ${icon(item.icon)}
+                    ${item.label}
+                  </button>
+                `,
+              )
+              .join("")}
+          </nav>
+        </div>
+
+        <div class="profile-body">
+          <div class="profile-main">
+            <section class="profile-section" id="profile-match" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">为什么推荐给你</span>
+                  <h2>你们为什么会同频</h2>
+                </div>
+                <p>不是只看标签相似，而是比较了时间节奏、重复行为和相处方式。</p>
+              </div>
+              <div class="match-points">${matchPointsMarkup(profile)}</div>
+            </section>
+
+            <section class="profile-section" id="profile-habits" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">行为摘要</span>
+                  <h2>习惯图谱</h2>
+                </div>
+                <p>来自近 30 天主动公开的行为摘要，不包含私密对话和精确位置。</p>
+              </div>
+              ${habitBoardMarkup(profile)}
+            </section>
+
+            <section class="profile-section" id="profile-life" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">日常偏好</span>
+                  <h2>生活方式</h2>
+                </div>
+                <p>由本人选择公开，资料变化后会自动同步到这里。</p>
+              </div>
+              <div class="lifestyle-grid">${lifestyleMarkup(profile)}</div>
+            </section>
+
+            <section class="profile-section" id="profile-experience" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">公开履历</span>
+                  <h2>经历</h2>
+                </div>
+                <p>只展示与当前社交场景相关的公开经历。</p>
+              </div>
+              <div class="timeline">${timelineMarkup(profile)}</div>
+            </section>
+
+            <section class="profile-section" id="profile-interests" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">兴趣内容</span>
+                  <h2>兴趣坐标</h2>
+                </div>
+                <p>更容易打开话题的内容，也可以作为第一次见面的轻量选择。</p>
+              </div>
+              <div class="interest-grid">${interestsMarkup(profile)}</div>
+            </section>
+
+            <section class="profile-section" id="profile-moments" data-profile-section>
+              <div class="section-title-row">
+                <div>
+                  <span class="eyebrow">最近公开</span>
+                  <h2>最近动态</h2>
+                </div>
+                <p>本人主动发布的近况，默认在 30 天后自动归档。</p>
+              </div>
+              <div class="moment-list">${momentsMarkup(profile)}</div>
+            </section>
+          </div>
+
+          <aside class="profile-side" aria-label="相处边界与资料说明">
+            <section class="side-block">
+              <h3>相处边界</h3>
+              ${boundariesMarkup(profile)}
+            </section>
+
+            <section class="side-block">
+              <h3>资料完整度</h3>
+              <div class="completion-head">
+                <strong>${profile.complete}%</strong>
+                <span>${profile.totalInfo} 项信息已整合</span>
+              </div>
+              <div class="completion-track">
+                <i style="--complete-value:${profile.complete}%"></i>
+              </div>
+              <div class="source-list">${sourcesMarkup(profile)}</div>
+              <div class="side-privacy">
+                ${icon("shield-check")}
+                <p>所有信息由本人授权展示。精确位置、联系方式和未公开资料不会出现在这里。</p>
+              </div>
+            </section>
+
+            <div class="side-cta">
+              <span>先看看共同点，再决定怎么开口。</span>
+              <strong>让千变帮你写一段不冒昧的开场。</strong>
+              <button type="button" data-profile-action="greet">
+                ${icon("sparkles")}
+                回到对话并生成开场
+              </button>
+            </div>
+          </aside>
+        </div>
+      </article>
+    `;
+
+    refreshIcons(profileContent);
+    syncProfileSaveButtons();
+  }
+
+  function openProfile(profileId, options) {
+    const profile = profiles[profileId] || profiles.lin;
+    const settings = options || {};
+    state.currentProfileId = profile.id;
+    renderProfile(profile);
+    setView("profile");
+    setActiveRail("profiles");
+    profileScroll.scrollTop = 0;
+    document.title = `${profile.name} · 同频 · 千变`;
+
+    if (!settings.fromHistory) {
+      const hash = `#profile/${profile.id}`;
+      if (window.location.hash !== hash) {
+        window.history.pushState({}, "", hash);
+      }
+    }
+  }
+
+  function showChat(options) {
+    const settings = options || {};
+    setView("chat");
+    setActiveRail(settings.railAction || "chat");
+    document.title = "千变 · 同频功能插件";
+
+    if (settings.updateHash !== false && window.location.hash !== "#chat") {
+      window.history.pushState({}, "", "#chat");
+    }
+
+    if (settings.focusComposer) {
+      window.setTimeout(() => chatInput.focus(), 80);
+    }
+  }
+
+  function greetCurrentProfile() {
+    const profile = profiles[state.currentProfileId];
+    if (!profile) return;
+
+    showChat({ updateHash: true, railAction: "chat" });
+    chatInput.value = `你好，看到你也喜欢${profile.tags[0]}，想和你聊聊最近常去的地方。`;
+    resizeComposer();
+    window.setTimeout(() => {
+      chatInput.focus();
+      chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length);
+    }, 100);
+    scrollThreadToBottom();
+    showToast("已为你写好一段开场，可以继续修改后再发送");
+  }
+
+  function resizeComposer() {
+    chatInput.style.height = "auto";
+    chatInput.style.height = `${Math.min(chatInput.scrollHeight, 112)}px`;
+    composerCount.textContent = `${chatInput.value.length} / 240`;
+  }
+
+  function updateTocActive(sectionId) {
+    profileContent.querySelectorAll("[data-toc-section]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.tocSection === sectionId);
+    });
+  }
+
+  function scrollToProfileSection(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    const scrollTop =
+      target.getBoundingClientRect().top -
+      profileScroll.getBoundingClientRect().top +
+      profileScroll.scrollTop -
+      46;
+
+    profileScroll.scrollTo({
+      top: Math.max(0, scrollTop),
+      behavior: "smooth",
+    });
+    updateTocActive(sectionId);
+  }
+
+  let profileScrollFrame = 0;
+
+  function updateTocFromScroll() {
+    const sections = Array.from(
+      profileContent.querySelectorAll("[data-profile-section]"),
+    );
+    if (sections.length === 0) return;
+
+    const marker = profileScroll.getBoundingClientRect().top + 95;
+    let active = sections[0].id;
+
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top <= marker) {
+        active = section.id;
+      }
+    });
+
+    updateTocActive(active);
+    profileScrollFrame = 0;
+  }
+
+  function syncRouteFromLocation() {
+    const hash = window.location.hash;
+    if (hash.startsWith("#profile/")) {
+      const profileId = hash.replace("#profile/", "");
+      openProfile(profiles[profileId] ? profileId : "lin", { fromHistory: true });
+      return;
+    }
+
+    showChat({ updateHash: false, railAction: "chat" });
+  }
+
+  function openDemoDialog() {
+    state.dialogReturnFocus = document.activeElement;
+    demoDialog.hidden = false;
+    window.setTimeout(() => demoDialogClose.focus(), 30);
+  }
+
+  function closeDemoDialog() {
+    demoDialog.hidden = true;
+    if (state.dialogReturnFocus && typeof state.dialogReturnFocus.focus === "function") {
+      state.dialogReturnFocus.focus();
+    }
+  }
+
+  chatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendMessage(chatInput.value);
+  });
+
+  chatInput.addEventListener("input", resizeComposer);
+
+  chatInput.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.isComposing &&
+      event.keyCode !== 229
+    ) {
+      event.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+
+  document.querySelectorAll("[data-prompt]").forEach((button) => {
+    button.addEventListener("click", () => {
+      sendMessage(button.dataset.prompt);
+    });
+  });
+
+  document.getElementById("attach-button").addEventListener("click", () => {
+    chatInput.focus();
+    showToast("直接补充你的偏好即可，例如“希望对方也喜欢手冲”");
+  });
+
+  document
+    .getElementById("refresh-recommendations")
+    .addEventListener("click", rotateRecommendations);
+
+  document.querySelectorAll("[data-rail-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const action = button.dataset.railAction;
+      if (action === "chat") {
+        showChat({ updateHash: true, railAction: "chat" });
+        return;
+      }
+      if (action === "profiles") {
+        openProfile(state.currentProfileId || "lin");
+        return;
+      }
+      if (action === "saved") {
+        showSavedRecommendations();
+        return;
+      }
+      showToast("演示界面：资料权限、偏好与推送范围由本人授权");
+    });
+  });
+
+  chatThread.addEventListener("click", (event) => {
+    const saveButton = event.target.closest("[data-card-save]");
+    if (saveButton) {
+      event.stopPropagation();
+      toggleSaved(saveButton.dataset.cardSave);
+      return;
+    }
+
+    const card = event.target.closest("[data-profile-card]");
+    if (card) {
+      openProfile(card.dataset.profileCard);
+    }
+  });
+
+  chatThread.addEventListener("keydown", (event) => {
+    if (!["Enter", " "].includes(event.key)) return;
+    const card = event.target.closest("[data-profile-card]");
+    if (!card || event.target.closest("button")) return;
+
+    event.preventDefault();
+    openProfile(card.dataset.profileCard);
+  });
+
+  document.getElementById("back-to-chat").addEventListener("click", () => {
+    showChat({ updateHash: true, railAction: "chat" });
+  });
+
+  profileSaveTop.addEventListener("click", () => {
+    toggleSaved(state.currentProfileId);
+  });
+
+  document.getElementById("profile-share").addEventListener("click", () => {
+    showToast("演示模式：资料分享链接已准备好，仅可分享本人授权展示的内容");
+  });
+
+  profileContent.addEventListener("click", (event) => {
+    const actionButton = event.target.closest("[data-profile-action]");
+    if (actionButton) {
+      const action = actionButton.dataset.profileAction;
+      if (action === "greet") {
+        greetCurrentProfile();
+      } else if (action === "save") {
+        toggleSaved(state.currentProfileId);
+      }
+      return;
+    }
+
+    const tocButton = event.target.closest("[data-toc-section]");
+    if (tocButton) {
+      scrollToProfileSection(tocButton.dataset.tocSection);
+    }
+  });
+
+  profileScroll.addEventListener(
+    "scroll",
+    () => {
+      if (profileScrollFrame) return;
+      profileScrollFrame = window.requestAnimationFrame(updateTocFromScroll);
+    },
+    { passive: true },
+  );
+
+  contextDemoButton.addEventListener("click", openDemoDialog);
+  demoDialogClose.addEventListener("click", closeDemoDialog);
+
+  demoDialog.addEventListener("click", (event) => {
+    if (event.target === demoDialog) closeDemoDialog();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !demoDialog.hidden) {
+      closeDemoDialog();
+    }
+  });
+
+  window.addEventListener("popstate", syncRouteFromLocation);
+
+  renderInitialChat();
+  updateSavedCount();
+  resizeComposer();
+  refreshIcons(document);
+
+  if (!window.location.hash) {
+    window.history.replaceState({}, "", "#chat");
+  }
+  syncRouteFromLocation();
+})();

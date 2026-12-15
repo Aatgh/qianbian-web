@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+  <title id="title">陈澄头像</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1e5cc"/>
+      <stop offset="1" stop-color="#d9bd8b"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b96b2c"/>
+      <stop offset="1" stop-color="#7a3f1f"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <circle cx="120" cy="120" r="112"/>
+    </clipPath>
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="url(#bg)"/>
+  <g clip-path="url(#frame)">
+    <path d="M20 228c12-57 47-85 100-85s88 28 100 85z" fill="url(#top)"/>
+    <path d="M82 130c2 38 18 61 38 61s36-23 38-61z" fill="#f0c3a4"/>
+    <path d="M65 112c-5-17-6-33-1-48 5-17 17-31 35-39 9-16 35-17 45 1 15 5 26 15 33 29 8 16 8 36 2 57-5-21-12-36-23-47-10 4-18 3-25-3-12 8-25 12-39 12-6 10-12 23-17 38-3-12-6-18-10 0z" fill="#3b2b29"/>
+    <circle cx="69" cy="90" r="22" fill="#3b2b29"/>
+    <circle cx="91" cy="63" r="24" fill="#3b2b29"/>
+    <circle cx="124" cy="54" r="25" fill="#3b2b29"/>
+    <circle cx="157" cy="65" r="24" fill="#3b2b29"/>
+    <circle cx="176" cy="94" r="21" fill="#3b2b29"/>
+    <path d="M90 120c7-4 15-4 22 0" fill="none" stroke="#65453e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M128 120c7-4 15-4 22 0" fill="none" stroke="#65453e" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="102" cy="129" r="3.2" fill="#2d2325"/>
+    <circle cx="138" cy="129" r="3.2" fill="#2d2325"/>
+    <path d="M113 147c5 4 10 4 15 0" fill="none" stroke="#b36568" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M99 161c13 10 29 10 42 0" fill="none" stroke="#8e4c54" stroke-width="3.8" stroke-linecap="round"/>
+    <ellipse cx="89" cy="146" rx="9" ry="5" fill="#e39291" opacity=".34"/>
+    <ellipse cx="151" cy="146" rx="9" ry="5" fill="#e39291" opacity=".34"/>
+    <path d="M88 182l32 20 32-20 15 31-47 27-47-27z" fill="#f6e5c8" opacity=".9"/>
+    <circle cx="185" cy="59" r="23" fill="none" stroke="#f8edd6" stroke-width="3" opacity=".65"/>
+    <circle cx="53" cy="58" r="14" fill="none" stroke="#f8edd6" stroke-width="3" opacity=".55"/>
+  </g>
+</svg>
