@@ -20,10 +20,11 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
 
   await expect(page.locator("#chat-view")).toBeVisible();
   await expect(page.locator("[data-profile-card]")).toHaveCount(3);
-  const initialCardMessages = page
-    .locator(".assistant-message")
-    .filter({ has: page.locator("[data-profile-card]") });
+  const initialCardMessages = page.locator(".wechat-card-message");
   await expect(initialCardMessages).toHaveCount(3);
+  await expect(initialCardMessages.locator(".wechat-sender-avatar")).toHaveCount(
+    3,
+  );
   expect(
     await initialCardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
@@ -47,6 +48,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("[data-card-save]")).toHaveCount(0);
   await expect(page.locator(".card-chevron")).toHaveCount(3);
   await expect(page.locator(".recommendation-block")).toHaveCount(0);
+  await expect(page.locator(".single-recommendation")).toHaveCount(0);
 
   await page.locator('[data-profile-card="lin"]').click();
 
@@ -90,9 +92,7 @@ test("conversation prompts update recommendations and greeting returns a mobile 
   await page.goto(pluginUrl);
 
   await page.locator("[data-prompt]").nth(2).click();
-  const cardMessages = page
-    .locator(".assistant-message")
-    .filter({ has: page.locator("[data-profile-card]") });
+  const cardMessages = page.locator(".wechat-card-message");
   await expect(cardMessages).toHaveCount(5);
   expect(
     await cardMessages.evaluateAll((messages) =>

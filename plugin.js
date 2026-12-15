@@ -426,11 +426,10 @@
   function profileCardMarkup(profile) {
     const isSaved = state.saved.has(profile.id);
     return `
-      <article
+      <button
         class="profile-card${isSaved ? " is-saved" : ""}"
+        type="button"
         data-profile-card="${profile.id}"
-        role="button"
-        tabindex="0"
         aria-label="查看${profile.name}的个人资料"
       >
         <span class="card-avatar">
@@ -445,6 +444,17 @@
           <span>同频</span>
         </span>
         <span class="card-chevron">${icon("chevron-right")}</span>
+      </button>
+    `;
+  }
+
+  function wechatCardMessageMarkup(profile) {
+    return `
+      <article class="wechat-card-message">
+        <span class="wechat-sender-avatar">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
+        </span>
+        ${profileCardMarkup(profile)}
       </article>
     `;
   }
@@ -475,15 +485,7 @@
     const cardMessages = options.ids
       .map((id) => profiles[id])
       .filter(Boolean)
-      .map((profile) =>
-        assistantMessageMarkup(
-          `<div class="single-recommendation">${profileCardMarkup(profile)}</div>`,
-          {
-            icon: "users-round",
-            time: options.time || "刚刚",
-          },
-        ),
-      )
+      .map(wechatCardMessageMarkup)
       .join("");
 
     return `${introMessage}${cardMessages}`;
