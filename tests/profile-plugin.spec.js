@@ -19,17 +19,19 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-side")).toHaveCount(0);
 
   await expect(page.locator("#chat-view")).toBeVisible();
-  await expect(page.locator("[data-profile-card]")).toHaveCount(3);
+  await expect(page.locator("[data-profile-card]")).toHaveCount(1);
   const initialCardMessages = page.locator(".wechat-card-message");
-  await expect(initialCardMessages).toHaveCount(3);
+  await expect(initialCardMessages).toHaveCount(1);
   await expect(initialCardMessages.locator(".wechat-sender-avatar")).toHaveCount(
-    3,
+    1,
   );
   expect(
     await initialCardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
     ),
-  ).toEqual([1, 1, 1]);
+  ).toEqual([1]);
+  await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
+  await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(0);
   await expect(page.locator("[data-profile-card]").first()).toContainText(
     "林知夏",
   );
@@ -46,9 +48,12 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".card-reason")).toHaveCount(0);
   await expect(page.locator(".card-footer")).toHaveCount(0);
   await expect(page.locator("[data-card-save]")).toHaveCount(0);
-  await expect(page.locator(".card-chevron")).toHaveCount(3);
+  await expect(page.locator(".card-chevron")).toHaveCount(1);
   await expect(page.locator(".recommendation-block")).toHaveCount(0);
   await expect(page.locator(".single-recommendation")).toHaveCount(0);
+  await expect(
+    page.locator("[data-next-recommendation]:visible"),
+  ).toHaveCount(1);
 
   await page.locator('[data-profile-card="lin"]').click();
 
@@ -93,19 +98,19 @@ test("conversation prompts update recommendations and greeting returns a mobile 
 
   await page.locator("[data-prompt]").nth(2).click();
   const cardMessages = page.locator(".wechat-card-message");
-  await expect(cardMessages).toHaveCount(5);
+  await expect(cardMessages).toHaveCount(2);
   expect(
     await cardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
     ),
-  ).toEqual([1, 1, 1, 1, 1]);
+  ).toEqual([1, 1]);
 
   const latestSignalMessage = page
     .locator(".assistant-message")
     .filter({ has: page.locator(".signal-chip") })
     .last();
   await expect(latestSignalMessage.locator(".signal-chip")).toHaveCount(3);
-  await expect(latestSignalMessage).toContainText("慢节奏相处");
+  await expect(latestSignalMessage).toContainText("旧物与黑胶");
 
   const chenMessage = cardMessages.last();
   await expect(chenMessage.locator('[data-profile-card="chen"]')).toHaveCount(1);
@@ -120,6 +125,41 @@ test("conversation prompts update recommendations and greeting returns a mobile 
     "你好，看到你也喜欢黑胶唱片，想和你聊聊最近常去的地方。",
   );
   await expect(page.locator("#chat-input")).toBeFocused();
+});
+
+test("rejecting one card pushes only the next single card", async ({ page }) => {
+  await page.goto(pluginUrl);
+
+  await expect(page.locator(".wechat-card-message")).toHaveCount(1);
+  await expect(page.locator(".wechat-card-message")).toContainText("林知夏");
+  await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
+
+  await page.locator("[data-next-recommendation]:visible").click();
+  await expect(page.locator(".wechat-card-message")).toHaveCount(2);
+  await expect(page.locator(".wechat-card-message").last()).toContainText(
+    "周予安",
+  );
+  await expect(
+    page.locator(".wechat-card-message").last().locator("[data-profile-card]"),
+  ).toHaveCount(1);
+  await expect(page.locator(".user-bubble").last()).toContainText(
+    "不太合适，换一个",
+  );
+  await expect(
+    page.locator("[data-next-recommendation]:visible"),
+  ).toHaveCount(1);
+
+  await page.locator("[data-next-recommendation]:visible").click();
+  await expect(page.locator(".wechat-card-message")).toHaveCount(3);
+  await expect(page.locator(".wechat-card-message").last()).toContainText(
+    "陈澄",
+  );
+  await expect(
+    page.locator(".wechat-card-message").last().locator("[data-profile-card]"),
+  ).toHaveCount(1);
+  await expect(page.locator('[data-profile-card="lin"]')).toHaveCount(1);
+  await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(1);
+  await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(1);
 });
 
 test("mobile menu, saved sheet and matching signal sheet work inside the phone canvas", async ({
@@ -181,7 +221,7 @@ test("mobile entry fills the viewport without horizontal overflow", async ({
   expect(metrics.phone.y).toBe(0);
   expect(metrics.phone.width).toBe(390);
   expect(metrics.phone.height).toBe(844);
-  expect(metrics.cards).toBe(3);
+  expect(metrics.cards).toBe(1);
 
   await page.locator('[data-profile-card="lin"]').click();
 

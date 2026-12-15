@@ -345,6 +345,9 @@
     currentProfileId: "lin",
     saved: new Set(),
     currentRecommendations: profileOrder.slice(),
+    recommendationIndex: 0,
+    isPushing: false,
+    pushTimer: 0,
     toastTimer: 0,
     sheetReturnFocus: null,
   };
@@ -454,12 +457,18 @@
         <span class="wechat-sender-avatar">
           <img src="assets/brand/qianbian-tile.png" alt="" />
         </span>
-        ${profileCardMarkup(profile)}
+        <div class="wechat-card-content">
+          ${profileCardMarkup(profile)}
+          <button class="next-card-action" type="button" data-next-recommendation>
+            ${icon("refresh-cw")}
+            不满意，换一个
+          </button>
+        </div>
       </article>
     `;
   }
 
-  function recommendationSequenceMarkup(options) {
+  function recommendationPushMarkup(options) {
     const chips = options.insightChips || [];
     const introBody = `
       ${options.copy ? `<div class="assistant-copy"><p>${escapeHtml(options.copy)}</p></div>` : ""}
@@ -482,13 +491,10 @@
         ? assistantMessageMarkup(introBody, { time: options.time || "刚刚" })
         : "";
 
-    const cardMessages = options.ids
-      .map((id) => profiles[id])
-      .filter(Boolean)
-      .map(wechatCardMessageMarkup)
-      .join("");
+    const firstProfile = profiles[options.ids[0]];
+    const firstCard = firstProfile ? wechatCardMessageMarkup(firstProfile) : "";
 
-    return `${introMessage}${cardMessages}`;
+    return `${introMessage}${firstCard}`;
   }
 
   function assistantMessageMarkup(body, options) {
@@ -543,8 +549,8 @@
         { time: "14:26" },
       )}
       ${userMessageMarkup(ask, "14:28")}
-      ${recommendationSequenceMarkup({
-        copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。下面这 3 位和你的习惯轨迹最接近。",
+      ${recommendationPushMarkup({
+        copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。先从和你的习惯轨迹最接近的一位开始，不满意可以继续换。",
         insightTitle: "这次重点参考",
         insightChips: [
           { icon: "map-pin", label: "杭州同城" },
@@ -558,6 +564,7 @@
     `;
 
     refreshIcons();
+    syncNextActions();
   }
 
   function classifyQuery(query) {
@@ -576,7 +583,7 @@
       };
     }
 
-    if (/旧书|唱片|黑胶|面包|市集|展览/.test(query)) {
+    if (/旧书|书店|唱片|黑胶|面包|市集|展览/.test(query)) {
       return {
         ids: ["chen", "lin"],
         reply:
@@ -606,7 +613,7 @@
       };
     }
 
-    if (/安静|慢|独处|阅读|书店|压力/.test(query)) {
+    if (/安静|慢|独处|阅读|压力/.test(query)) {
       return {
         ids: ["lin", "chen"],
         reply:
@@ -640,6 +647,24 @@
     chatInput.style.height = `${Math.min(chatInput.scrollHeight, 88)}px`;
   }
 
+  function lockNextActions() {
+    chatThread.querySelectorAll("[data-next-recommendation]").forEach((button) => {
+      button.hidden = true;
+      button.disabled = true;
+    });
+  }
+
+  function syncNextActions() {
+    const buttons = Array.from(
+      chatThread.querySelectorAll("[data-next-recommendation]"),
+    );
+    buttons.forEach((button, index) => {
+      const isLatest = index === buttons.length - 1;
+      button.hidden = !isLatest;
+      button.disabled = !isLatest || state.isPushing;
+    });
+  }
+
   function sendMessage(rawText) {
     const text = String(rawText || "").trim();
     if (!text) {
@@ -647,6 +672,10 @@
       return;
     }
 
+    window.clearTimeout(state.pushTimer);
+    state.isPushing = false;
+    chatThread.querySelectorAll("[data-typing-row]").forEach((row) => row.remove());
+    lockNextActions();
     chatThread.insertAdjacentHTML("beforeend", userMessageMarkup(text));
     chatInput.value = "";
     resizeComposer();
@@ -655,49 +684,81 @@
     scrollThreadToBottom();
 
     window.setTimeout(() => {
-      const typingRow = chatThread.querySelector("[data-typing-row]");
-      if (typingRow) typingRow.remove();
+      chatThread
+        .querySelectorAll("[data-typing-row]")
+        .forEach((row) => row.remove());
 
       const result = classifyQuery(text);
       state.currentRecommendations = result.ids.slice();
+      state.recommendationIndex = 0;
       chatThread.insertAdjacentHTML(
         "beforeend",
-        recommendationSequenceMarkup({
+        recommendationPushMarkup({
           copy: result.reply,
           insightTitle: "这次重点参考",
           insightChips: result.insightChips,
           ids: result.ids,
         }),
       );
+      state.isPushing = false;
+      syncNextActions();
       refreshIcons();
       scrollThreadToBottom();
     }, 680);
   }
 
-  function rotateRecommendations() {
-    const current = state.currentRecommendations.slice();
-    if (current.length <= 1) {
+  function pushNextRecommendation(triggerText) {
+    if (state.isPushing) return;
+
+    const queue = state.currentRecommendations.length
+      ? state.currentRecommendations
+      : profileOrder;
+
+    if (queue.length <= 1) {
       showToast("当前条件下只有这一位最贴近，继续补充偏好可以扩大范围");
       return;
     }
 
-    const rotated = current.slice(1).concat(current.slice(0, 1));
-    state.currentRecommendations = rotated;
+    state.isPushing = true;
+    lockNextActions();
     chatThread.insertAdjacentHTML(
       "beforeend",
-      recommendationSequenceMarkup({
-        copy: "我换了个顺序，把最近更活跃、资料更新更及时的人放到了前面。",
-        insightTitle: "重新排序依据",
-        insightChips: [
-          { icon: "clock", label: "最近活跃" },
-          { icon: "badge-check", label: "资料完整" },
-        ],
-        ids: rotated,
-      }),
+      userMessageMarkup(triggerText || "不太合适，换一个"),
     );
+    chatThread.insertAdjacentHTML("beforeend", typingMarkup());
     refreshIcons();
     scrollThreadToBottom();
-    showToast("已按最近活跃重新排序");
+
+    state.pushTimer = window.setTimeout(() => {
+      const typingRow = chatThread.querySelector("[data-typing-row]");
+      if (typingRow) typingRow.remove();
+
+      let nextIndex = state.recommendationIndex + 1;
+      let wrapped = false;
+      if (nextIndex >= queue.length) {
+        nextIndex = 0;
+        wrapped = true;
+      }
+
+      state.recommendationIndex = nextIndex;
+      const profile = profiles[queue[nextIndex]];
+      if (profile) {
+        chatThread.insertAdjacentHTML("beforeend", wechatCardMessageMarkup(profile));
+      }
+
+      state.isPushing = false;
+      syncNextActions();
+      refreshIcons();
+      scrollThreadToBottom();
+
+      if (wrapped) {
+        showToast("这一轮已经看完，重新推荐最贴近的一位");
+      }
+    }, 560);
+  }
+
+  function rotateRecommendations() {
+    pushNextRecommendation("换个顺序看看");
   }
 
   function showSavedRecommendations() {
@@ -711,9 +772,11 @@
 
     const ids = profileOrder.filter((id) => state.saved.has(id));
     state.currentRecommendations = ids.slice();
+    state.recommendationIndex = 0;
+    lockNextActions();
     chatThread.insertAdjacentHTML(
       "beforeend",
-      recommendationSequenceMarkup({
+      recommendationPushMarkup({
         copy: "这是你之前收藏的人物。我保留了完整资料入口，也把最近更新的内容排在前面。",
         insightTitle: "收藏视图",
         insightChips: [
@@ -723,6 +786,8 @@
         ids,
       }),
     );
+    state.isPushing = false;
+    syncNextActions();
     refreshIcons();
     scrollThreadToBottom();
   }
@@ -1471,6 +1536,12 @@
   });
 
   chatThread.addEventListener("click", (event) => {
+    const nextButton = event.target.closest("[data-next-recommendation]");
+    if (nextButton) {
+      pushNextRecommendation("不太合适，换一个");
+      return;
+    }
+
     const card = event.target.closest("[data-profile-card]");
     if (card) openProfile(card.dataset.profileCard);
   });

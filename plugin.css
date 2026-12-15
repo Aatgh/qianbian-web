@@ -506,6 +506,36 @@ textarea,
   object-fit: cover;
 }
 
+.wechat-card-content {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.next-card-action {
+  display: inline-flex;
+  width: max-content;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  background: transparent;
+  color: var(--phone-muted);
+  font-size: 8.5px;
+  font-weight: 580;
+  transition: color 180ms ease;
+}
+
+.next-card-action:hover {
+  color: var(--accent);
+}
+
+.next-card-action svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.9;
+}
+
 .profile-card {
   position: relative;
   display: grid;
@@ -552,6 +582,10 @@ textarea,
   background:
     linear-gradient(135deg, rgba(245, 223, 235, 0.4), transparent 38%),
     var(--phone-surface);
+}
+
+.profile-card.is-saved::before {
+  border-color: rgba(166, 36, 102, 0.24);
 }
 
 .card-avatar {
