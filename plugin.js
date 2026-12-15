@@ -449,34 +449,44 @@
     `;
   }
 
-  function recommendationBodyMarkup(options) {
-    const cards = options.ids
+  function recommendationSequenceMarkup(options) {
+    const chips = options.insightChips || [];
+    const introBody = `
+      ${options.copy ? `<div class="assistant-copy"><p>${escapeHtml(options.copy)}</p></div>` : ""}
+      ${
+        chips.length
+          ? `<div class="signal-chips" aria-label="${escapeHtml(options.insightTitle || "匹配依据")}">
+              ${chips
+                .map(
+                  (chip) =>
+                    `<span class="signal-chip">${icon(chip.icon)}${escapeHtml(chip.label)}</span>`,
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+    `;
+
+    const introMessage =
+      options.copy || chips.length
+        ? assistantMessageMarkup(introBody, { time: options.time || "刚刚" })
+        : "";
+
+    const cardMessages = options.ids
       .map((id) => profiles[id])
       .filter(Boolean)
-      .map(profileCardMarkup)
+      .map((profile) =>
+        assistantMessageMarkup(
+          `<div class="single-recommendation">${profileCardMarkup(profile)}</div>`,
+          {
+            icon: "users-round",
+            time: options.time || "刚刚",
+          },
+        ),
+      )
       .join("");
 
-    return `
-      ${options.copy ? `<div class="assistant-copy"><p>${escapeHtml(options.copy)}</p></div>` : ""}
-      <div class="signal-chips" aria-label="${escapeHtml(options.insightTitle || "匹配依据")}">
-        ${options.insightChips
-          .map(
-            (chip) =>
-              `<span class="signal-chip">${icon(chip.icon)}${escapeHtml(chip.label)}</span>`,
-          )
-          .join("")}
-      </div>
-      <section class="recommendation-block" aria-label="推荐人物">
-        <div class="recommendation-head">
-          <div>
-            <h2>${escapeHtml(options.title || "更可能聊得来的人")}</h2>
-            <p>${escapeHtml(options.subtitle || "点击卡片即可查看完整资料。")}</p>
-          </div>
-          <span class="recommendation-count">${options.ids.length} 位</span>
-        </div>
-        <div class="profile-card-list">${cards}</div>
-      </section>
-    `;
+    return `${introMessage}${cardMessages}`;
   }
 
   function assistantMessageMarkup(body, options) {
@@ -531,22 +541,18 @@
         { time: "14:26" },
       )}
       ${userMessageMarkup(ask, "14:28")}
-      ${assistantMessageMarkup(
-        recommendationBodyMarkup({
-          copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。下面这 3 位和你的习惯轨迹最接近。",
-          insightTitle: "这次重点参考",
-          insightChips: [
-            { icon: "map-pin", label: "杭州同城" },
-            { icon: "book-open", label: "独立书店" },
-            { icon: "coffee", label: "浅烘手冲" },
-            { icon: "footprints", label: "周末上午" },
-          ],
-          title: "为你找到 3 位同频的人",
-          subtitle: "卡片按习惯重合度排序，点开即可查看完整资料。",
-          ids: profileOrder,
-        }),
-        { time: "14:31" },
-      )}
+      ${recommendationSequenceMarkup({
+        copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。下面这 3 位和你的习惯轨迹最接近。",
+        insightTitle: "这次重点参考",
+        insightChips: [
+          { icon: "map-pin", label: "杭州同城" },
+          { icon: "book-open", label: "独立书店" },
+          { icon: "coffee", label: "浅烘手冲" },
+          { icon: "footprints", label: "周末上午" },
+        ],
+        ids: profileOrder,
+        time: "14:31",
+      })}
     `;
 
     refreshIcons();
@@ -654,16 +660,12 @@
       state.currentRecommendations = result.ids.slice();
       chatThread.insertAdjacentHTML(
         "beforeend",
-        assistantMessageMarkup(
-          recommendationBodyMarkup({
-            copy: result.reply,
-            insightTitle: "这次重点参考",
-            insightChips: result.insightChips,
-            title: result.title,
-            subtitle: result.subtitle,
-            ids: result.ids,
-          }),
-        ),
+        recommendationSequenceMarkup({
+          copy: result.reply,
+          insightTitle: "这次重点参考",
+          insightChips: result.insightChips,
+          ids: result.ids,
+        }),
       );
       refreshIcons();
       scrollThreadToBottom();
@@ -681,19 +683,15 @@
     state.currentRecommendations = rotated;
     chatThread.insertAdjacentHTML(
       "beforeend",
-      assistantMessageMarkup(
-        recommendationBodyMarkup({
-          copy: "我换了个顺序，把最近更活跃、资料更新更及时的人放到了前面。",
-          insightTitle: "重新排序依据",
-          insightChips: [
-            { icon: "clock", label: "最近活跃" },
-            { icon: "badge-check", label: "资料完整" },
-          ],
-          title: "换一批看看",
-          subtitle: "候选范围不变，只调整了展示顺序。",
-          ids: rotated,
-        }),
-      ),
+      recommendationSequenceMarkup({
+        copy: "我换了个顺序，把最近更活跃、资料更新更及时的人放到了前面。",
+        insightTitle: "重新排序依据",
+        insightChips: [
+          { icon: "clock", label: "最近活跃" },
+          { icon: "badge-check", label: "资料完整" },
+        ],
+        ids: rotated,
+      }),
     );
     refreshIcons();
     scrollThreadToBottom();
@@ -713,19 +711,15 @@
     state.currentRecommendations = ids.slice();
     chatThread.insertAdjacentHTML(
       "beforeend",
-      assistantMessageMarkup(
-        recommendationBodyMarkup({
-          copy: "这是你之前收藏的人物。我保留了完整资料入口，也把最近更新的内容排在前面。",
-          insightTitle: "收藏视图",
-          insightChips: [
-            { icon: "bookmark", label: `${ids.length} 位已收藏` },
-            { icon: "lock-keyhole", label: "仅你可见" },
-          ],
-          title: "你收藏的人",
-          subtitle: "点击卡片可以继续查看完整资料。",
-          ids,
-        }),
-      ),
+      recommendationSequenceMarkup({
+        copy: "这是你之前收藏的人物。我保留了完整资料入口，也把最近更新的内容排在前面。",
+        insightTitle: "收藏视图",
+        insightChips: [
+          { icon: "bookmark", label: `${ids.length} 位已收藏` },
+          { icon: "lock-keyhole", label: "仅你可见" },
+        ],
+        ids,
+      }),
     );
     refreshIcons();
     scrollThreadToBottom();

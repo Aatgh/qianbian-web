@@ -20,6 +20,15 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
 
   await expect(page.locator("#chat-view")).toBeVisible();
   await expect(page.locator("[data-profile-card]")).toHaveCount(3);
+  const initialCardMessages = page
+    .locator(".assistant-message")
+    .filter({ has: page.locator("[data-profile-card]") });
+  await expect(initialCardMessages).toHaveCount(3);
+  expect(
+    await initialCardMessages.evaluateAll((messages) =>
+      messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
+    ),
+  ).toEqual([1, 1, 1]);
   await expect(page.locator("[data-profile-card]").first()).toContainText(
     "林知夏",
   );
@@ -37,6 +46,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".card-footer")).toHaveCount(0);
   await expect(page.locator("[data-card-save]")).toHaveCount(0);
   await expect(page.locator(".card-chevron")).toHaveCount(3);
+  await expect(page.locator(".recommendation-block")).toHaveCount(0);
 
   await page.locator('[data-profile-card="lin"]').click();
 
@@ -80,16 +90,27 @@ test("conversation prompts update recommendations and greeting returns a mobile 
   await page.goto(pluginUrl);
 
   await page.locator("[data-prompt]").nth(2).click();
-  const latestRecommendation = page.locator(".assistant-message").last();
+  const cardMessages = page
+    .locator(".assistant-message")
+    .filter({ has: page.locator("[data-profile-card]") });
+  await expect(cardMessages).toHaveCount(5);
+  expect(
+    await cardMessages.evaluateAll((messages) =>
+      messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
+    ),
+  ).toEqual([1, 1, 1, 1, 1]);
 
-  await expect(latestRecommendation.locator("[data-profile-card]")).toHaveCount(
-    2,
-  );
-  await expect(latestRecommendation).toContainText("陈澄");
-  await expect(latestRecommendation).toContainText("林知夏");
-  await expect(latestRecommendation.locator(".signal-chip")).toHaveCount(3);
+  const latestSignalMessage = page
+    .locator(".assistant-message")
+    .filter({ has: page.locator(".signal-chip") })
+    .last();
+  await expect(latestSignalMessage.locator(".signal-chip")).toHaveCount(3);
+  await expect(latestSignalMessage).toContainText("慢节奏相处");
 
-  await latestRecommendation.locator('[data-profile-card="chen"]').click();
+  const chenMessage = cardMessages.last();
+  await expect(chenMessage.locator('[data-profile-card="chen"]')).toHaveCount(1);
+  await expect(chenMessage).toContainText("陈澄");
+  await chenMessage.locator('[data-profile-card="chen"]').click();
   await expect(page.locator(".hero-identity h1")).toContainText("陈澄");
   await expect(page.locator(".hero-tags")).toContainText("黑胶唱片");
 
