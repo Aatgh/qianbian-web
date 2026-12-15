@@ -66,6 +66,19 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#profile-view")).toBeVisible();
   await expect(page.locator("#chat-view")).not.toBeVisible();
   await expect(page.locator(".profile-nav-title")).toContainText("林知夏");
+  await expect(page.locator(".profile-photo-hero img")).toHaveAttribute(
+    "src",
+    /cover-lin\.svg$/,
+  );
+  await expect(page.locator(".profile-photo-caption")).toContainText("林知夏");
+  await expect(page.locator(".profile-photo-caption")).toContainText(
+    "28 岁 · 女 · 杭州西湖区",
+  );
+  await expect(page.locator(".photo-match")).toContainText("87%");
+  const photoBox = await page.locator(".profile-photo-hero").boundingBox();
+  const introBox = await page.locator(".profile-intro").boundingBox();
+  expect(photoBox.height).toBeGreaterThanOrEqual(360);
+  expect(introBox.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height - 1);
   await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
   await expect(page.locator(".hero-metrics")).toContainText("87%");
   await expect(page.locator(".hero-metrics")).toContainText("25 项");

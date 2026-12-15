@@ -11,6 +11,7 @@
       name: "林知夏",
       handle: "@zhixia",
       avatar: "assets/plugin/avatar-lin.svg",
+      cover: "assets/plugin/cover-lin.svg",
       age: 28,
       gender: "女",
       city: "杭州",
@@ -123,6 +124,7 @@
       name: "周予安",
       handle: "@yuan_zhou",
       avatar: "assets/plugin/avatar-zhou.svg",
+      cover: "assets/plugin/cover-zhou.svg",
       age: 30,
       gender: "男",
       city: "杭州",
@@ -235,6 +237,7 @@
       name: "陈澄",
       handle: "@chencheng",
       avatar: "assets/plugin/avatar-chen.svg",
+      cover: "assets/plugin/cover-chen.svg",
       age: 27,
       gender: "女",
       city: "杭州",
@@ -1014,22 +1017,35 @@
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
       <article class="profile-page" data-profile-id="${profile.id}">
-        <header class="profile-hero">
-          <div class="hero-person">
-            <div class="hero-portrait">
-              <img src="${profile.avatar}" alt="${profile.name}头像" />
-              <span class="hero-presence" title="${escapeHtml(profile.status)}"></span>
-            </div>
+        <header class="profile-photo-hero">
+          <img
+            class="profile-cover"
+            src="${profile.cover}"
+            alt="${profile.name}的个人照片"
+          />
+          <div class="profile-photo-shade" aria-hidden="true"></div>
+          <div class="profile-photo-caption">
             <div class="hero-identity">
-              <div class="identity-kicker">
+              <div class="photo-kicker">
                 <span>${icon("badge-check")}资料已核验</span>
                 <span>${icon("refresh-cw")}${profile.updated} 更新</span>
               </div>
               <h1>${profile.name}${icon("badge-check")}</h1>
-              <p class="hero-handle">${escapeHtml(profile.handle)} · ${profile.city}${profile.district} · ${profile.age} 岁 · ${escapeHtml(profile.job)}</p>
+              <p class="photo-meta">${profile.age} 岁 · ${profile.gender} · ${profile.city}${profile.district}</p>
+            </div>
+            <div class="photo-match" aria-label="同频度 ${profile.match}%">
+              <strong>${profile.match}%</strong>
+              <span>同频</span>
             </div>
           </div>
+        </header>
 
+        <section class="profile-intro">
+          <div class="profile-presence">
+            <span class="presence-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(profile.handle)} · ${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</span>
+            <time>${escapeHtml(profile.status)}</time>
+          </div>
           <p class="hero-bio">${escapeHtml(profile.bio)}</p>
 
           <div class="hero-tags">
@@ -1066,7 +1082,7 @@
               <span>已授权资料</span>
             </div>
           </div>
-        </header>
+        </section>
 
         <div class="profile-toc-wrap">
           <nav class="profile-toc" aria-label="资料章节">
@@ -1199,6 +1215,7 @@
     state.currentProfileId = profile.id;
     renderProfile(profile);
     setView("profile");
+    profileView.classList.remove("is-scrolled");
     profileScroll.scrollTop = 0;
     document.title = `${profile.name} · 同频 · 千变`;
 
@@ -1253,7 +1270,7 @@
       target.getBoundingClientRect().top -
       profileScroll.getBoundingClientRect().top +
       profileScroll.scrollTop -
-      43;
+      106;
 
     profileScroll.scrollTo({
       top: Math.max(0, top),
@@ -1265,12 +1282,14 @@
   let profileScrollFrame = 0;
 
   function syncTocFromScroll() {
+    profileView.classList.toggle("is-scrolled", profileScroll.scrollTop > 86);
+
     const sections = Array.from(
       profileContent.querySelectorAll("[data-profile-section]"),
     );
     if (sections.length === 0) return;
 
-    const marker = profileScroll.getBoundingClientRect().top + 86;
+    const marker = profileScroll.getBoundingClientRect().top + 150;
     let active = sections[0].id;
     sections.forEach((section) => {
       if (section.getBoundingClientRect().top <= marker) active = section.id;
