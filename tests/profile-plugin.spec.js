@@ -162,9 +162,17 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     .first()
     .boundingBox();
   expect(photoCard.width / photoCard.height).toBeCloseTo(0.75, 2);
+  const galleryBox = await page.locator(".profile-gallery").boundingBox();
+  const secondPhoto = await page
+    .locator(".profile-photo-card")
+    .nth(1)
+    .boundingBox();
+  expect(secondPhoto.x).toBeGreaterThanOrEqual(
+    galleryBox.x + galleryBox.width - 1,
+  );
   await page.locator(".profile-gallery").evaluate((gallery) => {
-    const card = gallery.querySelector(".profile-photo-card");
-    gallery.scrollLeft = card.getBoundingClientRect().width + 10;
+    const slide = gallery.querySelector(".profile-photo-slide");
+    gallery.scrollLeft = slide.getBoundingClientRect().width;
   });
   await expect(page.locator(".profile-gallery-dots i").nth(1)).toHaveClass(
     /is-active/,

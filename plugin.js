@@ -1050,10 +1050,12 @@
             ${[0, 1, 2]
               .map(
                 (_, index) => `
-                  <figure class="profile-photo-card photo-${index + 1}">
-                    <span class="photo-placeholder-icon">${icon("image")}</span>
-                    <figcaption>0${index + 1}</figcaption>
-                  </figure>
+                  <div class="profile-photo-slide">
+                    <figure class="profile-photo-card photo-${index + 1}">
+                      <span class="photo-placeholder-icon">${icon("image")}</span>
+                      <figcaption>0${index + 1}</figcaption>
+                    </figure>
+                  </div>
                 `,
               )
               .join("")}
@@ -1183,9 +1185,9 @@
     gallery.addEventListener(
       "scroll",
       () => {
-        const card = gallery.querySelector(".profile-photo-card");
-        if (!card) return;
-        const step = card.getBoundingClientRect().width + 10;
+        const slide = gallery.querySelector(".profile-photo-slide");
+        if (!slide) return;
+        const step = slide.getBoundingClientRect().width;
         const index = Math.max(
           0,
           Math.min(dots.length - 1, Math.round(gallery.scrollLeft / step)),

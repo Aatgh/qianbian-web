@@ -949,10 +949,10 @@ textarea,
 
 .profile-gallery {
   display: flex;
-  gap: 10px;
-  padding: 0 16px 2px;
+  gap: 0;
+  padding: 0 0 2px;
   overflow-x: auto;
-  scroll-padding-left: 16px;
+  scroll-padding-left: 0;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -961,16 +961,23 @@ textarea,
   display: none;
 }
 
+.profile-photo-slide {
+  min-width: 0;
+  flex: 0 0 100%;
+  padding: 0 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
 .profile-photo-card {
   position: relative;
   display: grid;
+  width: 100%;
   min-width: 0;
-  flex: 0 0 66%;
   aspect-ratio: 3 / 4;
   margin: 0;
   overflow: hidden;
   place-items: center;
-  scroll-snap-align: start;
   border: 1px solid color-mix(in srgb, var(--profile-accent) 12%, var(--phone-line));
   border-radius: 18px;
   background:
