@@ -36,7 +36,10 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "林知夏",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "28 岁 · 女 · 独立书店 / 手冲",
+    "28 岁 · 女",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toContainText(
+    "独立书店 · 手冲",
   );
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "同频",
@@ -44,11 +47,18 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "%",
   );
-  const metaFit = await page.locator(".card-person span").evaluate((element) => ({
-    scrollWidth: element.scrollWidth,
-    clientWidth: element.clientWidth,
-  }));
-  expect(metaFit.scrollWidth).toBeLessThanOrEqual(metaFit.clientWidth);
+  const metaFits = await page.locator(".card-meta > span").evaluateAll((elements) =>
+    elements.map((element) => element.scrollWidth <= element.clientWidth),
+  );
+  expect(metaFits).toEqual([true, true]);
+  const cardBox = await page.locator("[data-profile-card]").first().boundingBox();
+  expect(cardBox.width).toBeGreaterThanOrEqual(188);
+  expect(cardBox.width).toBeLessThanOrEqual(210);
+  await expect(page.locator(".card-avatar")).toHaveCSS("border-radius", "50%");
+  await expect(page.locator(".assistant-meta").first()).not.toContainText(
+    "同频",
+  );
+  await expect(page.locator(".plugin-mark")).toHaveCount(0);
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "为什么推荐给你",
   );

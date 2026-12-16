@@ -459,7 +459,10 @@
         </span>
         <span class="card-person">
           <strong>${profile.name}${icon("badge-check")}</strong>
-          <span>${profile.age} 岁 · ${profile.gender} · ${profile.cardInterests[0]} / ${profile.cardInterests[1]}</span>
+          <span class="card-meta">
+            <span>${profile.age} 岁 · ${profile.gender}</span>
+            <span>${profile.cardInterests[0]} · ${profile.cardInterests[1]}</span>
+          </span>
         </span>
       </button>
     `;
@@ -518,7 +521,6 @@
         <div class="assistant-meta">
           <span class="assistant-avatar">${icon(settings.icon || "sparkles")}</span>
           <strong>千变</strong>
-          <span class="plugin-mark">${icon("radar")}同频</span>
           <time>${escapeHtml(settings.time || "刚刚")}</time>
         </div>
         ${body}
@@ -541,7 +543,6 @@
         <div class="assistant-meta">
           <span class="assistant-avatar">${icon("sparkles")}</span>
           <strong>千变</strong>
-          <span class="plugin-mark">${icon("radar")}同频</span>
           <time>正在整理</time>
         </div>
         <span class="typing-row" aria-label="正在整理匹配">
