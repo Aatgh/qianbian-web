@@ -19,6 +19,10 @@
       job: "独立出版编辑",
       company: "纸间工作室",
       match: 87,
+      cardAccent: "#a62466",
+      cardTint: "#f4dce7",
+      cardPale: "#fff8fb",
+      cardInterests: ["独立书店", "手冲"],
       common: 4,
       totalInfo: 25,
       complete: 92,
@@ -132,6 +136,10 @@
       job: "产品设计师",
       company: "栖木设计",
       match: 82,
+      cardAccent: "#247567",
+      cardTint: "#dceee8",
+      cardPale: "#f6fbf9",
+      cardInterests: ["骑行", "胶片"],
       common: 3,
       totalInfo: 25,
       complete: 90,
@@ -245,6 +253,10 @@
       job: "策展助理",
       company: "大运河美术馆",
       match: 76,
+      cardAccent: "#aa6726",
+      cardTint: "#f3e1c6",
+      cardPale: "#fffaf2",
+      cardInterests: ["黑胶", "旧书"],
       common: 3,
       totalInfo: 24,
       complete: 88,
@@ -439,6 +451,7 @@
         class="profile-card${isSaved ? " is-saved" : ""}"
         type="button"
         data-profile-card="${profile.id}"
+        style="--card-accent:${profile.cardAccent};--card-tint:${profile.cardTint};--card-pale:${profile.cardPale}"
         aria-label="查看${profile.name}的个人资料"
       >
         <span class="card-avatar">
@@ -446,7 +459,7 @@
         </span>
         <span class="card-person">
           <strong>${profile.name}${icon("badge-check")}</strong>
-          <span>${profile.age} 岁 · ${profile.gender} · ${profile.tags[0]} / ${profile.tags[1]}</span>
+          <span>${profile.age} 岁 · ${profile.gender} · ${profile.cardInterests[0]} / ${profile.cardInterests[1]}</span>
         </span>
         <span class="card-match">
           <strong>${profile.match}%</strong>

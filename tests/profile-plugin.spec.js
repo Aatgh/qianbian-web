@@ -39,7 +39,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "87%",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "28 岁 · 女 · 独立书店 / 浅烘手冲",
+    "28 岁 · 女 · 独立书店 / 手冲",
   );
   const metaFit = await page.locator(".card-person span").evaluate((element) => ({
     scrollWidth: element.scrollWidth,
