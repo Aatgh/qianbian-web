@@ -146,29 +146,38 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-photo-caption")).toContainText(
     "28 岁 · 女 · 杭州西湖区",
   );
-  await expect(page.locator(".photo-match")).toContainText("87%");
+  await expect(page.locator(".photo-match")).toHaveCount(0);
+  await expect(page.locator(".photo-kicker")).toHaveCount(0);
   const photoBox = await page.locator(".profile-photo-hero").boundingBox();
   const introBox = await page.locator(".profile-intro").boundingBox();
   expect(photoBox.height).toBeGreaterThanOrEqual(360);
   expect(introBox.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height - 1);
   await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
-  await expect(page.locator(".hero-metrics")).toContainText("87%");
-  await expect(page.locator(".hero-metrics")).toContainText("25 项");
-  await expect(page.locator("[data-profile-section]")).toHaveCount(6);
-  await expect(page.locator("#profile-match")).toContainText("你们为什么会同频");
-  await expect(page.locator("#profile-habits")).toContainText("习惯图谱");
-  await expect(page.locator("#profile-habits")).toContainText("阅读与书店");
-  await expect(page.locator("#profile-life")).toContainText("浅烘手冲");
+  await expect(page.locator(".hero-metrics")).toHaveCount(0);
+  await expect(page.locator(".hero-actions")).toHaveCount(0);
+  await expect(page.locator(".side-cta")).toHaveCount(0);
+  await expect(page.locator(".completion-head")).toHaveCount(0);
+  await expect(page.locator(".interest-cta")).toContainText(
+    "感兴趣，让千变去联系",
+  );
+  await expect(page.locator(".interest-cta")).toContainText(
+    "交换联系方式或约地方见面",
+  );
+  await expect(page.locator("[data-profile-section]")).toHaveCount(4);
+  await expect(page.locator("#profile-match")).toContainText("值得认识的地方");
+  await expect(page.locator("#profile-habits")).toContainText("生活习惯");
+  await expect(page.locator("#profile-habits")).toContainText("浅烘手冲");
   await expect(page.locator("#profile-experience")).toContainText(
     "独立出版编辑",
   );
-  await expect(page.locator("#profile-interests")).toContainText("最近在读");
   await expect(page.locator("#profile-moments")).toContainText("晓风书屋");
-  await expect(page.locator(".profile-extra")).toContainText("相处边界");
+  await expect(page.locator("#profile-life")).toHaveCount(0);
+  await expect(page.locator("#profile-interests")).toHaveCount(0);
+  await expect(page.locator(".profile-extra")).toContainText("认识方式与边界");
   await expect(page.locator(".profile-extra")).toContainText(
-    "所有信息由本人授权展示",
+    "资料由本人授权展示",
   );
-  await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(6);
+  await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(4);
 
   expect(
     await page.evaluate(
@@ -181,7 +190,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#chat-view")).toBeVisible();
 });
 
-test("conversation prompts update recommendations and greeting returns a mobile draft", async ({
+test("conversation prompts update recommendations and interest flow asks the agent to contact", async ({
   page,
 }) => {
   await page.goto(pluginUrl);
@@ -208,13 +217,35 @@ test("conversation prompts update recommendations and greeting returns a mobile 
   await chenMessage.locator('[data-profile-card="chen"]').click();
   await expect(page.locator(".hero-identity h1")).toContainText("陈澄");
   await expect(page.locator(".hero-tags")).toContainText("黑胶唱片");
-
-  await page.locator('[data-profile-action="greet"]').first().click();
-  await expect(page).toHaveURL(/#chat$/);
-  await expect(page.locator("#chat-input")).toHaveValue(
-    "你好，看到你也喜欢黑胶唱片，想和你聊聊最近常去的地方。",
+  await expect(page.locator(".interest-cta")).toContainText(
+    "感兴趣，让千变去联系",
   );
-  await expect(page.locator("#chat-input")).toBeFocused();
+
+  await page.locator(".interest-cta").click();
+  await expect(page.locator("#sheet-backdrop")).toBeVisible();
+  await expect(page.locator("#bottom-sheet")).toContainText("让千变去问 陈澄");
+  await expect(page.locator("#bottom-sheet")).toContainText("交换联系方式");
+  await expect(page.locator("#bottom-sheet")).toContainText("约地方见面");
+  await expect(
+    page.locator('[data-interest-choice="contact"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await page.locator('[data-interest-choice="meetup"]').click();
+  await expect(
+    page.locator('[data-interest-choice="meetup"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.locator("[data-interest-confirm]").click();
+  await expect(page.locator("#bottom-sheet")).toContainText(
+    "已向陈澄发出兴趣意向",
+  );
+  await expect(page.locator("#bottom-sheet")).toContainText(
+    "周末在独立书店见面",
+  );
+  await page.locator('[data-sheet-action="chat"]').click();
+
+  await expect(page).toHaveURL(/#chat$/);
+  await expect(page.locator("#chat-view")).toBeVisible();
+  await expect(page.locator("#chat-input")).toHaveValue("");
 });
 
 test("rejecting one card pushes only the next single card", async ({ page }) => {
@@ -265,8 +296,8 @@ test("mobile menu, saved sheet and matching signal sheet work inside the phone c
   await page.goto(pluginUrl);
 
   await page.locator('[data-profile-card="lin"]').click();
-  await page.locator('[data-profile-action="save"]').click();
-  await expect(page.locator('[data-profile-action="save"]')).toHaveAttribute(
+  await page.locator("#profile-save-top").click();
+  await expect(page.locator("#profile-save-top")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -327,13 +358,13 @@ test("mobile entry fills the viewport without horizontal overflow", async ({
     profileOverflow:
       document.querySelector("#profile-scroll").scrollWidth -
       document.querySelector("#profile-scroll").clientWidth,
-    weekOverflow:
-      document.querySelector(".week-scroller").scrollWidth -
-      document.querySelector(".week-scroller").clientWidth,
+    interestOverflow:
+      document.querySelector(".interest-cta").scrollWidth -
+      document.querySelector(".interest-cta").clientWidth,
   }));
 
   expect(profileMetrics.pageOverflow).toBe(0);
   expect(profileMetrics.profileOverflow).toBe(0);
-  expect(profileMetrics.weekOverflow).toBe(0);
+  expect(profileMetrics.interestOverflow).toBe(0);
   await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
 });

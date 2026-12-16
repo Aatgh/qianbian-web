@@ -368,6 +368,9 @@
     pushTimer: 0,
     toastTimer: 0,
     sheetReturnFocus: null,
+    interestProfileId: "lin",
+    interestMode: "contact",
+    interestSubmitted: false,
   };
 
   const chatView = document.getElementById("chat-view");
@@ -939,8 +942,9 @@
     `;
   }
 
-  function lifestyleMarkup(profile) {
+  function lifestyleMarkup(profile, limit) {
     return profile.lifestyle
+      .slice(0, limit || profile.lifestyle.length)
       .map(
         (item) => `
           <div class="lifestyle-item">
@@ -964,7 +968,6 @@
             <div class="timeline-copy">
               <strong>${escapeHtml(item.role)}</strong>
               <span>${escapeHtml(item.place)}</span>
-              <p>${escapeHtml(item.note)}</p>
             </div>
           </div>
         `,
@@ -986,14 +989,14 @@
       .join("");
   }
 
-  function momentsMarkup(profile) {
+  function momentsMarkup(profile, limit) {
     return profile.moments
+      .slice(0, limit || profile.moments.length)
       .map(
         (moment) => `
           <div class="moment-row">
             <span class="moment-date">${escapeHtml(moment.date)}</span>
             <div class="moment-copy"><p>${escapeHtml(moment.text)}</p></div>
-            <span class="moment-tag">${escapeHtml(moment.tag)}</span>
           </div>
         `,
       )
@@ -1030,13 +1033,10 @@
   }
 
   function renderProfile(profile) {
-    const isSaved = state.saved.has(profile.id);
     const tocItems = [
-      { id: "profile-match", icon: "waypoints", label: "同频依据" },
-      { id: "profile-habits", icon: "layout-grid", label: "习惯图谱" },
-      { id: "profile-life", icon: "coffee", label: "生活方式" },
+      { id: "profile-match", icon: "sparkles", label: "推荐原因" },
+      { id: "profile-habits", icon: "coffee", label: "生活习惯" },
       { id: "profile-experience", icon: "briefcase-business", label: "经历" },
-      { id: "profile-interests", icon: "heart", label: "兴趣" },
       { id: "profile-moments", icon: "history", label: "动态" },
     ];
 
@@ -1052,16 +1052,8 @@
           <div class="profile-photo-shade" aria-hidden="true"></div>
           <div class="profile-photo-caption">
             <div class="hero-identity">
-              <div class="photo-kicker">
-                <span>${icon("badge-check")}资料已核验</span>
-                <span>${icon("refresh-cw")}${profile.updated} 更新</span>
-              </div>
               <h1>${profile.name}${icon("badge-check")}</h1>
               <p class="photo-meta">${profile.age} 岁 · ${profile.gender} · ${profile.city}${profile.district}</p>
-            </div>
-            <div class="photo-match" aria-label="同频度 ${profile.match}%">
-              <strong>${profile.match}%</strong>
-              <span>同频</span>
             </div>
           </div>
         </header>
@@ -1070,7 +1062,6 @@
           <div class="profile-presence">
             <span class="presence-dot" aria-hidden="true"></span>
             <span>${escapeHtml(profile.handle)} · ${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</span>
-            <time>${escapeHtml(profile.status)}</time>
           </div>
           <p class="hero-bio">${escapeHtml(profile.bio)}</p>
 
@@ -1078,36 +1069,14 @@
             ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
           </div>
 
-          <div class="hero-actions">
-            <button class="button-primary" type="button" data-profile-action="greet">
-              ${icon("message-circle")}
-              <span>向 TA 打个招呼</span>
-            </button>
-            <button
-              class="button-secondary${isSaved ? " is-active" : ""}"
-              type="button"
-              data-profile-action="save"
-              aria-pressed="${String(isSaved)}"
-            >
-              ${icon("bookmark")}
-              <span>${isSaved ? "已收藏" : "收藏资料"}</span>
-            </button>
-          </div>
-
-          <div class="hero-metrics" aria-label="资料摘要">
-            <div class="hero-metric">
-              <strong>${profile.match}%</strong>
-              <span>与你同频</span>
-            </div>
-            <div class="hero-metric">
-              <strong>${profile.common} 个</strong>
-              <span>共同习惯</span>
-            </div>
-            <div class="hero-metric">
-              <strong>${profile.totalInfo} 项</strong>
-              <span>已授权资料</span>
-            </div>
-          </div>
+          <button class="interest-cta" type="button" data-profile-action="interest">
+            <span class="interest-cta-icon">${icon("heart")}</span>
+            <span class="interest-cta-copy">
+              <strong>感兴趣，让千变去联系</strong>
+              <small>先询问对方意愿，再交换联系方式或约地方见面</small>
+            </span>
+            ${icon("chevron-right")}
+          </button>
         </section>
 
         <div class="profile-toc-wrap">
@@ -1133,10 +1102,10 @@
           <section class="profile-section" id="profile-match" data-profile-section>
             <div class="section-title-row">
               <div>
-                <span class="eyebrow">为什么推荐给你</span>
-                <h2>你们为什么会同频</h2>
+                <span class="eyebrow">为什么推荐</span>
+                <h2>值得认识的地方</h2>
               </div>
-              <p>不只看标签相似，也比较了时间节奏、重复行为和相处方式。</p>
+              <p>从公开习惯与生活节奏里，看到你们可能聊得来的部分。</p>
             </div>
             <div class="match-points">${matchPointsMarkup(profile)}</div>
           </section>
@@ -1144,23 +1113,12 @@
           <section class="profile-section" id="profile-habits" data-profile-section>
             <div class="section-title-row">
               <div>
-                <span class="eyebrow">行为摘要</span>
-                <h2>习惯图谱</h2>
-              </div>
-              <p>来自近 30 天主动公开的行为摘要，不包含私密对话和精确位置。</p>
-            </div>
-            ${habitBoardMarkup(profile)}
-          </section>
-
-          <section class="profile-section" id="profile-life" data-profile-section>
-            <div class="section-title-row">
-              <div>
                 <span class="eyebrow">日常偏好</span>
-                <h2>生活方式</h2>
+                <h2>生活习惯</h2>
               </div>
-              <p>由本人选择公开，资料变化后会自动同步。</p>
+              <p>咖啡、阅读、运动和生活方式，由本人选择公开。</p>
             </div>
-            <div class="lifestyle-grid">${lifestyleMarkup(profile)}</div>
+            <div class="lifestyle-grid">${lifestyleMarkup(profile, 4)}</div>
           </section>
 
           <section class="profile-section" id="profile-experience" data-profile-section>
@@ -1169,20 +1127,9 @@
                 <span class="eyebrow">公开履历</span>
                 <h2>经历</h2>
               </div>
-              <p>只展示与当前社交场景相关的公开经历。</p>
+              <p>只保留与公开社交场景相关的经历。</p>
             </div>
             <div class="timeline">${timelineMarkup(profile)}</div>
-          </section>
-
-          <section class="profile-section" id="profile-interests" data-profile-section>
-            <div class="section-title-row">
-              <div>
-                <span class="eyebrow">兴趣内容</span>
-                <h2>兴趣坐标</h2>
-              </div>
-              <p>更容易打开话题的内容，也可以作为第一次见面的轻量选择。</p>
-            </div>
-            <div class="interest-grid">${interestsMarkup(profile)}</div>
           </section>
 
           <section class="profile-section" id="profile-moments" data-profile-section>
@@ -1191,41 +1138,21 @@
                 <span class="eyebrow">最近公开</span>
                 <h2>最近动态</h2>
               </div>
-              <p>本人主动发布的近况，默认在 30 天后自动归档。</p>
+              <p>她最近主动分享的两件小事。</p>
             </div>
-            <div class="moment-list">${momentsMarkup(profile)}</div>
+            <div class="moment-list">${momentsMarkup(profile, 2)}</div>
           </section>
         </div>
 
         <div class="profile-extra">
           <section class="info-section">
-            <h3>相处边界</h3>
+            <h3>认识方式与边界</h3>
             ${boundariesMarkup(profile)}
           </section>
 
-          <section class="info-section">
-            <h3>资料完整度</h3>
-            <div class="completion-head">
-              <strong>${profile.complete}%</strong>
-              <span>${profile.totalInfo} 项信息已整合</span>
-            </div>
-            <div class="completion-track">
-              <i style="--complete-value:${profile.complete}%"></i>
-            </div>
-            <div class="source-list">${sourcesMarkup(profile)}</div>
-            <div class="side-privacy">
-              ${icon("shield-check")}
-              <p>所有信息由本人授权展示。精确位置、联系方式和未公开资料不会出现在这里。</p>
-            </div>
-          </section>
-
-          <div class="side-cta">
-            <span>先看看共同点，再决定怎么开口。</span>
-            <strong>让千变帮你写一段不冒昧的开场。</strong>
-            <button type="button" data-profile-action="greet">
-              ${icon("sparkles")}
-              回到对话并生成开场
-            </button>
+          <div class="profile-privacy-note">
+            ${icon("shield-check")}
+            <span>资料由本人授权展示，精确位置和联系方式不会公开。</span>
           </div>
         </div>
       </article>
@@ -1265,21 +1192,6 @@
     if (settings.focusComposer) {
       window.setTimeout(() => chatInput.focus(), 80);
     }
-  }
-
-  function greetCurrentProfile() {
-    const profile = profiles[state.currentProfileId];
-    if (!profile) return;
-
-    showChat({ updateHash: true });
-    chatInput.value = `你好，看到你也喜欢${profile.tags[0]}，想和你聊聊最近常去的地方。`;
-    resizeComposer();
-    window.setTimeout(() => {
-      chatInput.focus();
-      chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length);
-    }, 90);
-    scrollThreadToBottom();
-    showToast("开场已写好，可以继续修改");
   }
 
   function updateTocActive(sectionId) {
@@ -1419,6 +1331,66 @@
           ${icon("chevron-right")}
         </button>
       `;
+    } else if (name === "interest") {
+      const profile = profiles[state.interestProfileId] || profiles.lin;
+      const modeCopy =
+        state.interestMode === "meetup"
+          ? `千变会先问${profile.name}是否愿意周末在独立书店见面，对方同意后再协调时间。`
+          : `千变会先向${profile.name}说明你的兴趣，对方同意后再交换联系方式。`;
+
+      html = state.interestSubmitted
+        ? `
+          ${sheetHead("已交给千变", "等对方回应")}
+          <div class="interest-success">
+            <span class="interest-success-icon">${icon("check")}</span>
+            <strong>已向${profile.name}发出兴趣意向</strong>
+            <p>${escapeHtml(modeCopy)}</p>
+          </div>
+          <div class="sheet-note">
+            ${icon("shield-check")}
+            <p>在对方确认前，你不会直接获得联系方式，也不会自动占用双方时间。</p>
+          </div>
+          <button class="interest-confirm" type="button" data-sheet-action="chat">
+            回到对话查看进展
+          </button>
+        `
+        : `
+          ${sheetHead("感兴趣", `让千变去问 ${profile.name}`)}
+          <p class="interest-lead">选择你希望的开始方式。千变会先说明你的兴趣，只有对方同意后才继续。</p>
+          <div class="interest-options">
+            <button
+              class="interest-option${state.interestMode === "contact" ? " is-selected" : ""}"
+              type="button"
+              data-interest-choice="contact"
+              aria-pressed="${String(state.interestMode === "contact")}"
+            >
+              <span class="interest-option-icon">${icon("message-circle")}</span>
+              <span>
+                <strong>交换联系方式</strong>
+                <small>先由千变说明你的兴趣，对方同意后再交换</small>
+              </span>
+            </button>
+            <button
+              class="interest-option${state.interestMode === "meetup" ? " is-selected" : ""}"
+              type="button"
+              data-interest-choice="meetup"
+              aria-pressed="${String(state.interestMode === "meetup")}"
+            >
+              <span class="interest-option-icon">${icon("map-pin")}</span>
+              <span>
+                <strong>约地方见面</strong>
+                <small>按共同习惯推荐地点，再协调双方时间</small>
+              </span>
+            </button>
+          </div>
+          <div class="sheet-note">
+            ${icon("lock-keyhole")}
+            <p>不会直接读取联系方式，也不会自动发送消息。只有对方确认后，千变才会继续。</p>
+          </div>
+          <button class="interest-confirm" type="button" data-interest-confirm>
+            让千变去问一问
+          </button>
+        `;
     } else if (name === "saved") {
       const savedProfiles = profileOrder
         .filter((id) => state.saved.has(id))
@@ -1466,14 +1438,14 @@
             <span>02</span>
             <div>
               <strong>在对话里推送人物卡片</strong>
-              <p>卡片同时给出同频比例、共同习惯与推荐原因，方便判断是否值得认识。</p>
+              <p>对话里一次只推一张名片，不满意可以继续换下一位。</p>
             </div>
           </li>
           <li>
             <span>03</span>
             <div>
               <strong>点开即可查看综合资料</strong>
-              <p>基础信息、习惯图谱、经历、兴趣、近期动态和社交边界集中在一页。</p>
+              <p>照片、生活习惯、经历、近期动态和相处边界集中在一页。</p>
             </div>
           </li>
         </ol>
@@ -1487,6 +1459,13 @@
     sheetContent.innerHTML = html;
     refreshIcons();
     updateSavedCount();
+  }
+
+  function openInterestSheet(trigger) {
+    state.interestProfileId = state.currentProfileId;
+    state.interestMode = "contact";
+    state.interestSubmitted = false;
+    openSheet("interest", trigger);
   }
 
   function openSheet(name, trigger) {
@@ -1566,6 +1545,23 @@
       return;
     }
 
+    const interestChoice = event.target.closest("[data-interest-choice]");
+    if (interestChoice) {
+      state.interestMode = interestChoice.dataset.interestChoice;
+      renderSheet("interest");
+      bottomSheet
+        .querySelector(`[data-interest-choice="${state.interestMode}"]`)
+        ?.focus();
+      return;
+    }
+
+    if (event.target.closest("[data-interest-confirm]")) {
+      state.interestSubmitted = true;
+      renderSheet("interest");
+      bottomSheet.querySelector('[data-sheet-action="chat"]')?.focus();
+      return;
+    }
+
     const actionButton = event.target.closest("[data-sheet-action]");
     if (!actionButton) return;
     const action = actionButton.dataset.sheetAction;
@@ -1618,7 +1614,7 @@
     const actionButton = event.target.closest("[data-profile-action]");
     if (actionButton) {
       const action = actionButton.dataset.profileAction;
-      if (action === "greet") greetCurrentProfile();
+      if (action === "interest") openInterestSheet(actionButton);
       if (action === "save") toggleSaved(state.currentProfileId);
       return;
     }
