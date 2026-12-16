@@ -468,12 +468,9 @@
     `;
   }
 
-  function wechatCardMessageMarkup(profile) {
+  function pushedCardMarkup(profile) {
     return `
-      <article class="wechat-card-message">
-        <span class="wechat-sender-avatar">
-          <img src="assets/brand/qianbian-tile.png" alt="" />
-        </span>
+      <div class="wechat-card-message">
         <div class="wechat-card-content">
           ${profileCardMarkup(profile)}
           <button class="next-card-action" type="button" data-next-recommendation>
@@ -481,13 +478,14 @@
             不满意，换一个
           </button>
         </div>
-      </article>
+      </div>
     `;
   }
 
   function recommendationPushMarkup(options) {
     const chips = options.insightChips || [];
-    const introBody = `
+    const firstProfile = profiles[options.ids[0]];
+    const body = `
       ${options.copy ? `<div class="assistant-copy"><p>${escapeHtml(options.copy)}</p></div>` : ""}
       ${
         chips.length
@@ -501,29 +499,26 @@
             </div>`
           : ""
       }
+      ${firstProfile ? pushedCardMarkup(firstProfile) : ""}
     `;
 
-    const introMessage =
-      options.copy || chips.length
-        ? assistantMessageMarkup(introBody, { time: options.time || "刚刚" })
-        : "";
-
-    const firstProfile = profiles[options.ids[0]];
-    const firstCard = firstProfile ? wechatCardMessageMarkup(firstProfile) : "";
-
-    return `${introMessage}${firstCard}`;
+    return assistantMessageMarkup(body, { time: options.time || "刚刚" });
   }
 
   function assistantMessageMarkup(body, options) {
     const settings = options || {};
     return `
       <article class="assistant-message">
-        <div class="assistant-meta">
-          <span class="assistant-avatar">${icon(settings.icon || "sparkles")}</span>
-          <strong>千变</strong>
-          <time>${escapeHtml(settings.time || "刚刚")}</time>
+        <span class="assistant-logo">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
+        </span>
+        <div class="assistant-content">
+          <div class="assistant-meta">
+            <strong>千变</strong>
+            <time>${escapeHtml(settings.time || "刚刚")}</time>
+          </div>
+          ${body}
         </div>
-        ${body}
       </article>
     `;
   }
@@ -540,14 +535,18 @@
   function typingMarkup() {
     return `
       <article class="assistant-message" data-typing-row>
-        <div class="assistant-meta">
-          <span class="assistant-avatar">${icon("sparkles")}</span>
-          <strong>千变</strong>
-          <time>正在整理</time>
-        </div>
-        <span class="typing-row" aria-label="正在整理匹配">
-          <i></i><i></i><i></i>
+        <span class="assistant-logo">
+          <img src="assets/brand/qianbian-tile.png" alt="" />
         </span>
+        <div class="assistant-content">
+          <div class="assistant-meta">
+            <strong>千变</strong>
+            <time>正在整理</time>
+          </div>
+          <span class="typing-row" aria-label="正在整理匹配">
+            <i></i><i></i><i></i>
+          </span>
+        </div>
       </article>
     `;
   }
@@ -758,7 +757,10 @@
       state.recommendationIndex = nextIndex;
       const profile = profiles[queue[nextIndex]];
       if (profile) {
-        chatThread.insertAdjacentHTML("beforeend", wechatCardMessageMarkup(profile));
+        chatThread.insertAdjacentHTML(
+          "beforeend",
+          assistantMessageMarkup(pushedCardMarkup(profile)),
+        );
       }
 
       state.isPushing = false;
