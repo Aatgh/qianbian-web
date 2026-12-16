@@ -870,11 +870,12 @@
   function matchPointsMarkup(profile) {
     return profile.matchPoints
       .map(
-        (point) => `
+        (point, index) => `
           <div class="match-point">
             <span class="match-point-icon">${icon(point.icon)}</span>
             <strong>${escapeHtml(point.title)}</strong>
             <p>${escapeHtml(point.text)}</p>
+            <span class="match-point-number">0${index + 1}</span>
           </div>
         `,
       )
@@ -1040,14 +1041,27 @@
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
       <article class="profile-page" data-profile-id="${profile.id}">
-        <header
-          class="profile-cover-placeholder"
+        <section
+          class="profile-gallery-wrap"
           style="--profile-accent:${profile.cardAccent};--profile-tint:${profile.cardTint};--profile-pale:${profile.cardPale}"
+          aria-label="${profile.name}的照片"
         >
-          <span class="profile-avatar-placeholder">
-            <img src="${profile.avatar}" alt="${profile.name}的默认头像" />
-          </span>
-        </header>
+          <div class="profile-gallery" tabindex="0">
+            ${[0, 1, 2]
+              .map(
+                (_, index) => `
+                  <figure class="profile-photo-card photo-${index + 1}">
+                    <span class="photo-placeholder-icon">${icon("image")}</span>
+                    <figcaption>0${index + 1}</figcaption>
+                  </figure>
+                `,
+              )
+              .join("")}
+          </div>
+          <div class="profile-gallery-dots" aria-hidden="true">
+            <i class="is-active"></i><i></i><i></i>
+          </div>
+        </section>
 
         <section class="profile-intro">
           <div class="hero-identity">
@@ -1093,10 +1107,11 @@
         <div class="profile-main">
           <section class="profile-section" id="profile-match" data-profile-section>
             <div class="section-title-row">
-              <div>
+              <div class="section-heading-top">
                 <span class="eyebrow">为什么推荐</span>
-                <h2>值得认识的地方</h2>
+                <span class="section-number">01</span>
               </div>
+              <h2>值得认识的地方</h2>
               <p>从公开习惯与生活节奏里，看到你们可能聊得来的部分。</p>
             </div>
             <div class="match-points">${matchPointsMarkup(profile)}</div>
@@ -1104,10 +1119,11 @@
 
           <section class="profile-section" id="profile-habits" data-profile-section>
             <div class="section-title-row">
-              <div>
+              <div class="section-heading-top">
                 <span class="eyebrow">日常偏好</span>
-                <h2>生活习惯</h2>
+                <span class="section-number">02</span>
               </div>
+              <h2>生活习惯</h2>
               <p>咖啡、阅读、运动和生活方式，由本人选择公开。</p>
             </div>
             <div class="lifestyle-grid">${lifestyleMarkup(profile, 4)}</div>
@@ -1115,10 +1131,11 @@
 
           <section class="profile-section" id="profile-experience" data-profile-section>
             <div class="section-title-row">
-              <div>
+              <div class="section-heading-top">
                 <span class="eyebrow">公开履历</span>
-                <h2>经历</h2>
+                <span class="section-number">03</span>
               </div>
+              <h2>经历</h2>
               <p>只保留与公开社交场景相关的经历。</p>
             </div>
             <div class="timeline">${timelineMarkup(profile)}</div>
@@ -1126,10 +1143,11 @@
 
           <section class="profile-section" id="profile-moments" data-profile-section>
             <div class="section-title-row">
-              <div>
+              <div class="section-heading-top">
                 <span class="eyebrow">最近公开</span>
-                <h2>最近动态</h2>
+                <span class="section-number">04</span>
               </div>
+              <h2>最近动态</h2>
               <p>她最近主动分享的两件小事。</p>
             </div>
             <div class="moment-list">${momentsMarkup(profile, 2)}</div>
@@ -1152,6 +1170,32 @@
 
     refreshIcons();
     syncProfileSaveButtons();
+    bindGalleryScroll();
+  }
+
+  function bindGalleryScroll() {
+    const gallery = profileContent.querySelector(".profile-gallery");
+    const dots = Array.from(
+      profileContent.querySelectorAll(".profile-gallery-dots i"),
+    );
+    if (!gallery || dots.length === 0) return;
+
+    gallery.addEventListener(
+      "scroll",
+      () => {
+        const card = gallery.querySelector(".profile-photo-card");
+        if (!card) return;
+        const step = card.getBoundingClientRect().width + 10;
+        const index = Math.max(
+          0,
+          Math.min(dots.length - 1, Math.round(gallery.scrollLeft / step)),
+        );
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle("is-active", dotIndex === index);
+        });
+      },
+      { passive: true },
+    );
   }
 
   function openProfile(profileId, options) {
