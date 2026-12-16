@@ -193,6 +193,18 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".interest-cta")).toContainText(
     "交换联系方式或约地方见面",
   );
+  await expect(page.locator(".interest-cta")).toHaveCSS(
+    "border-radius",
+    "999px",
+  );
+  await expect(page.locator(".interest-cta")).toHaveCSS(
+    "background-image",
+    /linear-gradient/,
+  );
+  await expect(page.locator("#floating-interest")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
   await expect(page.locator("[data-profile-section]")).toHaveCount(5);
   await expect(page.locator("#profile-match")).toContainText("值得认识的地方");
   await expect(page.locator("#profile-habits")).toContainText("生活习惯");
@@ -211,6 +223,37 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "资料由本人授权展示",
   );
   await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(5);
+
+  await page.locator("#profile-scroll").evaluate((element) => {
+    element.scrollTo(0, 900);
+  });
+  await expect(page.locator("#floating-interest")).toHaveClass(/is-visible/);
+  await expect(page.locator("#floating-interest")).toHaveAttribute(
+    "aria-hidden",
+    "false",
+  );
+  const phoneViewport = await page.locator(".phone-shell").boundingBox();
+  const floatingBox = await page.locator("#floating-interest").boundingBox();
+  expect(floatingBox.y + floatingBox.height).toBeLessThanOrEqual(
+    phoneViewport.y + phoneViewport.height,
+  );
+  expect(floatingBox.y + floatingBox.height).toBeGreaterThan(
+    phoneViewport.y + phoneViewport.height - 50,
+  );
+  await page.locator("#floating-interest").click();
+  await expect(page.locator("#sheet-backdrop")).toBeVisible();
+  await expect(page.locator("#bottom-sheet")).toContainText("让千变去问 林知夏");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#sheet-backdrop")).toBeHidden();
+
+  await page.locator("#profile-scroll").evaluate((element) => {
+    element.scrollTo(0, 0);
+  });
+  await expect(page.locator("#floating-interest")).not.toHaveClass(/is-visible/);
+  await expect(page.locator("#floating-interest")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
 
   expect(
     await page.evaluate(

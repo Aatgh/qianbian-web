@@ -395,6 +395,7 @@
   const profileScroll = document.getElementById("profile-scroll");
   const profileCrumbName = document.getElementById("profile-crumb-name");
   const profileSaveTop = document.getElementById("profile-save-top");
+  const floatingInterest = document.getElementById("floating-interest");
   const sheetBackdrop = document.getElementById("sheet-backdrop");
   const bottomSheet = document.getElementById("bottom-sheet");
   const sheetContent = document.getElementById("sheet-content");
@@ -1243,6 +1244,19 @@
     );
   }
 
+  function syncFloatingInterestButton() {
+    const inlineCta = profileContent.querySelector(".profile-intro .interest-cta");
+    const shouldShow = Boolean(
+      inlineCta &&
+        inlineCta.getBoundingClientRect().bottom <
+          profileScroll.getBoundingClientRect().top + 118,
+    );
+
+    floatingInterest.classList.toggle("is-visible", shouldShow);
+    floatingInterest.setAttribute("aria-hidden", String(!shouldShow));
+    floatingInterest.tabIndex = shouldShow ? 0 : -1;
+  }
+
   function openProfile(profileId, options) {
     const profile = profiles[profileId] || profiles.lin;
     const settings = options || {};
@@ -1250,6 +1264,9 @@
     renderProfile(profile);
     setView("profile");
     profileView.classList.remove("is-scrolled");
+    floatingInterest.classList.remove("is-visible");
+    floatingInterest.setAttribute("aria-hidden", "true");
+    floatingInterest.tabIndex = -1;
     profileScroll.scrollTop = 0;
     document.title = `${profile.name} · 同频 · 千变`;
 
@@ -1302,6 +1319,7 @@
 
   function syncTocFromScroll() {
     profileView.classList.toggle("is-scrolled", profileScroll.scrollTop > 86);
+    syncFloatingInterestButton();
 
     const sections = Array.from(
       profileContent.querySelectorAll("[data-profile-section]"),
@@ -1685,6 +1703,10 @@
 
   profileSaveTop.addEventListener("click", () => {
     toggleSaved(state.currentProfileId);
+  });
+
+  floatingInterest.addEventListener("click", (event) => {
+    openInterestSheet(event.currentTarget);
   });
 
   document.getElementById("profile-share").addEventListener("click", () => {

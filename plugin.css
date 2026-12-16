@@ -1151,12 +1151,13 @@ textarea,
   gap: 10px;
   align-items: center;
   margin-top: 14px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  background:
-    linear-gradient(138deg, rgba(166, 36, 102, 0.26), transparent 48%),
-    #19221f;
-  box-shadow: 0 10px 24px rgba(20, 30, 27, 0.16);
+  padding: 11px 20px 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d15597 0%, #a62466 46%, #67173f 100%);
+  box-shadow:
+    0 12px 28px rgba(114, 23, 68, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: #ffffff;
   text-align: left;
   transition:
@@ -1166,7 +1167,9 @@ textarea,
 
 .interest-cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 13px 28px rgba(20, 30, 27, 0.2);
+  box-shadow:
+    0 15px 32px rgba(114, 23, 68, 0.31),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .interest-cta-icon {
@@ -1174,10 +1177,10 @@ textarea,
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.09);
-  color: #f2bdd4;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .interest-cta-icon svg {
@@ -1199,7 +1202,7 @@ textarea,
 }
 
 .interest-cta-copy small {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 8.2px;
   line-height: 1.45;
 }
@@ -1207,7 +1210,60 @@ textarea,
 .interest-cta > svg {
   width: 14px;
   height: 14px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.floating-interest-button {
+  position: absolute;
+  z-index: 40;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 0 9px;
+  transform: translate(-50%, 18px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d15597 0%, #a62466 46%, #67173f 100%);
+  box-shadow:
+    0 16px 36px rgba(114, 23, 68, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 680;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 220ms var(--ease),
+    opacity 180ms ease,
+    visibility 180ms;
+}
+
+.floating-interest-button.is-visible {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.floating-interest-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.floating-interest-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
 }
 
 .hero-actions {
