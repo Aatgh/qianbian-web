@@ -84,6 +84,22 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".assistant-meta").first()).not.toContainText(
     "同频",
   );
+  await expect(page.locator(".assistant-meta time").first()).toHaveCSS(
+    "margin-left",
+    "0px",
+  );
+  const metaLayout = await page.locator(".assistant-meta").first().evaluate((meta) => {
+    const name = meta.querySelector("strong").getBoundingClientRect();
+    const time = meta.querySelector("time").getBoundingClientRect();
+    return {
+      gap: time.left - name.right,
+      timeRightFromStart: time.right - meta.getBoundingClientRect().left,
+      metaWidth: meta.getBoundingClientRect().width,
+    };
+  });
+  expect(metaLayout.gap).toBeGreaterThanOrEqual(3);
+  expect(metaLayout.gap).toBeLessThan(12);
+  expect(metaLayout.timeRightFromStart).toBeLessThan(metaLayout.metaWidth * 0.45);
   await expect(page.locator(".plugin-mark")).toHaveCount(0);
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "为什么推荐给你",
