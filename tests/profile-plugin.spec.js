@@ -81,6 +81,10 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   expect(cardBox.width).toBeGreaterThanOrEqual(188);
   expect(cardBox.width).toBeLessThanOrEqual(210);
   await expect(page.locator(".card-avatar")).toHaveCSS("border-radius", "50%");
+  await expect(page.locator(".card-avatar img")).toHaveAttribute(
+    "src",
+    /avatar-blank\.svg$/,
+  );
   await expect(page.locator(".assistant-meta").first()).not.toContainText(
     "同频",
   );
@@ -138,19 +142,22 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#profile-view")).toBeVisible();
   await expect(page.locator("#chat-view")).not.toBeVisible();
   await expect(page.locator(".profile-nav-title")).toContainText("林知夏");
-  await expect(page.locator(".profile-photo-hero img")).toHaveAttribute(
+  await expect(page.locator(".profile-avatar-placeholder img")).toHaveAttribute(
     "src",
-    /cover-lin\.svg$/,
+    /avatar-blank\.svg$/,
   );
-  await expect(page.locator(".profile-photo-caption")).toContainText("林知夏");
-  await expect(page.locator(".profile-photo-caption")).toContainText(
+  await expect(page.locator(".profile-intro")).toContainText("林知夏");
+  await expect(page.locator(".profile-intro")).toContainText(
     "28 岁 · 女 · 杭州西湖区",
+  );
+  await expect(page.locator(".profile-intro")).toContainText(
+    "@zhixia · 独立出版编辑 · 纸间工作室",
   );
   await expect(page.locator(".photo-match")).toHaveCount(0);
   await expect(page.locator(".photo-kicker")).toHaveCount(0);
-  const photoBox = await page.locator(".profile-photo-hero").boundingBox();
+  const photoBox = await page.locator(".profile-cover-placeholder").boundingBox();
   const introBox = await page.locator(".profile-intro").boundingBox();
-  expect(photoBox.height).toBeGreaterThanOrEqual(360);
+  expect(photoBox.height).toBeGreaterThanOrEqual(290);
   expect(introBox.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height - 1);
   await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
   await expect(page.locator(".hero-metrics")).toHaveCount(0);

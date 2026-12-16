@@ -10,8 +10,7 @@
       id: "lin",
       name: "林知夏",
       handle: "@zhixia",
-      avatar: "assets/plugin/avatar-lin.svg",
-      cover: "assets/plugin/cover-lin.svg",
+      avatar: "assets/plugin/avatar-blank.svg",
       age: 28,
       gender: "女",
       city: "杭州",
@@ -127,8 +126,7 @@
       id: "zhou",
       name: "周予安",
       handle: "@yuan_zhou",
-      avatar: "assets/plugin/avatar-zhou.svg",
-      cover: "assets/plugin/cover-zhou.svg",
+      avatar: "assets/plugin/avatar-blank.svg",
       age: 30,
       gender: "男",
       city: "杭州",
@@ -244,8 +242,7 @@
       id: "chen",
       name: "陈澄",
       handle: "@chencheng",
-      avatar: "assets/plugin/avatar-chen.svg",
-      cover: "assets/plugin/cover-chen.svg",
+      avatar: "assets/plugin/avatar-blank.svg",
       age: 27,
       gender: "女",
       city: "杭州",
@@ -1043,26 +1040,21 @@
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
       <article class="profile-page" data-profile-id="${profile.id}">
-        <header class="profile-photo-hero">
-          <img
-            class="profile-cover"
-            src="${profile.cover}"
-            alt="${profile.name}的个人照片"
-          />
-          <div class="profile-photo-shade" aria-hidden="true"></div>
-          <div class="profile-photo-caption">
-            <div class="hero-identity">
-              <h1>${profile.name}${icon("badge-check")}</h1>
-              <p class="photo-meta">${profile.age} 岁 · ${profile.gender} · ${profile.city}${profile.district}</p>
-            </div>
-          </div>
+        <header
+          class="profile-cover-placeholder"
+          style="--profile-accent:${profile.cardAccent};--profile-tint:${profile.cardTint};--profile-pale:${profile.cardPale}"
+        >
+          <span class="profile-avatar-placeholder">
+            <img src="${profile.avatar}" alt="${profile.name}的默认头像" />
+          </span>
         </header>
 
         <section class="profile-intro">
-          <div class="profile-presence">
-            <span class="presence-dot" aria-hidden="true"></span>
-            <span>${escapeHtml(profile.handle)} · ${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</span>
+          <div class="hero-identity">
+            <h1>${profile.name}${icon("badge-check")}</h1>
           </div>
+          <p class="profile-meta-line">${profile.age} 岁 · ${profile.gender} · ${profile.city}${profile.district}</p>
+          <p class="profile-handle-line">${escapeHtml(profile.handle)} · ${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</p>
           <p class="hero-bio">${escapeHtml(profile.bio)}</p>
 
           <div class="hero-tags">
