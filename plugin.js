@@ -461,11 +461,6 @@
           <strong>${profile.name}${icon("badge-check")}</strong>
           <span>${profile.age} 岁 · ${profile.gender} · ${profile.cardInterests[0]} / ${profile.cardInterests[1]}</span>
         </span>
-        <span class="card-match">
-          <strong>${profile.match}%</strong>
-          <span>同频</span>
-        </span>
-        <span class="card-chevron">${icon("chevron-right")}</span>
       </button>
     `;
   }

@@ -36,10 +36,13 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "林知夏",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "87%",
-  );
-  await expect(page.locator("[data-profile-card]").first()).toContainText(
     "28 岁 · 女 · 独立书店 / 手冲",
+  );
+  await expect(page.locator("[data-profile-card]").first()).not.toContainText(
+    "同频",
+  );
+  await expect(page.locator("[data-profile-card]").first()).not.toContainText(
+    "%",
   );
   const metaFit = await page.locator(".card-person span").evaluate((element) => ({
     scrollWidth: element.scrollWidth,
@@ -53,7 +56,24 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".card-reason")).toHaveCount(0);
   await expect(page.locator(".card-footer")).toHaveCount(0);
   await expect(page.locator("[data-card-save]")).toHaveCount(0);
-  await expect(page.locator(".card-chevron")).toHaveCount(1);
+  await expect(page.locator(".card-match")).toHaveCount(0);
+  await expect(page.locator(".card-chevron")).toHaveCount(0);
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "border-top-left-radius",
+    "16px",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "border-top-right-radius",
+    "16px",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "border-bottom-left-radius",
+    "16px",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "border-bottom-right-radius",
+    "16px",
+  );
   await expect(page.locator(".recommendation-block")).toHaveCount(0);
   await expect(page.locator(".single-recommendation")).toHaveCount(0);
   await expect(
