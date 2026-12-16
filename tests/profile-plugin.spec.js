@@ -143,6 +143,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#chat-view")).not.toBeVisible();
   await expect(page.locator(".profile-nav-title")).toContainText("林知夏");
   await expect(page.locator(".profile-photo-card")).toHaveCount(3);
+  await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".profile-intro")).toContainText("林知夏");
   await expect(page.locator(".profile-intro")).toContainText(
@@ -192,10 +193,13 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".interest-cta")).toContainText(
     "交换联系方式或约地方见面",
   );
-  await expect(page.locator("[data-profile-section]")).toHaveCount(4);
+  await expect(page.locator("[data-profile-section]")).toHaveCount(5);
   await expect(page.locator("#profile-match")).toContainText("值得认识的地方");
   await expect(page.locator("#profile-habits")).toContainText("生活习惯");
   await expect(page.locator("#profile-habits")).toContainText("浅烘手冲");
+  await expect(page.locator("#profile-plans")).toContainText("可以一起做的事");
+  await expect(page.locator("#profile-plans")).toContainText("逛独立书店");
+  await expect(page.locator("#profile-plans")).toContainText("沿运河散步");
   await expect(page.locator("#profile-experience")).toContainText(
     "独立出版编辑",
   );
@@ -206,7 +210,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-extra")).toContainText(
     "资料由本人授权展示",
   );
-  await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(4);
+  await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(5);
 
   expect(
     await page.evaluate(

@@ -93,6 +93,11 @@
         { icon: "podcast", title: "订阅播客", text: "随机波动、跳岛FM、忽左忽右" },
         { icon: "film", title: "偏爱的电影", text: "小津安二郎、是枝裕和、慢节奏公路片" },
       ],
+      dateIdeas: [
+        { icon: "book-open", title: "逛独立书店", detail: "单向空间或晓风书屋，周末上午" },
+        { icon: "coffee", title: "找一家手冲店", detail: "浅烘水洗，安静坐一会儿" },
+        { icon: "footprints", title: "沿运河散步", detail: "5 公里左右，不赶时间" },
+      ],
       moments: [
         {
           date: "昨天 21:40",
@@ -209,6 +214,11 @@
         { icon: "podcast", title: "通勤播客", text: "设计考古、商业访谈、城市观察" },
         { icon: "music", title: "骑行歌单", text: "合成器流行、后摇、轻电子" },
       ],
+      dateIdeas: [
+        { icon: "bike", title: "清晨沿江骑行", detail: "闻涛路到复兴大桥，轻松一点" },
+        { icon: "camera", title: "带胶片机逛老街", detail: "边走边拍，一小时左右" },
+        { icon: "utensils", title: "找一家小面馆", detail: "不排队，吃完继续走" },
+      ],
       moments: [
         {
           date: "昨天 18:20",
@@ -324,6 +334,11 @@
         { icon: "book-open", title: "常逛旧书", text: "艺术史、展览图录、旧旅行手册" },
         { icon: "croissant", title: "面包地图", text: "酸种、恰巴塔和季节果酱" },
         { icon: "film", title: "偏爱的电影", text: "瓦尔达、动画长片、展览纪录片" },
+      ],
+      dateIdeas: [
+        { icon: "disc-3", title: "逛黑胶唱片店", detail: "各自挑一张，再交换理由" },
+        { icon: "book-open", title: "旧书市集淘书", detail: "周末下午，慢慢逛" },
+        { icon: "croissant", title: "试一家手作面包", detail: "酸种或恰巴塔，配黑咖" },
       ],
       moments: [
         {
@@ -957,6 +972,22 @@
       .join("");
   }
 
+  function plansMarkup(profile) {
+    return profile.dateIdeas
+      .map(
+        (item) => `
+          <div class="plan-item">
+            <span class="plan-icon">${icon(item.icon)}</span>
+            <span>
+              <strong>${escapeHtml(item.title)}</strong>
+              <small>${escapeHtml(item.detail)}</small>
+            </span>
+          </div>
+        `,
+      )
+      .join("");
+  }
+
   function timelineMarkup(profile) {
     return profile.timeline
       .map(
@@ -1034,6 +1065,7 @@
     const tocItems = [
       { id: "profile-match", icon: "sparkles", label: "推荐原因" },
       { id: "profile-habits", icon: "coffee", label: "生活习惯" },
+      { id: "profile-plans", icon: "compass", label: "见面灵感" },
       { id: "profile-experience", icon: "briefcase-business", label: "经历" },
       { id: "profile-moments", icon: "history", label: "动态" },
     ];
@@ -1053,7 +1085,6 @@
                   <div class="profile-photo-slide">
                     <figure class="profile-photo-card photo-${index + 1}">
                       <span class="photo-placeholder-icon">${icon("image")}</span>
-                      <figcaption>0${index + 1}</figcaption>
                     </figure>
                   </div>
                 `,
@@ -1131,11 +1162,23 @@
             <div class="lifestyle-grid">${lifestyleMarkup(profile, 4)}</div>
           </section>
 
+          <section class="profile-section" id="profile-plans" data-profile-section>
+            <div class="section-title-row">
+              <div class="section-heading-top">
+                <span class="eyebrow">见面灵感</span>
+                <span class="section-number">03</span>
+              </div>
+              <h2>可以一起做的事</h2>
+              <p>如果彼此感兴趣，可以从这些轻松的小计划开始。</p>
+            </div>
+            <div class="plan-list">${plansMarkup(profile)}</div>
+          </section>
+
           <section class="profile-section" id="profile-experience" data-profile-section>
             <div class="section-title-row">
               <div class="section-heading-top">
                 <span class="eyebrow">公开履历</span>
-                <span class="section-number">03</span>
+                <span class="section-number">04</span>
               </div>
               <h2>经历</h2>
               <p>只保留与公开社交场景相关的经历。</p>
@@ -1147,7 +1190,7 @@
             <div class="section-title-row">
               <div class="section-heading-top">
                 <span class="eyebrow">最近公开</span>
-                <span class="section-number">04</span>
+                <span class="section-number">05</span>
               </div>
               <h2>最近动态</h2>
               <p>她最近主动分享的两件小事。</p>
