@@ -22,7 +22,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("[data-profile-card]")).toHaveCount(1);
   const initialCardMessages = page.locator(".wechat-card-message");
   await expect(initialCardMessages).toHaveCount(1);
-  await expect(page.locator(".assistant-logo")).toHaveCount(2);
+  await expect(page.locator(".assistant-logo")).toHaveCount(3);
   await expect(page.locator(".assistant-logo img").first()).toHaveAttribute(
     "src",
     /qianbian-tile\.png$/,
@@ -32,12 +32,25 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     .filter({ has: page.locator(".signal-chip") })
     .last();
   await expect(initialRecommendation.locator(".assistant-logo")).toHaveCount(1);
-  await expect(initialRecommendation.locator(".wechat-card-message")).toHaveCount(
-    1,
-  );
+  await expect(
+    initialRecommendation.locator(".wechat-card-message"),
+  ).toHaveCount(0);
   await expect(initialRecommendation.locator("[data-profile-card]")).toHaveCount(
-    1,
+    0,
   );
+  const initialCardMessage = page
+    .locator(".assistant-message")
+    .filter({ has: page.locator(".wechat-card-message") })
+    .last();
+  await expect(initialCardMessage.locator(".assistant-logo")).toHaveCount(1);
+  await expect(initialCardMessage.locator("[data-profile-card]")).toHaveCount(1);
+  expect(
+    await initialRecommendation.evaluate(
+      (message) =>
+        message.nextElementSibling?.querySelector("[data-profile-card]")?.dataset
+          .profileCard,
+    ),
+  ).toBe("lin");
   expect(
     await initialCardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),

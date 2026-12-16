@@ -485,7 +485,7 @@
   function recommendationPushMarkup(options) {
     const chips = options.insightChips || [];
     const firstProfile = profiles[options.ids[0]];
-    const body = `
+    const explanationBody = `
       ${options.copy ? `<div class="assistant-copy"><p>${escapeHtml(options.copy)}</p></div>` : ""}
       ${
         chips.length
@@ -499,10 +499,25 @@
             </div>`
           : ""
       }
-      ${firstProfile ? pushedCardMarkup(firstProfile) : ""}
     `;
 
-    return assistantMessageMarkup(body, { time: options.time || "刚刚" });
+    const explanationMessage =
+      options.copy || chips.length
+        ? assistantMessageMarkup(explanationBody, {
+            time: options.time || "刚刚",
+          })
+        : "";
+    const cardMessage = firstProfile
+      ? assistantMessageMarkup(pushedCardMarkup(firstProfile), {
+          time: options.time || "刚刚",
+        })
+      : "";
+
+    if (explanationMessage && cardMessage) {
+      return `<div class="assistant-sequence">${explanationMessage}${cardMessage}</div>`;
+    }
+
+    return `${explanationMessage}${cardMessage}`;
   }
 
   function assistantMessageMarkup(body, options) {

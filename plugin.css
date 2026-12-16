@@ -346,6 +346,11 @@ textarea,
   gap: 15px;
 }
 
+.assistant-sequence {
+  display: grid;
+  gap: 8px;
+}
+
 .day-divider {
   margin: 0 0 3px;
   color: var(--phone-muted);
@@ -479,7 +484,6 @@ textarea,
 .wechat-card-message {
   display: block;
   min-width: 0;
-  margin-top: 10px;
 }
 
 .wechat-card-content {
