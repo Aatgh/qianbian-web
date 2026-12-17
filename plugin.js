@@ -541,7 +541,6 @@
         class="profile-card${isSaved ? " is-saved" : ""}"
         type="button"
         data-profile-card="${profile.id}"
-        style="--card-accent:${profile.cardAccent};--card-tint:${profile.cardTint};--card-pale:${profile.cardPale}"
         aria-label="查看${profile.name}的个人资料"
       >
         <span class="card-avatar">

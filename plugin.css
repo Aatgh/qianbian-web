@@ -499,11 +499,11 @@ textarea,
   gap: 6px;
   margin-left: 2px;
   padding: 0 10px 0 8px;
-  border: 1px solid rgba(23, 32, 29, 0.07);
+  border: 1px solid rgba(23, 32, 29, 0.1);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 3px 10px rgba(20, 30, 27, 0.055);
-  color: #68706c;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: none;
+  color: #707874;
   font-size: 9.5px;
   font-weight: 620;
   backdrop-filter: blur(12px);
@@ -515,15 +515,15 @@ textarea,
 }
 
 .next-card-action:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: #f0f2f2;
+  color: #4e5552;
   transform: translateY(-1px);
 }
 
 .next-card-action svg {
   width: 13px;
   height: 13px;
-  color: var(--accent);
+  color: #7c8480;
   stroke-width: 1.9;
 }
 
@@ -537,19 +537,10 @@ textarea,
   gap: 10px;
   align-items: center;
   padding: 12px 12px 12px 10px;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
+  border: 1px solid rgba(23, 32, 29, 0.12);
   border-radius: 18px;
-  background:
-    linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--card-tint) 86%, #ffffff) 0%,
-      var(--card-pale) 52%,
-      #ffffff 100%
-    );
-  box-shadow:
-    0 1px 1px rgba(20, 30, 27, 0.035),
-    0 10px 26px color-mix(in srgb, var(--card-accent) 11%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: #ffffff;
+  box-shadow: none;
   color: var(--phone-ink);
   cursor: pointer;
   text-align: left;
@@ -566,31 +557,26 @@ textarea,
   width: 10px;
   height: 10px;
   transform: rotate(45deg);
-  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
-  border-left: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
-  background: color-mix(in srgb, var(--card-tint) 70%, #ffffff);
+  border-bottom: 1px solid rgba(23, 32, 29, 0.12);
+  border-left: 1px solid rgba(23, 32, 29, 0.12);
+  background: #ffffff;
   content: "";
 }
 
 .profile-card:hover {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--card-accent) 42%, transparent);
-  box-shadow:
-    0 2px 3px rgba(20, 30, 27, 0.035),
-    0 15px 34px color-mix(in srgb, var(--card-accent) 18%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border-color: rgba(23, 32, 29, 0.22);
+  box-shadow: none;
 }
 
 .profile-card.is-saved {
-  border-color: color-mix(in srgb, var(--card-accent) 34%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--card-accent) 9%, transparent),
-    0 10px 26px color-mix(in srgb, var(--card-accent) 13%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  border-color: rgba(23, 32, 29, 0.2);
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .profile-card.is-saved::before {
-  border-color: color-mix(in srgb, var(--card-accent) 34%, transparent);
+  border-color: rgba(23, 32, 29, 0.2);
 }
 
 .card-avatar {
@@ -601,10 +587,7 @@ textarea,
   padding: 0;
   border-radius: 50%;
   background: transparent;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.96),
-    0 0 0 2.5px color-mix(in srgb, var(--card-accent) 18%, transparent),
-    0 7px 16px color-mix(in srgb, var(--card-accent) 20%, transparent);
+  box-shadow: 0 0 0 1px rgba(23, 32, 29, 0.08);
 }
 
 .card-avatar img {
@@ -612,7 +595,7 @@ textarea,
   height: 100%;
   border: 2px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent) 12%, var(--phone-line));
+  box-shadow: 0 0 0 1px rgba(23, 32, 29, 0.08);
   object-fit: cover;
 }
 
@@ -648,7 +631,7 @@ textarea,
 .card-person strong svg {
   width: 13px;
   height: 13px;
-  color: var(--card-accent);
+  color: #7e8682;
   stroke-width: 2.3;
 }
 
@@ -656,7 +639,7 @@ textarea,
   display: grid;
   min-width: 0;
   gap: 2px;
-  color: color-mix(in srgb, var(--phone-muted) 82%, var(--card-accent));
+  color: var(--phone-muted);
   font-size: 8.9px;
   font-weight: 560;
   line-height: 1.38;

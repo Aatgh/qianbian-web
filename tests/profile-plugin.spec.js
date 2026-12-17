@@ -147,6 +147,18 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "border-bottom-right-radius",
     "18px",
   );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "background-image",
+    "none",
+  );
+  await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
+    "box-shadow",
+    "none",
+  );
   await expect(page.locator(".recommendation-block")).toHaveCount(0);
   await expect(page.locator(".single-recommendation")).toHaveCount(0);
   await expect(
