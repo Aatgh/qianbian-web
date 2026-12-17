@@ -166,6 +166,10 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".capability-card")).toContainText("内容策划");
   await expect(page.locator(".capability-card")).toContainText("品牌叙事");
   await expect(page.locator(".capability-card")).toContainText("从业 6 年");
+  await expect(page.locator(".capability-card")).toContainText("约 1 天响应");
+  await expect(page.locator(".capability-card")).not.toContainText(
+    "杭州西湖区",
+  );
   await expect(page.locator(".need-match-pill")).toHaveCount(0);
   await expect(page.locator(".intro-card")).toContainText("关于我");
   await expect(page.locator(".intro-card")).toContainText(

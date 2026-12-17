@@ -37,7 +37,7 @@
       personalityTags: ["慢热", "有边界感", "阅读型", "周末早起", "安静社交"],
       professionalSummary: "6 年内容与出版经验，擅长把品牌和城市故事做成可读、可传播的内容。",
       capabilities: ["内容策划", "图书编辑", "品牌叙事", "线下活动"],
-      professionalStats: ["从业 6 年", "杭州西湖区", "可远程协作"],
+      professionalStats: ["从业 6 年", "约 1 天响应", "可远程协作"],
       reason: "你们都收藏了单向空间，也都喜欢在周末上午逛书店。",
       matchPoints: [
         {
@@ -167,7 +167,7 @@
       personalityTags: ["行动派", "摄影控", "节奏稳定", "轻度社恐", "周末户外"],
       professionalSummary: "7 年产品与体验设计经验，擅长把复杂服务整理成清晰、好用的流程。",
       capabilities: ["产品设计", "交互设计", "用户研究", "服务设计"],
-      professionalStats: ["从业 7 年", "杭州滨江区", "可远程协作"],
+      professionalStats: ["从业 7 年", "约 1 天响应", "可远程协作"],
       reason: "你们都习惯在周末上午出门，用步行或骑行认识一座城市。",
       matchPoints: [
         {
@@ -297,7 +297,7 @@
       personalityTags: ["慢社交", "旧物收藏", "黑胶唱片", "面包控", "小范围活动"],
       professionalSummary: "5 年展览与公共文化项目经验，擅长主题策划、内容组织和社区活动落地。",
       capabilities: ["展览策划", "公共教育", "内容运营", "社区活动"],
-      professionalStats: ["从业 5 年", "杭州拱墅区", "周末可约"],
+      professionalStats: ["从业 5 年", "周末可约", "可线下协作"],
       reason: "你们都偏爱小型线下活动，也会为一家旧书店专程绕路。",
       matchPoints: [
         {
@@ -1158,6 +1158,11 @@
     const matchesCurrentNeed = Boolean(
       state.currentNeedLabel && matchedCapabilities.length > 0,
     );
+    const professionalStats = (profile.professionalStats || []).filter(
+      (stat) =>
+        stat !== `${profile.city}${profile.district}` &&
+        stat !== `${profile.city} · ${profile.district}`,
+    );
 
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
@@ -1221,7 +1226,7 @@
                 .join("")}
             </div>
             <div class="professional-stats">
-              ${(profile.professionalStats || [])
+              ${professionalStats
                 .map(
                   (stat) =>
                     `<span>${icon("badge-check")}${escapeHtml(stat)}</span>`,
