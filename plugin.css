@@ -1135,17 +1135,6 @@ textarea,
   box-shadow: 0 8px 22px rgba(20, 30, 27, 0.055);
 }
 
-.identity-card {
-  border-color: color-mix(in srgb, var(--card-accent) 14%, var(--phone-line));
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff 0%,
-      var(--card-pale) 58%,
-      color-mix(in srgb, var(--card-tint) 58%, #ffffff) 100%
-    );
-}
-
 .identity-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1165,7 +1154,7 @@ textarea,
 .identity-meta svg {
   width: 12px;
   height: 12px;
-  color: var(--card-accent);
+  color: var(--accent);
   stroke-width: 1.9;
 }
 

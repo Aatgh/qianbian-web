@@ -148,6 +148,14 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".detail-card")).toHaveCount(4);
   await expect(page.locator(".identity-card")).toContainText("林知夏");
+  await expect(page.locator(".identity-card")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(page.locator(".identity-card")).toHaveCSS(
+    "background-image",
+    "none",
+  );
   await expect(page.locator(".profile-gender")).toHaveText("女");
   await expect(page.locator(".identity-card")).toContainText("28 岁");
   await expect(page.locator(".identity-card")).toContainText("杭州 · 西湖区");

@@ -1114,10 +1114,7 @@
         </section>
 
         <section class="profile-intro">
-          <article
-            class="detail-card identity-card"
-            style="--card-accent:${profile.cardAccent};--card-tint:${profile.cardTint};--card-pale:${profile.cardPale}"
-          >
+          <article class="detail-card identity-card">
             <div class="profile-name-row">
               <div class="hero-identity">
                 <h1>${profile.name}${icon("badge-check")}</h1>
