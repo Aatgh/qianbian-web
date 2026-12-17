@@ -1201,7 +1201,11 @@
                 (_, index) => `
                   <div class="profile-photo-slide">
                     <figure class="profile-photo-card photo-${index + 1}">
-                      <span class="photo-placeholder-icon">${icon("image")}</span>
+                      <img
+                        class="photo-placeholder-portrait"
+                        src="${profile.avatar}"
+                        alt=""
+                      />
                     </figure>
                   </div>
                 `,

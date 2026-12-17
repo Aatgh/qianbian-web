@@ -162,6 +162,11 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-nav-title")).toContainText("吴师傅");
   await expect(page.locator(".profile-photo-card")).toHaveCount(3);
   await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
+  await expect(page.locator(".photo-placeholder-portrait")).toHaveCount(3);
+  await expect(page.locator(".photo-placeholder-portrait").first()).toHaveAttribute(
+    "src",
+    /avatar-blank\.svg$/,
+  );
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".detail-card")).toHaveCount(5);
   await expect(page.locator(".identity-card")).toContainText("吴师傅");
