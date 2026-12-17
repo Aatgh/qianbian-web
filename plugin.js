@@ -35,6 +35,9 @@
       hometown: "浙江宁波",
       relationshipGoal: "先做朋友，期待稳定关系",
       personalityTags: ["慢热", "有边界感", "阅读型", "周末早起", "安静社交"],
+      professionalSummary: "6 年内容与出版经验，擅长把品牌和城市故事做成可读、可传播的内容。",
+      capabilities: ["内容策划", "图书编辑", "品牌叙事", "线下活动"],
+      professionalStats: ["从业 6 年", "杭州西湖区", "可远程协作"],
       reason: "你们都收藏了单向空间，也都喜欢在周末上午逛书店。",
       matchPoints: [
         {
@@ -162,6 +165,9 @@
       hometown: "浙江绍兴",
       relationshipGoal: "从共同兴趣开始，慢慢了解",
       personalityTags: ["行动派", "摄影控", "节奏稳定", "轻度社恐", "周末户外"],
+      professionalSummary: "7 年产品与体验设计经验，擅长把复杂服务整理成清晰、好用的流程。",
+      capabilities: ["产品设计", "交互设计", "用户研究", "服务设计"],
+      professionalStats: ["从业 7 年", "杭州滨江区", "可远程协作"],
       reason: "你们都习惯在周末上午出门，用步行或骑行认识一座城市。",
       matchPoints: [
         {
@@ -289,6 +295,9 @@
       hometown: "江苏苏州",
       relationshipGoal: "慢热，期待认真认识",
       personalityTags: ["慢社交", "旧物收藏", "黑胶唱片", "面包控", "小范围活动"],
+      professionalSummary: "5 年展览与公共文化项目经验，擅长主题策划、内容组织和社区活动落地。",
+      capabilities: ["展览策划", "公共教育", "内容运营", "社区活动"],
+      professionalStats: ["从业 5 年", "杭州拱墅区", "周末可约"],
       reason: "你们都偏爱小型线下活动，也会为一家旧书店专程绕路。",
       matchPoints: [
         {
@@ -387,6 +396,27 @@
         { label: "近期动态", count: "3 项", note: "主动公开内容" },
       ],
     },
+    wu: {
+      id: "wu",
+      name: "吴师傅",
+      handle: "@wu_service",
+      avatar: "assets/plugin/avatar-blank.svg",
+      age: 42,
+      gender: "男",
+      city: "杭州",
+      district: "拱墅区",
+      job: "水电维修师",
+      company: "个人上门服务",
+      match: 96,
+      cardAccent: "#236c88",
+      cardTint: "#dbeaf1",
+      cardPale: "#f5fafc",
+      cardInterests: ["水电", "维修"],
+      tags: ["水电维修", "漏水排查", "灯具安装"],
+      professionalSummary: "8 年住宅水电维修经验，擅长漏水排查、电路检修和灯具安装，可上门服务。",
+      capabilities: ["水电维修", "漏水排查", "电路检修", "灯具安装", "管道疏通"],
+      professionalStats: ["从业 8 年", "杭州主城可上门", "一般 1-2 小时响应"],
+    },
   };
 
   const state = {
@@ -401,6 +431,8 @@
     interestProfileId: "lin",
     interestMode: "contact",
     interestSubmitted: false,
+    currentNeedLabel: "",
+    needKeywords: [],
   };
 
   const chatView = document.getElementById("chat-view");
@@ -630,6 +662,21 @@
   }
 
   function classifyQuery(query) {
+    if (/水电|水管|漏水|电路|灯具|维修|疏通|电工/.test(query)) {
+      return {
+        ids: ["wu"],
+        reply:
+          "我按“水电维修”理解你的需求，先为你找到一位可上门的水电师傅。他的能力会按你的需求优先展示。",
+        insightChips: [
+          { icon: "wrench", label: "水电维修" },
+          { icon: "map-pin", label: "杭州可上门" },
+          { icon: "clock", label: "1-2 小时响应" },
+        ],
+        needLabel: "水电工",
+        needKeywords: ["水电", "漏水", "电路", "灯具", "疏通"],
+      };
+    }
+
     if (/骑行|运动|户外|摄影|相机|胶片/.test(query)) {
       return {
         ids: ["zhou", "lin"],
@@ -753,6 +800,8 @@
       const result = classifyQuery(text);
       state.currentRecommendations = result.ids.slice();
       state.recommendationIndex = 0;
+      state.currentNeedLabel = result.needLabel || "";
+      state.needKeywords = result.needKeywords || [];
       chatThread.insertAdjacentHTML(
         "beforeend",
         recommendationPushMarkup({
@@ -835,7 +884,7 @@
       return;
     }
 
-    const ids = profileOrder.filter((id) => state.saved.has(id));
+    const ids = Object.keys(profiles).filter((id) => state.saved.has(id));
     state.currentRecommendations = ids.slice();
     state.recommendationIndex = 0;
     lockNextActions();
@@ -1086,6 +1135,19 @@
   }
 
   function renderProfile(profile) {
+    const needKeywords = state.needKeywords || [];
+    const capabilities = profile.capabilities || [];
+    const matchedCapabilities = capabilities.filter((capability) =>
+      needKeywords.some((keyword) => capability.includes(keyword)),
+    );
+    const orderedCapabilities = [
+      ...matchedCapabilities,
+      ...capabilities.filter((capability) => !matchedCapabilities.includes(capability)),
+    ];
+    const matchesCurrentNeed = Boolean(
+      state.currentNeedLabel && matchedCapabilities.length > 0,
+    );
+
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
       <article class="profile-page" data-profile-id="${profile.id}">
@@ -1127,37 +1189,34 @@
             </div>
           </article>
 
-          <article class="detail-card intro-card">
-            <h2 class="detail-card-title">${icon("user-round")}关于我</h2>
-            <p class="profile-bio">${escapeHtml(profile.bio)}</p>
-            <div class="about-chip-list">
-              <span class="about-chip" aria-label="身高 ${profile.height}">
-                ${icon("ruler")}
-                <strong>${profile.height}</strong>
-              </span>
-              <span class="about-chip" aria-label="体重 ${profile.weight}">
-                ${icon("weight")}
-                <strong>${profile.weight}</strong>
-              </span>
-              <span class="about-chip is-wide" aria-label="做什么 ${escapeHtml(profile.job)}">
-                ${icon("briefcase-business")}
-                <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
-              </span>
-              <span class="about-chip is-wide" aria-label="交友期待 ${escapeHtml(profile.relationshipGoal)}">
-                ${icon("heart")}
-                <strong>${escapeHtml(profile.relationshipGoal)}</strong>
-              </span>
+          <article class="detail-card capability-card">
+            <h2 class="detail-card-title">${icon("briefcase-business")}能做什么</h2>
+            ${
+              matchesCurrentNeed
+                ? `<div class="need-match-pill">${icon("sparkles")}匹配你的需求 · ${escapeHtml(state.currentNeedLabel)}</div>`
+                : ""
+            }
+            <p class="professional-summary">${escapeHtml(profile.professionalSummary || profile.bio)}</p>
+            <div class="capability-list">
+              ${orderedCapabilities
+                .map(
+                  (capability) => `
+                    <span class="capability-chip${matchedCapabilities.includes(capability) ? " is-matched" : ""}">
+                      ${icon("check")}
+                      ${escapeHtml(capability)}
+                    </span>
+                  `,
+                )
+                .join("")}
             </div>
-          </article>
-
-          <article class="detail-card tags-card">
-            <h2 class="detail-card-title">${icon("tag")}个人标签</h2>
-            <div class="profile-tag-list">${personalityTagsMarkup(profile)}</div>
-          </article>
-
-          <article class="detail-card plans-card">
-            <h2 class="detail-card-title">${icon("compass")}见面灵感</h2>
-            <div class="plan-list">${plansMarkup(profile)}</div>
+            <div class="professional-stats">
+              ${(profile.professionalStats || [])
+                .map(
+                  (stat) =>
+                    `<span>${icon("badge-check")}${escapeHtml(stat)}</span>`,
+                )
+                .join("")}
+            </div>
           </article>
         </section>
       </article>
@@ -1423,7 +1482,7 @@
           </button>
         `;
     } else if (name === "saved") {
-      const savedProfiles = profileOrder
+      const savedProfiles = Object.keys(profiles)
         .filter((id) => state.saved.has(id))
         .map((id) => profiles[id]);
 

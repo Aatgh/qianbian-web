@@ -1179,6 +1179,96 @@ textarea,
   stroke-width: 2;
 }
 
+.need-match-pill {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f2d5e2, #f8eaf1);
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.need-match-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.professional-summary {
+  margin: 0;
+  color: #2a302d;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.68;
+}
+
+.capability-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.capability-chip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: #f2f2f4;
+  color: #4c5250;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.capability-chip svg {
+  width: 15px;
+  height: 15px;
+  color: #8d9290;
+  stroke-width: 2.1;
+}
+
+.capability-chip.is-matched {
+  background: linear-gradient(135deg, #f0d4e1, #f8eaf1);
+  box-shadow: inset 0 0 0 1px rgba(166, 36, 102, 0.1);
+  color: var(--accent-deep);
+}
+
+.capability-chip.is-matched svg {
+  color: var(--accent);
+}
+
+.professional-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 13px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eceef0;
+}
+
+.professional-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #7a7f7d;
+  font-size: 12px;
+  font-weight: 520;
+}
+
+.professional-stats svg {
+  width: 14px;
+  height: 14px;
+  color: #9ca09f;
+  stroke-width: 2;
+}
+
 .profile-bio {
   margin: 0;
   color: #2a302d;
