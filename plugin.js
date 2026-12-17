@@ -545,15 +545,20 @@
     `;
   }
 
-  function pushedCardMarkup(profile) {
+  function pushedCardMarkup(profile, allowNext) {
+    const showNext = allowNext !== false;
     return `
       <div class="wechat-card-message">
         <div class="wechat-card-content">
           ${profileCardMarkup(profile)}
-          <button class="next-card-action" type="button" data-next-recommendation>
-            ${icon("refresh-cw")}
-            不满意，换一个
-          </button>
+          ${
+            showNext
+              ? `<button class="next-card-action" type="button" data-next-recommendation>
+                  ${icon("refresh-cw")}
+                  不满意，换一个
+                </button>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -585,9 +590,12 @@
           })
         : "";
     const cardMessage = firstProfile
-      ? assistantMessageMarkup(pushedCardMarkup(firstProfile), {
+      ? assistantMessageMarkup(
+          pushedCardMarkup(firstProfile, options.allowNext !== false),
+          {
           time: options.time || "刚刚",
-        })
+          },
+        )
       : "";
 
     if (explanationMessage && cardMessage) {
@@ -666,6 +674,20 @@
         ],
         ids: initialRecommendationOrder,
         time: "14:31",
+      })}
+      ${userMessageMarkup("再帮我看看，有没有适合认识的女生？", "14:33")}
+      ${recommendationPushMarkup({
+        copy: "可以。我按“杭州同城、喜欢阅读、节奏安静、周末有空”筛了一遍，先推一位生活方式更接近的女生。",
+        insightTitle: "女生推荐依据",
+        insightChips: [
+          { icon: "map-pin", label: "杭州同城" },
+          { icon: "book-open", label: "喜欢阅读" },
+          { icon: "users-round", label: "安静社交" },
+          { icon: "calendar-days", label: "周末有空" },
+        ],
+        ids: ["lin"],
+        allowNext: false,
+        time: "14:35",
       })}
     `;
 

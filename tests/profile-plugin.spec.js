@@ -19,10 +19,10 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-side")).toHaveCount(0);
 
   await expect(page.locator("#chat-view")).toBeVisible();
-  await expect(page.locator("[data-profile-card]")).toHaveCount(1);
+  await expect(page.locator("[data-profile-card]")).toHaveCount(2);
   const initialCardMessages = page.locator(".wechat-card-message");
-  await expect(initialCardMessages).toHaveCount(1);
-  await expect(page.locator(".assistant-logo")).toHaveCount(3);
+  await expect(initialCardMessages).toHaveCount(2);
+  await expect(page.locator(".assistant-logo")).toHaveCount(5);
   await expect(page.locator(".assistant-logo img").first()).toHaveAttribute(
     "src",
     /qianbian-tile\.png$/,
@@ -50,14 +50,19 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
         message.nextElementSibling?.querySelector("[data-profile-card]")?.dataset
           .profileCard,
     ),
-  ).toBe("wu");
+  ).toBe("lin");
   expect(
     await initialCardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
     ),
-  ).toEqual([1]);
+  ).toEqual([1, 1]);
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
   await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(0);
+  await expect(page.locator('[data-profile-card="lin"]')).toHaveCount(1);
+  await expect(page.locator(".user-bubble")).toHaveCount(2);
+  await expect(page.locator(".user-bubble").last()).toContainText(
+    "有没有适合认识的女生",
+  );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
     "吴师傅",
   );
@@ -66,6 +71,15 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
     "水电 · 维修",
+  );
+  await expect(page.locator("[data-profile-card]").last()).toContainText(
+    "林知夏",
+  );
+  await expect(page.locator("[data-profile-card]").last()).toContainText(
+    "28 岁 · 女",
+  );
+  await expect(page.locator("[data-profile-card]").last()).toContainText(
+    "独立书店 · 手冲",
   );
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "同频",
@@ -76,12 +90,15 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   const metaFits = await page.locator(".card-meta > span").evaluateAll((elements) =>
     elements.map((element) => element.scrollWidth <= element.clientWidth),
   );
-  expect(metaFits).toEqual([true, true]);
+  expect(metaFits.every(Boolean)).toBe(true);
   const cardBox = await page.locator("[data-profile-card]").first().boundingBox();
   expect(cardBox.width).toBeGreaterThanOrEqual(188);
   expect(cardBox.width).toBeLessThanOrEqual(210);
-  await expect(page.locator(".card-avatar")).toHaveCSS("border-radius", "50%");
-  await expect(page.locator(".card-avatar img")).toHaveAttribute(
+  await expect(page.locator(".card-avatar").first()).toHaveCSS(
+    "border-radius",
+    "50%",
+  );
+  await expect(page.locator(".card-avatar img").first()).toHaveAttribute(
     "src",
     /avatar-blank\.svg$/,
   );
@@ -280,12 +297,12 @@ test("conversation prompts update recommendations and open profile cards", async
   await page.locator("#chat-input").fill("周末能一起逛独立书店");
   await page.locator(".send-button").click();
   const cardMessages = page.locator(".wechat-card-message");
-  await expect(cardMessages).toHaveCount(2);
+  await expect(cardMessages).toHaveCount(3);
   expect(
     await cardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
     ),
-  ).toEqual([1, 1]);
+  ).toEqual([1, 1, 1]);
 
   const latestSignalMessage = page
     .locator(".assistant-message")
@@ -322,7 +339,7 @@ test("service need pushes a plumber and highlights matching capabilities", async
   await page.locator(".send-button").click();
 
   const cardMessages = page.locator(".wechat-card-message");
-  await expect(cardMessages).toHaveCount(2);
+  await expect(cardMessages).toHaveCount(3);
   const wuCard = cardMessages.last();
   await expect(wuCard).toContainText("吴师傅");
   await expect(wuCard).toContainText("42 岁 · 男");
@@ -360,12 +377,14 @@ test("service need pushes a plumber and highlights matching capabilities", async
 test("rejecting one card pushes only the next single card", async ({ page }) => {
   await page.goto(pluginUrl);
 
-  await expect(page.locator(".wechat-card-message")).toHaveCount(1);
-  await expect(page.locator(".wechat-card-message")).toContainText("吴师傅");
+  await expect(page.locator(".wechat-card-message")).toHaveCount(2);
+  await expect(page.locator(".wechat-card-message").first()).toContainText(
+    "吴师傅",
+  );
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
 
   await page.locator("[data-next-recommendation]:visible").click();
-  await expect(page.locator(".wechat-card-message")).toHaveCount(2);
+  await expect(page.locator(".wechat-card-message")).toHaveCount(3);
   await expect(page.locator(".wechat-card-message").last()).toContainText(
     "周予安",
   );
@@ -380,7 +399,7 @@ test("rejecting one card pushes only the next single card", async ({ page }) => 
   ).toHaveCount(1);
 
   await page.locator("[data-next-recommendation]:visible").click();
-  await expect(page.locator(".wechat-card-message")).toHaveCount(3);
+  await expect(page.locator(".wechat-card-message")).toHaveCount(4);
   await expect(page.locator(".wechat-card-message").last()).toContainText(
     "陈澄",
   );
@@ -390,6 +409,7 @@ test("rejecting one card pushes only the next single card", async ({ page }) => 
   await expect(page.locator('[data-profile-card="wu"]')).toHaveCount(1);
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(1);
   await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(1);
+  await expect(page.locator('[data-profile-card="lin"]')).toHaveCount(1);
   expect(
     await page
       .locator(".assistant-message")
@@ -458,7 +478,7 @@ test("mobile entry fills the viewport without horizontal overflow", async ({
   expect(metrics.phone.y).toBe(0);
   expect(metrics.phone.width).toBe(390);
   expect(metrics.phone.height).toBe(844);
-  expect(metrics.cards).toBe(1);
+  expect(metrics.cards).toBe(2);
 
   await page.locator('[data-profile-card="wu"]').click();
 
