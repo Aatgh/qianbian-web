@@ -133,19 +133,19 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".card-chevron")).toHaveCount(0);
   await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
     "border-top-left-radius",
-    "16px",
+    "18px",
   );
   await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
     "border-top-right-radius",
-    "16px",
+    "18px",
   );
   await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
     "border-bottom-left-radius",
-    "16px",
+    "18px",
   );
   await expect(page.locator("[data-profile-card]").first()).toHaveCSS(
     "border-bottom-right-radius",
-    "16px",
+    "18px",
   );
   await expect(page.locator(".recommendation-block")).toHaveCount(0);
   await expect(page.locator(".single-recommendation")).toHaveCount(0);

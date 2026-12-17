@@ -488,61 +488,68 @@ textarea,
 .wechat-card-content {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: 5px;
 }
 
 .next-card-action {
   display: inline-flex;
   width: max-content;
-  min-height: 30px;
+  min-height: 32px;
   align-items: center;
-  gap: 5px;
-  margin-left: 1px;
-  padding: 0 7px;
+  gap: 6px;
+  margin-left: 2px;
+  padding: 0 10px 0 8px;
+  border: 1px solid rgba(23, 32, 29, 0.07);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
-  color: var(--phone-muted);
-  font-size: 9px;
-  font-weight: 590;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 3px 10px rgba(20, 30, 27, 0.055);
+  color: #68706c;
+  font-size: 9.5px;
+  font-weight: 620;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition:
     color 180ms ease,
-    background 180ms ease;
+    background 180ms ease,
+    transform 180ms var(--ease);
 }
 
 .next-card-action:hover {
   background: var(--accent-soft);
   color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .next-card-action svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
   stroke-width: 1.9;
 }
 
 .profile-card {
   position: relative;
   display: grid;
-  width: 64%;
-  min-width: 188px;
-  max-width: 204px;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 8px;
+  width: 66%;
+  min-width: 192px;
+  max-width: 210px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  padding: 10px 11px;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 15%, var(--phone-line));
-  border-radius: 16px;
+  padding: 12px 12px 12px 10px;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
+  border-radius: 18px;
   background:
     linear-gradient(
-      132deg,
-      color-mix(in srgb, var(--card-tint) 78%, #ffffff) 0%,
-      var(--card-pale) 44%,
+      140deg,
+      color-mix(in srgb, var(--card-tint) 86%, #ffffff) 0%,
+      var(--card-pale) 52%,
       #ffffff 100%
     );
   box-shadow:
     0 1px 1px rgba(20, 30, 27, 0.035),
-    0 9px 24px rgba(20, 30, 27, 0.075),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 10px 26px color-mix(in srgb, var(--card-accent) 11%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   color: var(--phone-ink);
   cursor: pointer;
   text-align: left;
@@ -554,23 +561,23 @@ textarea,
 
 .profile-card::before {
   position: absolute;
-  top: 16px;
+  top: 17px;
   left: -5px;
   width: 10px;
   height: 10px;
   transform: rotate(45deg);
-  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 15%, var(--phone-line));
-  border-left: 1px solid color-mix(in srgb, var(--card-accent) 15%, var(--phone-line));
-  background: color-mix(in srgb, var(--card-tint) 62%, #ffffff);
+  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
+  border-left: 1px solid color-mix(in srgb, var(--card-accent) 22%, var(--phone-line));
+  background: color-mix(in srgb, var(--card-tint) 70%, #ffffff);
   content: "";
 }
 
 .profile-card:hover {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--card-accent) 34%, transparent);
+  border-color: color-mix(in srgb, var(--card-accent) 42%, transparent);
   box-shadow:
     0 2px 3px rgba(20, 30, 27, 0.035),
-    0 13px 30px rgba(20, 30, 27, 0.11),
+    0 15px 34px color-mix(in srgb, var(--card-accent) 18%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
@@ -578,7 +585,7 @@ textarea,
   border-color: color-mix(in srgb, var(--card-accent) 34%, transparent);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--card-accent) 9%, transparent),
-    0 9px 24px rgba(20, 30, 27, 0.075),
+    0 10px 26px color-mix(in srgb, var(--card-accent) 13%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
@@ -589,12 +596,15 @@ textarea,
 .card-avatar {
   position: relative;
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
   background: transparent;
-  box-shadow: 0 5px 12px color-mix(in srgb, var(--card-accent) 12%, transparent);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.96),
+    0 0 0 2.5px color-mix(in srgb, var(--card-accent) 18%, transparent),
+    0 7px 16px color-mix(in srgb, var(--card-accent) 20%, transparent);
 }
 
 .card-avatar img {
@@ -602,7 +612,7 @@ textarea,
   height: 100%;
   border: 2px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent) 13%, var(--phone-line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent) 12%, var(--phone-line));
   object-fit: cover;
 }
 
@@ -610,8 +620,8 @@ textarea,
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: 2px solid #ffffff;
   border-radius: 50%;
   background: #2f8a74;
@@ -621,7 +631,7 @@ textarea,
 .card-person {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: 4px;
 }
 
 .card-person strong {
@@ -629,15 +639,15 @@ textarea,
   min-width: 0;
   align-items: center;
   gap: 4px;
-  color: #141c19;
-  font-size: 14px;
+  color: #17201d;
+  font-size: 14.5px;
   font-weight: 700;
   line-height: 1.15;
 }
 
 .card-person strong svg {
-  width: 12.5px;
-  height: 12.5px;
+  width: 13px;
+  height: 13px;
   color: var(--card-accent);
   stroke-width: 2.3;
 }
@@ -645,11 +655,11 @@ textarea,
 .card-meta {
   display: grid;
   min-width: 0;
-  gap: 1px;
-  color: color-mix(in srgb, var(--phone-muted) 88%, var(--card-accent));
-  font-size: 8.6px;
-  font-weight: 540;
-  line-height: 1.35;
+  gap: 2px;
+  color: color-mix(in srgb, var(--phone-muted) 82%, var(--card-accent));
+  font-size: 8.9px;
+  font-weight: 560;
+  line-height: 1.38;
 }
 
 .card-meta > span {
