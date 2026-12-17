@@ -413,7 +413,6 @@
   const profileScroll = document.getElementById("profile-scroll");
   const profileCrumbName = document.getElementById("profile-crumb-name");
   const profileSaveTop = document.getElementById("profile-save-top");
-  const floatingInterest = document.getElementById("floating-interest");
   const sheetBackdrop = document.getElementById("sheet-backdrop");
   const bottomSheet = document.getElementById("bottom-sheet");
   const sheetContent = document.getElementById("sheet-content");
@@ -1115,59 +1114,51 @@
 
         <section class="profile-intro">
           <article class="detail-card identity-card">
-            <div class="profile-name-row">
+            <div class="identity-name-line">
               <div class="hero-identity">
                 <h1>${profile.name}${icon("badge-check")}</h1>
               </div>
+              <strong class="identity-age">${profile.age}</strong>
               <span class="profile-gender">${escapeHtml(profile.gender)}</span>
             </div>
-            <div class="identity-meta">
-              <span>${icon("calendar-days")}${profile.age} 岁</span>
-              <span>${icon("map-pin")}${profile.city} · ${profile.district}</span>
+            <div class="identity-location">
+              ${icon("map-pin")}
+              <span>${profile.city} · ${profile.district}</span>
             </div>
           </article>
 
           <article class="detail-card intro-card">
-            <h2 class="detail-card-title">关于我</h2>
+            <h2 class="detail-card-title">${icon("user-round")}关于我</h2>
             <p class="profile-bio">${escapeHtml(profile.bio)}</p>
-            <div class="profile-stat-grid">
-              <div class="profile-stat is-left">
-                <small>身高</small>
+            <div class="about-chip-list">
+              <span class="about-chip" aria-label="身高 ${profile.height}">
+                ${icon("ruler")}
                 <strong>${profile.height}</strong>
-              </div>
-              <div class="profile-stat is-right">
-                <small>体重</small>
+              </span>
+              <span class="about-chip" aria-label="体重 ${profile.weight}">
+                ${icon("weight")}
                 <strong>${profile.weight}</strong>
-              </div>
-              <div class="profile-stat is-wide">
-                <small>做什么</small>
+              </span>
+              <span class="about-chip is-wide" aria-label="做什么 ${escapeHtml(profile.job)}">
+                ${icon("briefcase-business")}
                 <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
-              </div>
-              <div class="profile-stat is-wide is-last">
-                <small>交友期待</small>
+              </span>
+              <span class="about-chip is-wide" aria-label="交友期待 ${escapeHtml(profile.relationshipGoal)}">
+                ${icon("heart")}
                 <strong>${escapeHtml(profile.relationshipGoal)}</strong>
-              </div>
+              </span>
             </div>
           </article>
 
           <article class="detail-card tags-card">
-            <h2 class="detail-card-title">个人标签</h2>
+            <h2 class="detail-card-title">${icon("tag")}个人标签</h2>
             <div class="profile-tag-list">${personalityTagsMarkup(profile)}</div>
           </article>
 
           <article class="detail-card plans-card">
-            <h2 class="detail-card-title">见面灵感</h2>
+            <h2 class="detail-card-title">${icon("compass")}见面灵感</h2>
             <div class="plan-list">${plansMarkup(profile)}</div>
           </article>
-
-          <button class="interest-cta" type="button" data-profile-action="interest">
-            <span class="interest-cta-icon">${icon("heart")}</span>
-            <span class="interest-cta-copy">
-              <strong>感兴趣，让千变去联系</strong>
-              <small>先询问对方意愿，再交换联系方式或约地方见面</small>
-            </span>
-            ${icon("chevron-right")}
-          </button>
         </section>
       </article>
     `;
@@ -1202,15 +1193,6 @@
     );
   }
 
-  function syncFloatingInterestButton() {
-    const shouldShow = profileScroll.scrollTop > 32;
-
-    floatingInterest.classList.toggle("is-visible", shouldShow);
-    floatingInterest.setAttribute("aria-hidden", String(!shouldShow));
-    floatingInterest.tabIndex = shouldShow ? 0 : -1;
-    profileView.classList.toggle("has-floating-interest", shouldShow);
-  }
-
   function openProfile(profileId, options) {
     const profile = profiles[profileId] || profiles.lin;
     const settings = options || {};
@@ -1218,10 +1200,6 @@
     renderProfile(profile);
     setView("profile");
     profileView.classList.remove("is-scrolled");
-    profileView.classList.remove("has-floating-interest");
-    floatingInterest.classList.remove("is-visible");
-    floatingInterest.setAttribute("aria-hidden", "true");
-    floatingInterest.tabIndex = -1;
     profileScroll.scrollTop = 0;
     document.title = `${profile.name} · 同频 · 千变`;
 
@@ -1275,7 +1253,6 @@
   function syncTocFromScroll() {
     profileScrollFrame = 0;
     profileView.classList.toggle("is-scrolled", profileScroll.scrollTop > 86);
-    syncFloatingInterestButton();
 
     const sections = Array.from(
       profileContent.querySelectorAll("[data-profile-section]"),
@@ -1658,10 +1635,6 @@
 
   profileSaveTop.addEventListener("click", () => {
     toggleSaved(state.currentProfileId);
-  });
-
-  floatingInterest.addEventListener("click", (event) => {
-    openInterestSheet(event.currentTarget);
   });
 
   profileContent.addEventListener("click", (event) => {
