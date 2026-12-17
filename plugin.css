@@ -1094,6 +1094,81 @@ textarea,
   stroke-width: 2.3;
 }
 
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.profile-gender {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 8.5px;
+  font-weight: 660;
+}
+
+.profile-fact-list {
+  display: grid;
+  margin-top: 14px;
+  border-top: 1px solid var(--phone-line);
+}
+
+.profile-fact {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--phone-line);
+}
+
+.profile-fact-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.profile-fact-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.9;
+}
+
+.profile-fact-copy {
+  display: block;
+  min-width: 0;
+}
+
+.profile-fact-copy small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--phone-muted);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.profile-fact-copy strong {
+  display: block;
+  color: var(--phone-ink);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.profile-fact-likes .hero-tags {
+  margin-top: 4px;
+}
+
 .profile-meta-line {
   margin: 6px 0 0;
   color: var(--phone-muted);
@@ -1162,6 +1237,7 @@ textarea,
   text-align: left;
   transition:
     transform 180ms var(--ease),
+    opacity 180ms ease,
     box-shadow 180ms ease;
 }
 
@@ -1170,6 +1246,12 @@ textarea,
   box-shadow:
     0 15px 32px rgba(114, 23, 68, 0.31),
     inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.profile-view.has-floating-interest .profile-intro .interest-cta {
+  transform: translateY(8px);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .interest-cta-icon {

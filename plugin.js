@@ -1063,14 +1063,6 @@
   }
 
   function renderProfile(profile) {
-    const tocItems = [
-      { id: "profile-match", icon: "sparkles", label: "推荐原因" },
-      { id: "profile-habits", icon: "coffee", label: "生活习惯" },
-      { id: "profile-plans", icon: "compass", label: "见面灵感" },
-      { id: "profile-experience", icon: "briefcase-business", label: "经历" },
-      { id: "profile-moments", icon: "history", label: "动态" },
-    ];
-
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
       <article class="profile-page" data-profile-id="${profile.id}">
@@ -1098,15 +1090,37 @@
         </section>
 
         <section class="profile-intro">
-          <div class="hero-identity">
-            <h1>${profile.name}${icon("badge-check")}</h1>
+          <div class="profile-name-row">
+            <div class="hero-identity">
+              <h1>${profile.name}${icon("badge-check")}</h1>
+            </div>
+            <span class="profile-gender">${escapeHtml(profile.gender)}</span>
           </div>
-          <p class="profile-meta-line">${profile.age} 岁 · ${profile.gender} · ${profile.city}${profile.district}</p>
-          <p class="profile-handle-line">${escapeHtml(profile.handle)} · ${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</p>
-          <p class="hero-bio">${escapeHtml(profile.bio)}</p>
 
-          <div class="hero-tags">
-            ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
+          <div class="profile-fact-list">
+            <div class="profile-fact">
+              <span class="profile-fact-icon">${icon("map-pin")}</span>
+              <span class="profile-fact-copy">
+                <small>位置</small>
+                <strong>${profile.city} · ${profile.district}</strong>
+              </span>
+            </div>
+            <div class="profile-fact">
+              <span class="profile-fact-icon">${icon("briefcase-business")}</span>
+              <span class="profile-fact-copy">
+                <small>做什么</small>
+                <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
+              </span>
+            </div>
+            <div class="profile-fact profile-fact-likes">
+              <span class="profile-fact-icon">${icon("heart")}</span>
+              <span class="profile-fact-copy">
+                <small>喜欢</small>
+                <div class="hero-tags">
+                  ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
+                </div>
+              </span>
+            </div>
           </div>
 
           <button class="interest-cta" type="button" data-profile-action="interest">
@@ -1118,99 +1132,6 @@
             ${icon("chevron-right")}
           </button>
         </section>
-
-        <div class="profile-toc-wrap">
-          <nav class="profile-toc" aria-label="资料章节">
-            ${tocItems
-              .map(
-                (item, index) => `
-                  <button
-                    type="button"
-                    class="${index === 0 ? "is-active" : ""}"
-                    data-toc-section="${item.id}"
-                  >
-                    ${icon(item.icon)}
-                    ${item.label}
-                  </button>
-                `,
-              )
-              .join("")}
-          </nav>
-        </div>
-
-        <div class="profile-main">
-          <section class="profile-section" id="profile-match" data-profile-section>
-            <div class="section-title-row">
-              <div class="section-heading-top">
-                <span class="eyebrow">为什么推荐</span>
-                <span class="section-number">01</span>
-              </div>
-              <h2>值得认识的地方</h2>
-              <p>从公开习惯与生活节奏里，看到你们可能聊得来的部分。</p>
-            </div>
-            <div class="match-points">${matchPointsMarkup(profile)}</div>
-          </section>
-
-          <section class="profile-section" id="profile-habits" data-profile-section>
-            <div class="section-title-row">
-              <div class="section-heading-top">
-                <span class="eyebrow">日常偏好</span>
-                <span class="section-number">02</span>
-              </div>
-              <h2>生活习惯</h2>
-              <p>咖啡、阅读、运动和生活方式，由本人选择公开。</p>
-            </div>
-            <div class="lifestyle-grid">${lifestyleMarkup(profile, 4)}</div>
-          </section>
-
-          <section class="profile-section" id="profile-plans" data-profile-section>
-            <div class="section-title-row">
-              <div class="section-heading-top">
-                <span class="eyebrow">见面灵感</span>
-                <span class="section-number">03</span>
-              </div>
-              <h2>可以一起做的事</h2>
-              <p>如果彼此感兴趣，可以从这些轻松的小计划开始。</p>
-            </div>
-            <div class="plan-list">${plansMarkup(profile)}</div>
-          </section>
-
-          <section class="profile-section" id="profile-experience" data-profile-section>
-            <div class="section-title-row">
-              <div class="section-heading-top">
-                <span class="eyebrow">公开履历</span>
-                <span class="section-number">04</span>
-              </div>
-              <h2>经历</h2>
-              <p>只保留与公开社交场景相关的经历。</p>
-            </div>
-            <div class="timeline">${timelineMarkup(profile)}</div>
-          </section>
-
-          <section class="profile-section" id="profile-moments" data-profile-section>
-            <div class="section-title-row">
-              <div class="section-heading-top">
-                <span class="eyebrow">最近公开</span>
-                <span class="section-number">05</span>
-              </div>
-              <h2>最近动态</h2>
-              <p>她最近主动分享的两件小事。</p>
-            </div>
-            <div class="moment-list">${momentsMarkup(profile, 2)}</div>
-          </section>
-        </div>
-
-        <div class="profile-extra">
-          <section class="info-section">
-            <h3>认识方式与边界</h3>
-            ${boundariesMarkup(profile)}
-          </section>
-
-          <div class="profile-privacy-note">
-            ${icon("shield-check")}
-            <span>资料由本人授权展示，精确位置和联系方式不会公开。</span>
-          </div>
-        </div>
       </article>
     `;
 
@@ -1245,16 +1166,12 @@
   }
 
   function syncFloatingInterestButton() {
-    const inlineCta = profileContent.querySelector(".profile-intro .interest-cta");
-    const shouldShow = Boolean(
-      inlineCta &&
-        inlineCta.getBoundingClientRect().bottom <
-          profileScroll.getBoundingClientRect().top + 118,
-    );
+    const shouldShow = profileScroll.scrollTop > 32;
 
     floatingInterest.classList.toggle("is-visible", shouldShow);
     floatingInterest.setAttribute("aria-hidden", String(!shouldShow));
     floatingInterest.tabIndex = shouldShow ? 0 : -1;
+    profileView.classList.toggle("has-floating-interest", shouldShow);
   }
 
   function openProfile(profileId, options) {
@@ -1264,6 +1181,7 @@
     renderProfile(profile);
     setView("profile");
     profileView.classList.remove("is-scrolled");
+    profileView.classList.remove("has-floating-interest");
     floatingInterest.classList.remove("is-visible");
     floatingInterest.setAttribute("aria-hidden", "true");
     floatingInterest.tabIndex = -1;
@@ -1318,6 +1236,7 @@
   let profileScrollFrame = 0;
 
   function syncTocFromScroll() {
+    profileScrollFrame = 0;
     profileView.classList.toggle("is-scrolled", profileScroll.scrollTop > 86);
     syncFloatingInterestButton();
 
@@ -1332,7 +1251,6 @@
       if (section.getBoundingClientRect().top <= marker) active = section.id;
     });
     updateTocActive(active);
-    profileScrollFrame = 0;
   }
 
   function syncRouteFromLocation() {

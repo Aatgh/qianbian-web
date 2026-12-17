@@ -146,12 +146,20 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".profile-intro")).toContainText("林知夏");
-  await expect(page.locator(".profile-intro")).toContainText(
-    "28 岁 · 女 · 杭州西湖区",
+  await expect(page.locator(".profile-gender")).toHaveText("女");
+  await expect(page.locator(".profile-fact-list")).toContainText("位置");
+  await expect(page.locator(".profile-fact-list")).toContainText("杭州 · 西湖区");
+  await expect(page.locator(".profile-fact-list")).toContainText("做什么");
+  await expect(page.locator(".profile-fact-list")).toContainText(
+    "独立出版编辑 · 纸间工作室",
   );
-  await expect(page.locator(".profile-intro")).toContainText(
-    "@zhixia · 独立出版编辑 · 纸间工作室",
-  );
+  await expect(page.locator(".profile-fact-list")).toContainText("喜欢");
+  await expect(page.locator(".profile-fact-list")).toContainText("独立书店");
+  await expect(page.locator(".profile-intro")).not.toContainText("28 岁");
+  await expect(page.locator(".profile-intro")).not.toContainText("@zhixia");
+  await expect(page.locator(".hero-bio")).toHaveCount(0);
+  await expect(page.locator(".profile-meta-line")).toHaveCount(0);
+  await expect(page.locator(".profile-handle-line")).toHaveCount(0);
   await expect(page.locator(".profile-intro")).toHaveCSS(
     "text-align",
     "left",
@@ -205,29 +213,20 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "aria-hidden",
     "true",
   );
-  await expect(page.locator("[data-profile-section]")).toHaveCount(5);
-  await expect(page.locator("#profile-match")).toContainText("值得认识的地方");
-  await expect(page.locator("#profile-habits")).toContainText("生活习惯");
-  await expect(page.locator("#profile-habits")).toContainText("浅烘手冲");
-  await expect(page.locator("#profile-plans")).toContainText("可以一起做的事");
-  await expect(page.locator("#profile-plans")).toContainText("逛独立书店");
-  await expect(page.locator("#profile-plans")).toContainText("沿运河散步");
-  await expect(page.locator("#profile-experience")).toContainText(
-    "独立出版编辑",
-  );
-  await expect(page.locator("#profile-moments")).toContainText("晓风书屋");
-  await expect(page.locator("#profile-life")).toHaveCount(0);
-  await expect(page.locator("#profile-interests")).toHaveCount(0);
-  await expect(page.locator(".profile-extra")).toContainText("认识方式与边界");
-  await expect(page.locator(".profile-extra")).toContainText(
-    "资料由本人授权展示",
-  );
-  await expect(page.locator(".profile-toc [data-toc-section]")).toHaveCount(5);
+  await expect(page.locator("[data-profile-section]")).toHaveCount(0);
+  await expect(page.locator(".profile-toc")).toHaveCount(0);
+  await expect(page.locator(".profile-main")).toHaveCount(0);
+  await expect(page.locator(".profile-extra")).toHaveCount(0);
+  await expect(page.locator("#profile-experience")).toHaveCount(0);
+  await expect(page.locator("#profile-moments")).toHaveCount(0);
+  await expect(page.locator(".timeline")).toHaveCount(0);
+  await expect(page.locator(".plan-list")).toHaveCount(0);
 
   await page.locator("#profile-scroll").evaluate((element) => {
     element.scrollTo(0, 900);
   });
   await expect(page.locator("#floating-interest")).toHaveClass(/is-visible/);
+  await page.waitForTimeout(260);
   await expect(page.locator("#floating-interest")).toHaveAttribute(
     "aria-hidden",
     "false",
@@ -247,7 +246,8 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#sheet-backdrop")).toBeHidden();
 
   await page.locator("#profile-scroll").evaluate((element) => {
-    element.scrollTo(0, 0);
+    element.scrollTop = 0;
+    element.dispatchEvent(new Event("scroll"));
   });
   await expect(page.locator("#floating-interest")).not.toHaveClass(/is-visible/);
   await expect(page.locator("#floating-interest")).toHaveAttribute(
