@@ -146,7 +146,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-photo-card")).toHaveCount(3);
   await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
-  await expect(page.locator(".detail-card")).toHaveCount(2);
+  await expect(page.locator(".detail-card")).toHaveCount(5);
   await expect(page.locator(".identity-card")).toContainText("林知夏");
   await expect(page.locator(".identity-card")).toHaveCSS(
     "background-color",
@@ -167,11 +167,39 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".capability-card")).toContainText("品牌叙事");
   await expect(page.locator(".capability-card")).toContainText("从业 6 年");
   await expect(page.locator(".need-match-pill")).toHaveCount(0);
-  await expect(page.locator(".tags-card")).toHaveCount(0);
-  await expect(page.locator(".plans-card")).toHaveCount(0);
-  await expect(page.locator(".about-chip-list")).toHaveCount(0);
-  await expect(page.locator(".profile-tag-list")).toHaveCount(0);
-  await expect(page.locator(".plan-list")).toHaveCount(0);
+  await expect(page.locator(".intro-card")).toContainText("关于我");
+  await expect(page.locator(".intro-card")).toContainText(
+    "把周末过成一间慢慢营业的小书店",
+  );
+  await expect(page.locator(".about-chip")).toHaveCount(4);
+  await expect(page.locator(".intro-card")).toContainText("165 cm");
+  await expect(page.locator(".intro-card")).toContainText("48 kg");
+  await expect(page.locator(".intro-card")).toContainText(
+    "独立出版编辑 · 纸间工作室",
+  );
+  await expect(page.locator(".intro-card")).toContainText(
+    "先做朋友，期待稳定关系",
+  );
+  await expect(page.locator(".intro-card")).not.toContainText("学历");
+  await expect(page.locator(".intro-card")).not.toContainText("家乡");
+  await expect(page.locator(".tags-card")).toContainText("个人标签");
+  await expect(page.locator(".tags-card")).toContainText("慢热");
+  await expect(page.locator(".tags-card")).toContainText("安静社交");
+  await expect(page.locator(".plans-card")).toContainText("见面灵感");
+  await expect(page.locator(".plans-card")).toContainText("逛独立书店");
+  await expect(page.locator(".profile-bio")).toHaveCSS("font-size", "16px");
+  await expect(page.locator(".about-chip strong").first()).toHaveCSS(
+    "font-size",
+    "13.5px",
+  );
+  await expect(page.locator(".profile-tag-list span").first()).toHaveCSS(
+    "font-size",
+    "13px",
+  );
+  await expect(page.locator(".plan-item strong").first()).toHaveCSS(
+    "font-size",
+    "13.5px",
+  );
   await expect(page.locator(".profile-intro")).not.toContainText("@zhixia");
   await expect(page.locator(".hero-bio")).toHaveCount(0);
   await expect(page.locator(".profile-meta-line")).toHaveCount(0);
@@ -268,6 +296,9 @@ test("conversation prompts update recommendations and open profile cards", async
     "5 年展览与公共文化项目经验",
   );
   await expect(page.locator(".capability-card")).toContainText("展览策划");
+  await expect(page.locator(".intro-card")).toContainText("关于我");
+  await expect(page.locator(".tags-card")).toContainText("黑胶唱片");
+  await expect(page.locator(".plans-card")).toContainText("逛黑胶唱片店");
   await expect(page.locator(".interest-cta")).toHaveCount(0);
   await page.locator("#back-to-chat").click();
   await expect(page).toHaveURL(/#chat$/);
@@ -307,7 +338,15 @@ test("service need pushes a plumber and highlights matching capabilities", async
   await expect(page.locator(".professional-stats")).toContainText(
     "杭州主城可上门",
   );
-  await expect(page.locator(".detail-card")).toHaveCount(2);
+  await expect(page.locator(".intro-card")).toContainText("176 cm");
+  await expect(page.locator(".intro-card")).toContainText(
+    "先了解需求，合适再约上门",
+  );
+  await expect(page.locator(".tags-card")).toContainText("守时");
+  await expect(page.locator(".tags-card")).toContainText("报价透明");
+  await expect(page.locator(".plans-card")).toContainText("服务方式");
+  await expect(page.locator(".plans-card")).toContainText("先沟通问题");
+  await expect(page.locator(".detail-card")).toHaveCount(5);
 });
 
 test("rejecting one card pushes only the next single card", async ({ page }) => {

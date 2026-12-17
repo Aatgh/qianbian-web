@@ -407,6 +407,17 @@
       district: "拱墅区",
       job: "水电维修师",
       company: "个人上门服务",
+      bio: "做水电维修 8 年，习惯先把问题查清楚再报价，上门会自带常用配件。",
+      height: "176 cm",
+      weight: "72 kg",
+      relationshipGoal: "先了解需求，合适再约上门",
+      personalityTags: ["守时", "报价透明", "做事利落", "有耐心", "自带工具"],
+      dateIdeas: [
+        { icon: "message-circle", title: "先沟通问题", detail: "描述漏水或电路情况，减少误判" },
+        { icon: "map-pin", title: "预约上门排查", detail: "杭州主城可约，按约定时间到达" },
+        { icon: "badge-check", title: "现场报价再施工", detail: "确认问题和费用后再开始" },
+      ],
+      planCardTitle: "服务方式",
       match: 96,
       cardAccent: "#236c88",
       cardTint: "#dbeaf1",
@@ -1217,6 +1228,39 @@
                 )
                 .join("")}
             </div>
+          </article>
+
+          <article class="detail-card intro-card">
+            <h2 class="detail-card-title">${icon("user-round")}关于我</h2>
+            <p class="profile-bio">${escapeHtml(profile.bio)}</p>
+            <div class="about-chip-list">
+              <span class="about-chip" aria-label="身高 ${profile.height}">
+                ${icon("ruler")}
+                <strong>${profile.height}</strong>
+              </span>
+              <span class="about-chip" aria-label="体重 ${profile.weight}">
+                ${icon("weight")}
+                <strong>${profile.weight}</strong>
+              </span>
+              <span class="about-chip is-wide" aria-label="做什么 ${escapeHtml(profile.job)}">
+                ${icon("briefcase-business")}
+                <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
+              </span>
+              <span class="about-chip is-wide" aria-label="交友期待 ${escapeHtml(profile.relationshipGoal)}">
+                ${icon("heart")}
+                <strong>${escapeHtml(profile.relationshipGoal)}</strong>
+              </span>
+            </div>
+          </article>
+
+          <article class="detail-card tags-card">
+            <h2 class="detail-card-title">${icon("tag")}个人标签</h2>
+            <div class="profile-tag-list">${personalityTagsMarkup(profile)}</div>
+          </article>
+
+          <article class="detail-card plans-card">
+            <h2 class="detail-card-title">${icon("compass")}${escapeHtml(profile.planCardTitle || "见面灵感")}</h2>
+            <div class="plan-list">${plansMarkup(profile)}</div>
           </article>
         </section>
       </article>
