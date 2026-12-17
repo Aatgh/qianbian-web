@@ -1303,6 +1303,14 @@
               ${icon("map-pin")}
               <span>${profile.city} · ${profile.district}</span>
             </div>
+            ${
+              profile.mode === "social"
+                ? `<div class="social-vitals">
+                    <span>${icon("ruler")}<strong>${profile.height}</strong></span>
+                    <span>${icon("weight")}<strong>${profile.weight}</strong></span>
+                  </div>`
+                : ""
+            }
           </article>
 
           ${highlightCardMarkup}
@@ -1311,14 +1319,18 @@
             <h2 class="detail-card-title">${icon("user-round")}关于我</h2>
             <p class="profile-bio">${escapeHtml(profile.bio)}</p>
             <div class="about-chip-list">
-              <span class="about-chip" aria-label="身高 ${profile.height}">
-                ${icon("ruler")}
-                <strong>${profile.height}</strong>
-              </span>
-              <span class="about-chip" aria-label="体重 ${profile.weight}">
-                ${icon("weight")}
-                <strong>${profile.weight}</strong>
-              </span>
+              ${
+                profile.mode === "service"
+                  ? `<span class="about-chip" aria-label="身高 ${profile.height}">
+                      ${icon("ruler")}
+                      <strong>${profile.height}</strong>
+                    </span>
+                    <span class="about-chip" aria-label="体重 ${profile.weight}">
+                      ${icon("weight")}
+                      <strong>${profile.weight}</strong>
+                    </span>`
+                  : ""
+              }
               <span class="about-chip is-wide" aria-label="做什么 ${escapeHtml(profile.job)}">
                 ${icon("briefcase-business")}
                 <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
