@@ -2,6 +2,7 @@
   "use strict";
 
   const profileOrder = ["lin", "zhou", "chen"];
+  const initialRecommendationOrder = ["wu", "zhou", "chen"];
   const weekDays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
   const weekLevels = ["较少", "偶尔", "经常", "高频"];
 
@@ -431,9 +432,9 @@
   };
 
   const state = {
-    currentProfileId: "lin",
+    currentProfileId: "wu",
     saved: new Set(),
-    currentRecommendations: profileOrder.slice(),
+    currentRecommendations: initialRecommendationOrder.slice(),
     recommendationIndex: 0,
     isPushing: false,
     pushTimer: 0,
@@ -442,8 +443,8 @@
     interestProfileId: "lin",
     interestMode: "contact",
     interestSubmitted: false,
-    currentNeedLabel: "",
-    needKeywords: [],
+    currentNeedLabel: "水电工",
+    needKeywords: ["水电", "漏水", "电路", "灯具", "疏通"],
   };
 
   const chatView = document.getElementById("chat-view");
@@ -644,8 +645,8 @@
 
   function renderInitialChat() {
     const intro =
-      "下午好。我留意到你最近常把周末留给独立书店和浅烘手冲，所以从同频的人里挑了几位。资料都经过本人授权，你可以先看看，再决定要不要认识。";
-    const ask = "想认识一位周末也爱逛书店的人。最好是杭州同城，聊天不要太有压力。";
+      "下午好。我留意到你正在找可靠的上门维修服务，所以从可预约的专业人士里挑了一位。资料都经过本人授权，可以先看看他的能力和服务方式。";
+    const ask = "我想找一位水电工，家里水管漏水，最好杭州同城、报价透明。";
 
     chatThread.innerHTML = `
       <div class="day-divider">今天 14:26</div>
@@ -655,15 +656,15 @@
       )}
       ${userMessageMarkup(ask, "14:28")}
       ${recommendationPushMarkup({
-        copy: "我把“同城、独立书店、周末上午、安静社交”放在一起看了一遍。先从和你的习惯轨迹最接近的一位开始，不满意可以继续换。",
+        copy: "我按“水电维修、漏水排查、杭州可上门”筛选了一遍，先从一位从业 8 年、可预约上门的师傅开始。",
         insightTitle: "这次重点参考",
         insightChips: [
-          { icon: "map-pin", label: "杭州同城" },
-          { icon: "book-open", label: "独立书店" },
-          { icon: "coffee", label: "浅烘手冲" },
-          { icon: "footprints", label: "周末上午" },
+          { icon: "wrench", label: "水电维修" },
+          { icon: "map-pin", label: "杭州可上门" },
+          { icon: "badge-check", label: "从业 8 年" },
+          { icon: "clock", label: "1-2 小时响应" },
         ],
-        ids: profileOrder,
+        ids: initialRecommendationOrder,
         time: "14:31",
       })}
     `;
@@ -1438,22 +1439,22 @@
         <ul class="sheet-signal-list">
           <li>
             <span>${icon("map-pin")}</span>
-            <span><strong>杭州同城</strong><small>优先 8 公里内</small></span>
+            <span><strong>杭州可上门</strong><small>优先拱墅及周边区域</small></span>
             ${icon("check")}
           </li>
           <li>
-            <span>${icon("book-open")}</span>
-            <span><strong>独立书店</strong><small>近 30 天收藏 4 次</small></span>
+            <span>${icon("wrench")}</span>
+            <span><strong>水电维修</strong><small>漏水、电路与灯具安装</small></span>
             ${icon("check")}
           </li>
           <li>
-            <span>${icon("coffee")}</span>
-            <span><strong>浅烘手冲</strong><small>偏好度 86%</small></span>
+            <span>${icon("badge-check")}</span>
+            <span><strong>报价透明</strong><small>先确认问题与费用再施工</small></span>
             ${icon("check")}
           </li>
           <li>
-            <span>${icon("footprints")}</span>
-            <span><strong>周末上午</strong><small>通常有一段空闲时间</small></span>
+            <span>${icon("clock")}</span>
+            <span><strong>1-2 小时响应</strong><small>杭州主城一般可约</small></span>
             ${icon("check")}
           </li>
         </ul>

@@ -50,7 +50,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
         message.nextElementSibling?.querySelector("[data-profile-card]")?.dataset
           .profileCard,
     ),
-  ).toBe("lin");
+  ).toBe("wu");
   expect(
     await initialCardMessages.evaluateAll((messages) =>
       messages.map((message) => message.querySelectorAll("[data-profile-card]").length),
@@ -59,13 +59,13 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
   await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(0);
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "林知夏",
+    "吴师傅",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "28 岁 · 女",
+    "42 岁 · 男",
   );
   await expect(page.locator("[data-profile-card]").first()).toContainText(
-    "独立书店 · 手冲",
+    "水电 · 维修",
   );
   await expect(page.locator("[data-profile-card]").first()).not.toContainText(
     "同频",
@@ -136,18 +136,18 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     page.locator("[data-next-recommendation]:visible"),
   ).toHaveCount(1);
 
-  await page.locator('[data-profile-card="lin"]').click();
+  await page.locator('[data-profile-card="wu"]').click();
 
-  await expect(page).toHaveURL(/#profile\/lin$/);
+  await expect(page).toHaveURL(/#profile\/wu$/);
   await expect(page.locator("#profile-view")).toBeVisible();
   await expect(page.locator("#chat-view")).not.toBeVisible();
   await expect(page.locator("#profile-share")).toHaveCount(0);
-  await expect(page.locator(".profile-nav-title")).toContainText("林知夏");
+  await expect(page.locator(".profile-nav-title")).toContainText("吴师傅");
   await expect(page.locator(".profile-photo-card")).toHaveCount(3);
   await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".detail-card")).toHaveCount(5);
-  await expect(page.locator(".identity-card")).toContainText("林知夏");
+  await expect(page.locator(".identity-card")).toContainText("吴师傅");
   await expect(page.locator(".identity-card")).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",
@@ -156,41 +156,44 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "background-image",
     "none",
   );
-  await expect(page.locator(".profile-gender")).toHaveText("女");
-  await expect(page.locator(".identity-age")).toHaveText("28");
-  await expect(page.locator(".identity-card")).toContainText("杭州 · 西湖区");
+  await expect(page.locator(".profile-gender")).toHaveText("男");
+  await expect(page.locator(".identity-age")).toHaveText("42");
+  await expect(page.locator(".identity-card")).toContainText("杭州 · 拱墅区");
   await expect(page.locator(".capability-card")).toContainText("能做什么");
   await expect(page.locator(".capability-card")).toContainText(
-    "6 年内容与出版经验",
+    "8 年住宅水电维修经验",
   );
-  await expect(page.locator(".capability-card")).toContainText("内容策划");
-  await expect(page.locator(".capability-card")).toContainText("品牌叙事");
-  await expect(page.locator(".capability-card")).toContainText("从业 6 年");
-  await expect(page.locator(".capability-card")).toContainText("约 1 天响应");
+  await expect(page.locator(".capability-card")).toContainText("水电维修");
+  await expect(page.locator(".capability-card")).toContainText("漏水排查");
+  await expect(page.locator(".capability-card")).toContainText("从业 8 年");
+  await expect(page.locator(".capability-card")).toContainText("杭州主城可上门");
   await expect(page.locator(".capability-card")).not.toContainText(
-    "杭州西湖区",
+    "杭州拱墅区",
   );
-  await expect(page.locator(".need-match-pill")).toHaveCount(0);
+  await expect(page.locator(".need-match-pill")).toContainText(
+    "匹配你的需求 · 水电工",
+  );
+  await expect(page.locator(".capability-chip.is-matched")).toHaveCount(5);
   await expect(page.locator(".intro-card")).toContainText("关于我");
   await expect(page.locator(".intro-card")).toContainText(
-    "把周末过成一间慢慢营业的小书店",
+    "做水电维修 8 年",
   );
   await expect(page.locator(".about-chip")).toHaveCount(4);
-  await expect(page.locator(".intro-card")).toContainText("165 cm");
-  await expect(page.locator(".intro-card")).toContainText("48 kg");
+  await expect(page.locator(".intro-card")).toContainText("176 cm");
+  await expect(page.locator(".intro-card")).toContainText("72 kg");
   await expect(page.locator(".intro-card")).toContainText(
-    "独立出版编辑 · 纸间工作室",
+    "水电维修师 · 个人上门服务",
   );
   await expect(page.locator(".intro-card")).toContainText(
-    "先做朋友，期待稳定关系",
+    "先了解需求，合适再约上门",
   );
   await expect(page.locator(".intro-card")).not.toContainText("学历");
   await expect(page.locator(".intro-card")).not.toContainText("家乡");
   await expect(page.locator(".tags-card")).toContainText("个人标签");
-  await expect(page.locator(".tags-card")).toContainText("慢热");
-  await expect(page.locator(".tags-card")).toContainText("安静社交");
-  await expect(page.locator(".plans-card")).toContainText("见面灵感");
-  await expect(page.locator(".plans-card")).toContainText("逛独立书店");
+  await expect(page.locator(".tags-card")).toContainText("守时");
+  await expect(page.locator(".tags-card")).toContainText("报价透明");
+  await expect(page.locator(".plans-card")).toContainText("服务方式");
+  await expect(page.locator(".plans-card")).toContainText("先沟通问题");
   await expect(page.locator(".profile-bio")).toHaveCSS("font-size", "16px");
   await expect(page.locator(".about-chip strong").first()).toHaveCSS(
     "font-size",
@@ -243,7 +246,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "border-top-left-radius",
     "24px",
   );
-  await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
+  await expect(page.locator(".hero-identity h1")).toContainText("吴师傅");
   await expect(page.locator(".hero-metrics")).toHaveCount(0);
   await expect(page.locator(".hero-actions")).toHaveCount(0);
   await expect(page.locator(".side-cta")).toHaveCount(0);
@@ -274,7 +277,8 @@ test("conversation prompts update recommendations and open profile cards", async
 }) => {
   await page.goto(pluginUrl);
 
-  await page.locator("[data-prompt]").nth(2).click();
+  await page.locator("#chat-input").fill("周末能一起逛独立书店");
+  await page.locator(".send-button").click();
   const cardMessages = page.locator(".wechat-card-message");
   await expect(cardMessages).toHaveCount(2);
   expect(
@@ -357,7 +361,7 @@ test("rejecting one card pushes only the next single card", async ({ page }) => 
   await page.goto(pluginUrl);
 
   await expect(page.locator(".wechat-card-message")).toHaveCount(1);
-  await expect(page.locator(".wechat-card-message")).toContainText("林知夏");
+  await expect(page.locator(".wechat-card-message")).toContainText("吴师傅");
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(0);
 
   await page.locator("[data-next-recommendation]:visible").click();
@@ -383,7 +387,7 @@ test("rejecting one card pushes only the next single card", async ({ page }) => 
   await expect(
     page.locator(".wechat-card-message").last().locator("[data-profile-card]"),
   ).toHaveCount(1);
-  await expect(page.locator('[data-profile-card="lin"]')).toHaveCount(1);
+  await expect(page.locator('[data-profile-card="wu"]')).toHaveCount(1);
   await expect(page.locator('[data-profile-card="zhou"]')).toHaveCount(1);
   await expect(page.locator('[data-profile-card="chen"]')).toHaveCount(1);
   expect(
@@ -400,7 +404,7 @@ test("mobile menu, saved sheet and matching signal sheet work inside the phone c
 }) => {
   await page.goto(pluginUrl);
 
-  await page.locator('[data-profile-card="lin"]').click();
+  await page.locator('[data-profile-card="wu"]').click();
   await page.locator("#profile-save-top").click();
   await expect(page.locator("#profile-save-top")).toHaveAttribute(
     "aria-pressed",
@@ -415,17 +419,17 @@ test("mobile menu, saved sheet and matching signal sheet work inside the phone c
   await expect(page.locator("[data-saved-count]")).toHaveText("1");
 
   await page.locator('[data-sheet-action="saved"]').click();
-  await expect(page.locator("#bottom-sheet")).toContainText("林知夏");
-  await expect(page.locator("[data-open-saved]")).toContainText("87%");
+  await expect(page.locator("#bottom-sheet")).toContainText("吴师傅");
+  await expect(page.locator("[data-open-saved]")).toContainText("96%");
 
-  await page.locator('[data-open-saved="lin"]').click();
+  await page.locator('[data-open-saved="wu"]').click();
   await expect(page.locator("#profile-view")).toBeVisible();
-  await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
+  await expect(page.locator(".hero-identity h1")).toContainText("吴师傅");
 
   await page.locator("#back-to-chat").click();
   await page.locator("#open-signals").click();
   await expect(page.locator("#bottom-sheet")).toContainText("匹配依据");
-  await expect(page.locator("#bottom-sheet")).toContainText("浅烘手冲");
+  await expect(page.locator("#bottom-sheet")).toContainText("水电维修");
   await expect(page.locator("#bottom-sheet")).toContainText("不会参与匹配");
 
   await page.keyboard.press("Escape");
@@ -456,7 +460,7 @@ test("mobile entry fills the viewport without horizontal overflow", async ({
   expect(metrics.phone.height).toBe(844);
   expect(metrics.cards).toBe(1);
 
-  await page.locator('[data-profile-card="lin"]').click();
+  await page.locator('[data-profile-card="wu"]').click();
 
   const profileMetrics = await page.evaluate(() => ({
     pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -471,5 +475,5 @@ test("mobile entry fills the viewport without horizontal overflow", async ({
   expect(profileMetrics.pageOverflow).toBe(0);
   expect(profileMetrics.profileOverflow).toBe(0);
   expect(profileMetrics.cardOverflows.every((value) => value === 0)).toBe(true);
-  await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
+  await expect(page.locator(".hero-identity h1")).toContainText("吴师傅");
 });
