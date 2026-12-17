@@ -935,9 +935,8 @@ textarea,
 
 .profile-gallery-wrap {
   position: relative;
-  padding: 68px 0 12px;
+  padding: 0;
   overflow: hidden;
-  border-bottom: 1px solid var(--phone-line);
   background:
     linear-gradient(
       180deg,
@@ -950,7 +949,7 @@ textarea,
 .profile-gallery {
   display: flex;
   gap: 0;
-  padding: 0 0 2px;
+  padding: 0;
   overflow-x: auto;
   scroll-padding-left: 0;
   scroll-snap-type: x mandatory;
@@ -964,7 +963,7 @@ textarea,
 .profile-photo-slide {
   min-width: 0;
   flex: 0 0 100%;
-  padding: 0 16px;
+  padding: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -978,8 +977,8 @@ textarea,
   margin: 0;
   overflow: hidden;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--profile-accent) 12%, var(--phone-line));
-  border-radius: 18px;
+  border: 0;
+  border-radius: 0;
   background:
     linear-gradient(
       145deg,
@@ -987,9 +986,7 @@ textarea,
       var(--profile-pale) 60%,
       #eef3f1 100%
     );
-  box-shadow:
-    0 12px 28px rgba(23, 32, 29, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: none;
 }
 
 .profile-photo-card.photo-2 {
@@ -1042,18 +1039,27 @@ textarea,
 }
 
 .profile-gallery-dots {
+  position: absolute;
+  z-index: 4;
+  top: 76px;
+  right: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  margin-top: 11px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(16, 22, 20, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .profile-gallery-dots i {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(23, 32, 29, 0.15);
+  background: rgba(255, 255, 255, 0.38);
   transition:
     width 180ms ease,
     background 180ms ease;
@@ -1061,13 +1067,17 @@ textarea,
 
 .profile-gallery-dots i.is-active {
   width: 17px;
-  background: var(--profile-accent);
+  background: #ffffff;
 }
 
 .profile-intro {
-  padding: 16px 18px 17px;
-  border-bottom: 1px solid var(--phone-line);
+  position: relative;
+  z-index: 3;
+  margin-top: -22px;
+  padding: 20px 18px 96px;
+  border-radius: 24px 24px 0 0;
   background: var(--phone-bg);
+  box-shadow: 0 -12px 30px rgba(18, 25, 22, 0.08);
   text-align: left;
 }
 
@@ -1082,7 +1092,7 @@ textarea,
   gap: 5px;
   margin: 0;
   color: var(--phone-ink);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 720;
   line-height: 1.15;
 }
@@ -1099,41 +1109,56 @@ textarea,
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
+  margin-bottom: 16px;
 }
 
 .profile-gender {
   display: inline-flex;
-  height: 22px;
+  height: 24px;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: linear-gradient(135deg, #f4dce7, #fff0f6);
   color: var(--accent-deep);
   font-size: 8.5px;
   font-weight: 660;
 }
 
-.profile-fact-list {
-  display: grid;
-  margin-top: 14px;
-  border-top: 1px solid var(--phone-line);
+.profile-block-heading {
+  margin: 0 0 9px;
+  color: var(--phone-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
-.profile-fact {
+.profile-fact-grid {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--phone-line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.profile-fact-card {
+  display: grid;
+  min-width: 0;
+  min-height: 84px;
+  align-content: start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--phone-line);
+  border-radius: 14px;
+  background: var(--phone-surface);
+  box-shadow: 0 6px 18px rgba(20, 30, 27, 0.045);
 }
 
 .profile-fact-icon {
   display: grid;
   width: 32px;
   height: 32px;
+  margin-bottom: 4px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -1144,29 +1169,36 @@ textarea,
   stroke-width: 1.9;
 }
 
-.profile-fact-copy {
+.profile-fact-card small {
   display: block;
-  min-width: 0;
-}
-
-.profile-fact-copy small {
-  display: block;
-  margin-bottom: 3px;
   color: var(--phone-muted);
   font-size: 8px;
   font-weight: 600;
 }
 
-.profile-fact-copy strong {
+.profile-fact-card strong {
   display: block;
   color: var(--phone-ink);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 650;
   line-height: 1.5;
 }
 
-.profile-fact-likes .hero-tags {
-  margin-top: 4px;
+.profile-likes-block {
+  padding: 13px;
+  border: 1px solid var(--phone-line);
+  border-radius: 14px;
+  background: var(--phone-surface);
+  box-shadow: 0 6px 18px rgba(20, 30, 27, 0.045);
+}
+
+.profile-likes-block .profile-block-heading {
+  margin-bottom: 7px;
+}
+
+.profile-likes-block .hero-tags {
+  margin-top: 0;
+  gap: 6px;
 }
 
 .profile-meta-line {
@@ -1207,12 +1239,12 @@ textarea,
 
 .hero-tags span {
   display: inline-flex;
-  height: 24px;
+  height: 26px;
   align-items: center;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid rgba(166, 36, 102, 0.1);
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.68);
+  border-radius: 999px;
+  background: var(--accent-faint);
   color: var(--accent-deep);
   font-size: 8.5px;
   font-weight: 620;
@@ -1225,7 +1257,7 @@ textarea,
   grid-template-columns: 36px minmax(0, 1fr) 15px;
   gap: 10px;
   align-items: center;
-  margin-top: 14px;
+  margin-top: 18px;
   padding: 11px 20px 11px 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;

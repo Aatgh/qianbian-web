@@ -147,14 +147,16 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".profile-intro")).toContainText("林知夏");
   await expect(page.locator(".profile-gender")).toHaveText("女");
-  await expect(page.locator(".profile-fact-list")).toContainText("位置");
-  await expect(page.locator(".profile-fact-list")).toContainText("杭州 · 西湖区");
-  await expect(page.locator(".profile-fact-list")).toContainText("做什么");
-  await expect(page.locator(".profile-fact-list")).toContainText(
+  await expect(page.locator(".profile-fact-grid")).toContainText("位置");
+  await expect(page.locator(".profile-fact-grid")).toContainText(
+    "杭州 · 西湖区",
+  );
+  await expect(page.locator(".profile-fact-grid")).toContainText("做什么");
+  await expect(page.locator(".profile-fact-grid")).toContainText(
     "独立出版编辑 · 纸间工作室",
   );
-  await expect(page.locator(".profile-fact-list")).toContainText("喜欢");
-  await expect(page.locator(".profile-fact-list")).toContainText("独立书店");
+  await expect(page.locator(".profile-likes-block")).toContainText("喜欢");
+  await expect(page.locator(".profile-likes-block")).toContainText("独立书店");
   await expect(page.locator(".profile-intro")).not.toContainText("28 岁");
   await expect(page.locator(".profile-intro")).not.toContainText("@zhixia");
   await expect(page.locator(".hero-bio")).toHaveCount(0);
@@ -188,8 +190,13 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   );
   const photoBox = await page.locator(".profile-gallery-wrap").boundingBox();
   const introBox = await page.locator(".profile-intro").boundingBox();
-  expect(photoBox.height).toBeGreaterThanOrEqual(400);
-  expect(introBox.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height - 1);
+  expect(photoBox.height).toBeGreaterThanOrEqual(500);
+  expect(introBox.y).toBeLessThan(photoBox.y + photoBox.height);
+  expect(introBox.y).toBeGreaterThan(photoBox.y + photoBox.height - 40);
+  await expect(page.locator(".profile-intro")).toHaveCSS(
+    "border-top-left-radius",
+    "24px",
+  );
   await expect(page.locator(".hero-identity h1")).toContainText("林知夏");
   await expect(page.locator(".hero-metrics")).toHaveCount(0);
   await expect(page.locator(".hero-actions")).toHaveCount(0);

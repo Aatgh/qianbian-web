@@ -1097,29 +1097,24 @@
             <span class="profile-gender">${escapeHtml(profile.gender)}</span>
           </div>
 
-          <div class="profile-fact-list">
-            <div class="profile-fact">
+          <div class="profile-block-heading">基本资料</div>
+          <div class="profile-fact-grid">
+            <div class="profile-fact-card">
               <span class="profile-fact-icon">${icon("map-pin")}</span>
-              <span class="profile-fact-copy">
-                <small>位置</small>
-                <strong>${profile.city} · ${profile.district}</strong>
-              </span>
+              <small>位置</small>
+              <strong>${profile.city} · ${profile.district}</strong>
             </div>
-            <div class="profile-fact">
+            <div class="profile-fact-card">
               <span class="profile-fact-icon">${icon("briefcase-business")}</span>
-              <span class="profile-fact-copy">
-                <small>做什么</small>
-                <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
-              </span>
+              <small>做什么</small>
+              <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
             </div>
-            <div class="profile-fact profile-fact-likes">
-              <span class="profile-fact-icon">${icon("heart")}</span>
-              <span class="profile-fact-copy">
-                <small>喜欢</small>
-                <div class="hero-tags">
-                  ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-                </div>
-              </span>
+          </div>
+
+          <div class="profile-likes-block">
+            <div class="profile-block-heading">喜欢</div>
+            <div class="hero-tags">
+              ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
             </div>
           </div>
 
