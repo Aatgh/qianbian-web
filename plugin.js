@@ -39,6 +39,10 @@
       professionalSummary: "6 年内容与出版经验，擅长把品牌和城市故事做成可读、可传播的内容。",
       capabilities: ["内容策划", "图书编辑", "品牌叙事", "线下活动"],
       professionalStats: ["从业 6 年", "约 1 天响应", "可远程协作"],
+      mode: "social",
+      relationshipSummary: "想从共同兴趣开始，慢慢认识一个认真、稳定的人。",
+      relationshipTraits: ["慢热但真诚", "重视边界感", "喜欢线下见面", "期待稳定关系"],
+      relationshipStats: ["周末有空", "杭州同城", "认真恋爱"],
       reason: "你们都收藏了单向空间，也都喜欢在周末上午逛书店。",
       matchPoints: [
         {
@@ -169,6 +173,10 @@
       professionalSummary: "7 年产品与体验设计经验，擅长把复杂服务整理成清晰、好用的流程。",
       capabilities: ["产品设计", "交互设计", "用户研究", "服务设计"],
       professionalStats: ["从业 7 年", "约 1 天响应", "可远程协作"],
+      mode: "social",
+      relationshipSummary: "比起热闹的社交，更期待能一起出门、也能安静待着的关系。",
+      relationshipTraits: ["行动派", "尊重独处", "兴趣驱动", "慢慢了解"],
+      relationshipStats: ["周末有空", "杭州同城", "认真恋爱"],
       reason: "你们都习惯在周末上午出门，用步行或骑行认识一座城市。",
       matchPoints: [
         {
@@ -299,6 +307,10 @@
       professionalSummary: "5 年展览与公共文化项目经验，擅长主题策划、内容组织和社区活动落地。",
       capabilities: ["展览策划", "公共教育", "内容运营", "社区活动"],
       professionalStats: ["从业 5 年", "周末可约", "可线下协作"],
+      mode: "social",
+      relationshipSummary: "喜欢从一起逛展、淘旧物开始，让关系自然发生。",
+      relationshipTraits: ["慢热", "真诚直接", "重视仪式感", "小范围相处"],
+      relationshipStats: ["周末可约", "杭州同城", "认真恋爱"],
       reason: "你们都偏爱小型线下活动，也会为一家旧书店专程绕路。",
       matchPoints: [
         {
@@ -420,6 +432,7 @@
       ],
       planCardTitle: "服务方式",
       match: 96,
+      mode: "service",
       cardAccent: "#236c88",
       cardTint: "#dbeaf1",
       cardPale: "#f5fafc",
@@ -1186,6 +1199,66 @@
         stat !== `${profile.city}${profile.district}` &&
         stat !== `${profile.city} · ${profile.district}`,
     );
+    const highlightCardMarkup =
+      profile.mode === "service"
+        ? `
+          <article class="detail-card capability-card">
+            <h2 class="detail-card-title">${icon("briefcase-business")}能做什么</h2>
+            ${
+              matchesCurrentNeed
+                ? `<div class="need-match-pill">${icon("sparkles")}匹配你的需求 · ${escapeHtml(state.currentNeedLabel)}</div>`
+                : ""
+            }
+            <p class="professional-summary">${escapeHtml(profile.professionalSummary || profile.bio)}</p>
+            <div class="capability-list">
+              ${orderedCapabilities
+                .map(
+                  (capability) => `
+                    <span class="capability-chip${matchedCapabilities.includes(capability) ? " is-matched" : ""}">
+                      ${icon("check")}
+                      ${escapeHtml(capability)}
+                    </span>
+                  `,
+                )
+                .join("")}
+            </div>
+            <div class="professional-stats">
+              ${professionalStats
+                .map(
+                  (stat) =>
+                    `<span>${icon("badge-check")}${escapeHtml(stat)}</span>`,
+                )
+                .join("")}
+            </div>
+          </article>
+        `
+        : `
+          <article class="detail-card relationship-card">
+            <h2 class="detail-card-title">${icon("heart")}恋爱期待</h2>
+            <div class="need-match-pill is-dating">${icon("heart")}认真了解 · 期待稳定关系</div>
+            <p class="professional-summary">${escapeHtml(profile.relationshipSummary)}</p>
+            <div class="capability-list">
+              ${(profile.relationshipTraits || [])
+                .map(
+                  (trait) => `
+                    <span class="capability-chip is-matched">
+                      ${icon("check")}
+                      ${escapeHtml(trait)}
+                    </span>
+                  `,
+                )
+                .join("")}
+            </div>
+            <div class="professional-stats">
+              ${(profile.relationshipStats || [])
+                .map(
+                  (stat) =>
+                    `<span>${icon("heart")}${escapeHtml(stat)}</span>`,
+                )
+                .join("")}
+            </div>
+          </article>
+        `;
 
     profileCrumbName.textContent = profile.name;
     profileContent.innerHTML = `
@@ -1232,35 +1305,7 @@
             </div>
           </article>
 
-          <article class="detail-card capability-card">
-            <h2 class="detail-card-title">${icon("briefcase-business")}能做什么</h2>
-            ${
-              matchesCurrentNeed
-                ? `<div class="need-match-pill">${icon("sparkles")}匹配你的需求 · ${escapeHtml(state.currentNeedLabel)}</div>`
-                : ""
-            }
-            <p class="professional-summary">${escapeHtml(profile.professionalSummary || profile.bio)}</p>
-            <div class="capability-list">
-              ${orderedCapabilities
-                .map(
-                  (capability) => `
-                    <span class="capability-chip${matchedCapabilities.includes(capability) ? " is-matched" : ""}">
-                      ${icon("check")}
-                      ${escapeHtml(capability)}
-                    </span>
-                  `,
-                )
-                .join("")}
-            </div>
-            <div class="professional-stats">
-              ${professionalStats
-                .map(
-                  (stat) =>
-                    `<span>${icon("badge-check")}${escapeHtml(stat)}</span>`,
-                )
-                .join("")}
-            </div>
-          </article>
+          ${highlightCardMarkup}
 
           <article class="detail-card intro-card">
             <h2 class="detail-card-title">${icon("user-round")}关于我</h2>

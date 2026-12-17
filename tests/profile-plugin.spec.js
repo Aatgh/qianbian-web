@@ -332,11 +332,15 @@ test("conversation prompts update recommendations and open profile cards", async
   await expect(chenMessage).toContainText("陈澄");
   await chenMessage.locator('[data-profile-card="chen"]').click();
   await expect(page.locator(".hero-identity h1")).toContainText("陈澄");
-  await expect(page.locator(".capability-card")).toContainText("能做什么");
-  await expect(page.locator(".capability-card")).toContainText(
-    "5 年展览与公共文化项目经验",
+  await expect(page.locator(".relationship-card")).toContainText("恋爱期待");
+  await expect(page.locator(".relationship-card")).toContainText(
+    "喜欢从一起逛展、淘旧物开始",
   );
-  await expect(page.locator(".capability-card")).toContainText("展览策划");
+  await expect(page.locator(".relationship-card")).toContainText(
+    "重视仪式感",
+  );
+  await expect(page.locator(".relationship-card")).toContainText("认真恋爱");
+  await expect(page.locator(".capability-card")).toHaveCount(0);
   await expect(page.locator(".intro-card")).toContainText("关于我");
   await expect(page.locator(".tags-card")).toContainText("黑胶唱片");
   await expect(page.locator(".plans-card")).toContainText("逛黑胶唱片店");
@@ -344,6 +348,32 @@ test("conversation prompts update recommendations and open profile cards", async
   await page.locator("#back-to-chat").click();
   await expect(page).toHaveURL(/#chat$/);
   await expect(page.locator("#chat-view")).toBeVisible();
+});
+
+test("girlfriend recommendation opens dating-oriented profile details", async ({
+  page,
+}) => {
+  await page.goto(pluginUrl);
+
+  const girlfriendCard = page
+    .locator(".wechat-card-message")
+    .filter({ has: page.locator('[data-profile-card="lin"]') })
+    .last();
+  await expect(girlfriendCard).toContainText("林知夏");
+  await girlfriendCard.locator('[data-profile-card="lin"]').click();
+
+  await expect(page.locator(".identity-card")).toContainText("林知夏");
+  await expect(page.locator(".relationship-card")).toContainText("恋爱期待");
+  await expect(page.locator(".relationship-card")).toContainText(
+    "想从共同兴趣开始，慢慢认识一个认真、稳定的人",
+  );
+  await expect(page.locator(".relationship-card")).toContainText("慢热但真诚");
+  await expect(page.locator(".relationship-card")).toContainText("期待稳定关系");
+  await expect(page.locator(".capability-card")).toHaveCount(0);
+  await expect(page.locator(".intro-card")).toContainText("关于我");
+  await expect(page.locator(".tags-card")).toContainText("个人标签");
+  await expect(page.locator(".plans-card")).toContainText("见面灵感");
+  await expect(page.locator(".detail-card")).toHaveCount(5);
 });
 
 test("service need pushes a plumber and highlights matching capabilities", async ({
