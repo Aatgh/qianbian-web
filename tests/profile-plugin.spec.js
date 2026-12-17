@@ -141,23 +141,38 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page).toHaveURL(/#profile\/lin$/);
   await expect(page.locator("#profile-view")).toBeVisible();
   await expect(page.locator("#chat-view")).not.toBeVisible();
+  await expect(page.locator("#profile-share")).toHaveCount(0);
   await expect(page.locator(".profile-nav-title")).toContainText("林知夏");
   await expect(page.locator(".profile-photo-card")).toHaveCount(3);
   await expect(page.locator(".profile-photo-card figcaption")).toHaveCount(0);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
-  await expect(page.locator(".profile-intro")).toContainText("林知夏");
+  await expect(page.locator(".detail-card")).toHaveCount(4);
+  await expect(page.locator(".identity-card")).toContainText("林知夏");
   await expect(page.locator(".profile-gender")).toHaveText("女");
-  await expect(page.locator(".profile-fact-grid")).toContainText("位置");
-  await expect(page.locator(".profile-fact-grid")).toContainText(
-    "杭州 · 西湖区",
+  await expect(page.locator(".identity-card")).toContainText("28 岁");
+  await expect(page.locator(".identity-card")).toContainText("杭州 · 西湖区");
+  await expect(page.locator(".intro-card")).toContainText("自我介绍");
+  await expect(page.locator(".intro-card")).toContainText(
+    "把周末过成一间慢慢营业的小书店",
   );
-  await expect(page.locator(".profile-fact-grid")).toContainText("做什么");
-  await expect(page.locator(".profile-fact-grid")).toContainText(
+  await expect(page.locator(".intro-card")).toContainText("身高");
+  await expect(page.locator(".intro-card")).toContainText("165 cm");
+  await expect(page.locator(".intro-card")).toContainText("体重");
+  await expect(page.locator(".intro-card")).toContainText("48 kg");
+  await expect(page.locator(".intro-card")).toContainText("做什么");
+  await expect(page.locator(".intro-card")).toContainText(
     "独立出版编辑 · 纸间工作室",
   );
-  await expect(page.locator(".profile-likes-block")).toContainText("喜欢");
-  await expect(page.locator(".profile-likes-block")).toContainText("独立书店");
-  await expect(page.locator(".profile-intro")).not.toContainText("28 岁");
+  await expect(page.locator(".intro-card")).toContainText("学历");
+  await expect(page.locator(".intro-card")).toContainText("本科");
+  await expect(page.locator(".intro-card")).toContainText("家乡");
+  await expect(page.locator(".intro-card")).toContainText("浙江宁波");
+  await expect(page.locator(".intro-card")).toContainText("交友期待");
+  await expect(page.locator(".tags-card")).toContainText("个人标签");
+  await expect(page.locator(".tags-card")).toContainText("慢热");
+  await expect(page.locator(".tags-card")).toContainText("安静社交");
+  await expect(page.locator(".plans-card")).toContainText("见面灵感");
+  await expect(page.locator(".plans-card")).toContainText("逛独立书店");
   await expect(page.locator(".profile-intro")).not.toContainText("@zhixia");
   await expect(page.locator(".hero-bio")).toHaveCount(0);
   await expect(page.locator(".profile-meta-line")).toHaveCount(0);
@@ -227,7 +242,6 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator("#profile-experience")).toHaveCount(0);
   await expect(page.locator("#profile-moments")).toHaveCount(0);
   await expect(page.locator(".timeline")).toHaveCount(0);
-  await expect(page.locator(".plan-list")).toHaveCount(0);
 
   await page.locator("#profile-scroll").evaluate((element) => {
     element.scrollTo(0, 900);
@@ -299,7 +313,7 @@ test("conversation prompts update recommendations and interest flow asks the age
   await expect(chenMessage).toContainText("陈澄");
   await chenMessage.locator('[data-profile-card="chen"]').click();
   await expect(page.locator(".hero-identity h1")).toContainText("陈澄");
-  await expect(page.locator(".hero-tags")).toContainText("黑胶唱片");
+  await expect(page.locator(".tags-card")).toContainText("黑胶唱片");
   await expect(page.locator(".interest-cta")).toContainText(
     "感兴趣，让千变去联系",
   );

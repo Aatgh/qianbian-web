@@ -29,6 +29,12 @@
       status: "2 小时前活跃",
       tags: ["独立书店", "浅烘手冲", "城市散步"],
       bio: "把周末过成一间慢慢营业的小书店。喜欢浅烘手冲、独立杂志，也爱沿着运河没有目的地走。",
+      height: "165 cm",
+      weight: "48 kg",
+      education: "本科",
+      hometown: "浙江宁波",
+      relationshipGoal: "先做朋友，期待稳定关系",
+      personalityTags: ["慢热", "有边界感", "阅读型", "周末早起", "安静社交"],
       reason: "你们都收藏了单向空间，也都喜欢在周末上午逛书店。",
       matchPoints: [
         {
@@ -150,6 +156,12 @@
       status: "1 小时前活跃",
       tags: ["独立杂志", "滨江骑行", "胶片摄影"],
       bio: "白天做产品，周末把相机挂在车把上。喜欢沿江骑到没去过的地方，再找一家小馆把胶卷看完。",
+      height: "178 cm",
+      weight: "68 kg",
+      education: "本科",
+      hometown: "浙江绍兴",
+      relationshipGoal: "从共同兴趣开始，慢慢了解",
+      personalityTags: ["行动派", "摄影控", "节奏稳定", "轻度社恐", "周末户外"],
       reason: "你们都习惯在周末上午出门，用步行或骑行认识一座城市。",
       matchPoints: [
         {
@@ -271,6 +283,12 @@
       status: "今天活跃",
       tags: ["黑胶唱片", "旧书市集", "手作面包"],
       bio: "在美术馆和旧货市场之间来回穿梭，喜欢把别人不要的旧物重新讲成一个故事。",
+      height: "162 cm",
+      weight: "46 kg",
+      education: "本科",
+      hometown: "江苏苏州",
+      relationshipGoal: "慢热，期待认真认识",
+      personalityTags: ["慢社交", "旧物收藏", "黑胶唱片", "面包控", "小范围活动"],
       reason: "你们都偏爱小型线下活动，也会为一家旧书店专程绕路。",
       matchPoints: [
         {
@@ -989,6 +1007,12 @@
       .join("");
   }
 
+  function personalityTagsMarkup(profile) {
+    return profile.personalityTags
+      .map((tag) => `<span>${escapeHtml(tag)}</span>`)
+      .join("");
+  }
+
   function timelineMarkup(profile) {
     return profile.timeline
       .map(
@@ -1090,33 +1114,62 @@
         </section>
 
         <section class="profile-intro">
-          <div class="profile-name-row">
-            <div class="hero-identity">
-              <h1>${profile.name}${icon("badge-check")}</h1>
+          <article
+            class="detail-card identity-card"
+            style="--card-accent:${profile.cardAccent};--card-tint:${profile.cardTint};--card-pale:${profile.cardPale}"
+          >
+            <div class="profile-name-row">
+              <div class="hero-identity">
+                <h1>${profile.name}${icon("badge-check")}</h1>
+              </div>
+              <span class="profile-gender">${escapeHtml(profile.gender)}</span>
             </div>
-            <span class="profile-gender">${escapeHtml(profile.gender)}</span>
-          </div>
+            <div class="identity-meta">
+              <span>${icon("calendar-days")}${profile.age} 岁</span>
+              <span>${icon("map-pin")}${profile.city} · ${profile.district}</span>
+            </div>
+          </article>
 
-          <div class="profile-block-heading">基本资料</div>
-          <div class="profile-fact-grid">
-            <div class="profile-fact-card">
-              <span class="profile-fact-icon">${icon("map-pin")}</span>
-              <small>位置</small>
-              <strong>${profile.city} · ${profile.district}</strong>
+          <article class="detail-card intro-card">
+            <h2 class="detail-card-title">自我介绍</h2>
+            <p class="profile-bio">${escapeHtml(profile.bio)}</p>
+            <div class="profile-stat-grid">
+              <div class="profile-stat is-left">
+                <small>身高</small>
+                <strong>${profile.height}</strong>
+              </div>
+              <div class="profile-stat is-right">
+                <small>体重</small>
+                <strong>${profile.weight}</strong>
+              </div>
+              <div class="profile-stat is-wide">
+                <small>做什么</small>
+                <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
+              </div>
+              <div class="profile-stat is-left">
+                <small>学历</small>
+                <strong>${profile.education}</strong>
+              </div>
+              <div class="profile-stat is-right">
+                <small>家乡</small>
+                <strong>${profile.hometown}</strong>
+              </div>
+              <div class="profile-stat is-wide is-last">
+                <small>交友期待</small>
+                <strong>${escapeHtml(profile.relationshipGoal)}</strong>
+              </div>
             </div>
-            <div class="profile-fact-card">
-              <span class="profile-fact-icon">${icon("briefcase-business")}</span>
-              <small>做什么</small>
-              <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
-            </div>
-          </div>
+          </article>
 
-          <div class="profile-likes-block">
-            <div class="profile-block-heading">喜欢</div>
-            <div class="hero-tags">
-              ${profile.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}
-            </div>
-          </div>
+          <article class="detail-card tags-card">
+            <h2 class="detail-card-title">个人标签</h2>
+            <div class="profile-tag-list">${personalityTagsMarkup(profile)}</div>
+          </article>
+
+          <article class="detail-card plans-card">
+            <h2 class="detail-card-title">见面灵感</h2>
+            <div class="plan-list">${plansMarkup(profile)}</div>
+          </article>
 
           <button class="interest-cta" type="button" data-profile-action="interest">
             <span class="interest-cta-icon">${icon("heart")}</span>
@@ -1620,10 +1673,6 @@
 
   floatingInterest.addEventListener("click", (event) => {
     openInterestSheet(event.currentTarget);
-  });
-
-  document.getElementById("profile-share").addEventListener("click", () => {
-    showToast("演示模式：已准备好仅包含授权内容的分享链接");
   });
 
   profileContent.addEventListener("click", (event) => {
