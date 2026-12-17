@@ -159,7 +159,7 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".profile-gender")).toHaveText("女");
   await expect(page.locator(".identity-card")).toContainText("28 岁");
   await expect(page.locator(".identity-card")).toContainText("杭州 · 西湖区");
-  await expect(page.locator(".intro-card")).toContainText("自我介绍");
+  await expect(page.locator(".intro-card")).toContainText("关于我");
   await expect(page.locator(".intro-card")).toContainText(
     "把周末过成一间慢慢营业的小书店",
   );
@@ -171,16 +171,27 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
   await expect(page.locator(".intro-card")).toContainText(
     "独立出版编辑 · 纸间工作室",
   );
-  await expect(page.locator(".intro-card")).toContainText("学历");
-  await expect(page.locator(".intro-card")).toContainText("本科");
-  await expect(page.locator(".intro-card")).toContainText("家乡");
-  await expect(page.locator(".intro-card")).toContainText("浙江宁波");
   await expect(page.locator(".intro-card")).toContainText("交友期待");
+  await expect(page.locator(".intro-card")).not.toContainText("学历");
+  await expect(page.locator(".intro-card")).not.toContainText("家乡");
   await expect(page.locator(".tags-card")).toContainText("个人标签");
   await expect(page.locator(".tags-card")).toContainText("慢热");
   await expect(page.locator(".tags-card")).toContainText("安静社交");
   await expect(page.locator(".plans-card")).toContainText("见面灵感");
   await expect(page.locator(".plans-card")).toContainText("逛独立书店");
+  await expect(page.locator(".profile-bio")).toHaveCSS("font-size", "13.5px");
+  await expect(page.locator(".profile-stat strong").first()).toHaveCSS(
+    "font-size",
+    "13px",
+  );
+  await expect(page.locator(".profile-tag-list span").first()).toHaveCSS(
+    "font-size",
+    "12px",
+  );
+  await expect(page.locator(".plan-item strong").first()).toHaveCSS(
+    "font-size",
+    "12.5px",
+  );
   await expect(page.locator(".profile-intro")).not.toContainText("@zhixia");
   await expect(page.locator(".hero-bio")).toHaveCount(0);
   await expect(page.locator(".profile-meta-line")).toHaveCount(0);

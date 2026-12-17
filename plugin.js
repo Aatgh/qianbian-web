@@ -1128,7 +1128,7 @@
           </article>
 
           <article class="detail-card intro-card">
-            <h2 class="detail-card-title">自我介绍</h2>
+            <h2 class="detail-card-title">关于我</h2>
             <p class="profile-bio">${escapeHtml(profile.bio)}</p>
             <div class="profile-stat-grid">
               <div class="profile-stat is-left">
@@ -1142,14 +1142,6 @@
               <div class="profile-stat is-wide">
                 <small>做什么</small>
                 <strong>${escapeHtml(profile.job)} · ${escapeHtml(profile.company)}</strong>
-              </div>
-              <div class="profile-stat is-left">
-                <small>学历</small>
-                <strong>${profile.education}</strong>
-              </div>
-              <div class="profile-stat is-right">
-                <small>家乡</small>
-                <strong>${profile.hometown}</strong>
               </div>
               <div class="profile-stat is-wide is-last">
                 <small>交友期待</small>
