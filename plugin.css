@@ -989,21 +989,6 @@ textarea,
   box-shadow: none;
 }
 
-.profile-photo-card.photo-2 {
-  background:
-    linear-gradient(145deg, #eef3f1 0%, #dfe9e5 56%, #f4f6f5 100%);
-}
-
-.profile-photo-card.photo-3 {
-  background:
-    linear-gradient(
-      145deg,
-      var(--profile-pale) 0%,
-      color-mix(in srgb, var(--profile-tint) 48%, #ffffff) 54%,
-      #eef3f1 100%
-    );
-}
-
 .profile-photo-card::before {
   position: absolute;
   inset: 0;
@@ -1029,24 +1014,6 @@ textarea,
   object-fit: cover;
   opacity: 0.92;
   filter: saturate(0.82);
-}
-
-.photo-1 .photo-placeholder-portrait {
-  width: 220px;
-  height: 220px;
-  transform: translate(-24px, 34px);
-}
-
-.photo-2 .photo-placeholder-portrait {
-  width: 192px;
-  height: 192px;
-  transform: translate(28px, -8px);
-}
-
-.photo-3 .photo-placeholder-portrait {
-  width: 206px;
-  height: 206px;
-  transform: translate(-8px, 24px);
 }
 
 .profile-gallery-dots {

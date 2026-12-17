@@ -167,6 +167,17 @@ test("desktop opens only the mobile canvas and cards open integrated profile det
     "src",
     /avatar-blank\.svg$/,
   );
+  const photoStyles = await page.locator(".profile-photo-card").evaluateAll((cards) =>
+    cards.map((card) => ({
+      background: getComputedStyle(card).backgroundImage,
+      portraitWidth: Math.round(
+        card.querySelector(".photo-placeholder-portrait").getBoundingClientRect()
+          .width,
+      ),
+    })),
+  );
+  expect(new Set(photoStyles.map((item) => item.background)).size).toBe(1);
+  expect(new Set(photoStyles.map((item) => item.portraitWidth)).size).toBe(1);
   await expect(page.locator(".profile-gallery-dots i")).toHaveCount(3);
   await expect(page.locator(".detail-card")).toHaveCount(5);
   await expect(page.locator(".identity-card")).toContainText("吴师傅");
