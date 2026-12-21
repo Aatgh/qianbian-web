@@ -91,16 +91,31 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
     const composer = document
       .querySelector(".chat-composer-wrap")
       ?.getBoundingClientRect();
+    const dock = document
+      .querySelector(".mobile-onboarding-chat-dock")
+      ?.getBoundingClientRect();
+    const chip = document.querySelector(
+      ".mobile-onboarding-chat-chip:not(.is-clone)",
+    );
+    const chipRect = chip?.getBoundingClientRect();
+    const chipStyle = chip ? getComputedStyle(chip) : null;
     return {
       innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
       gap:
         (composer?.top ?? 0) -
         (rows.at(-1)?.getBoundingClientRect().bottom ?? 0),
+      dockHeight: dock?.height ?? 0,
+      chipHeight: chipRect?.height ?? 0,
+      chipShadow: chipStyle?.boxShadow ?? "",
     };
   });
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
-  expect(layout.gap).toBeGreaterThanOrEqual(12);
+  expect(layout.gap).toBeGreaterThanOrEqual(8);
+  expect(layout.gap).toBeLessThanOrEqual(14);
+  expect(layout.dockHeight).toBeLessThanOrEqual(90);
+  expect(layout.chipHeight).toBeLessThanOrEqual(38);
+  expect(layout.chipShadow).toBe("none");
 
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
