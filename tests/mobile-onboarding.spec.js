@@ -1025,6 +1025,28 @@ test("guest can enter directly and logout stays in guest workspace", async ({
       .click({ position: { x: 20, y: 100 } });
     await expect(methodSheet).toBeHidden();
   };
+  const guestDock = page.locator(".mobile-onboarding-chat-dock");
+  await expect(guestDock).toBeVisible();
+  await expect(guestDock.locator(".mobile-onboarding-chat-row")).toHaveCount(2);
+  await expect(
+    guestDock.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
+  ).toContainText([
+    "帮我发布专业资料",
+    "帮我找上门服务",
+    "帮我认识新朋友",
+    "帮我完善个人资料",
+    "帮我找份兼职",
+    "算一下我的八字",
+    "算一下我的姻缘",
+    "给我整理每日理财",
+  ]);
+  await guestDock
+    .getByRole("button", { name: "帮我发布专业资料" })
+    .click();
+  await expect(methodSheet).toBeVisible();
+  await expect(page.locator(".user-message")).toHaveCount(0);
+  await expect(page.locator(".mobile-onboarding-card")).toHaveCount(0);
+  await closeMethodSheet();
   const chatInput = page.locator("#chat-input");
   await expect(chatInput).not.toHaveAttribute("readonly", "");
   await expect(chatInput).not.toHaveAttribute("aria-disabled", "true");
