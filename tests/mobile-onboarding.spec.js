@@ -856,17 +856,23 @@ test("login route paints before the previous workspace on refresh", async ({
   const firstPaint = await page.evaluate(() => {
     const shell = document.getElementById("app-shell");
     const gate = document.getElementById("mobile-login-gate");
+    const intro = document.querySelector(".mobile-auth-intro");
+    const secureBadge = document.querySelector(".mobile-auth-secure");
     return {
       pending: document.documentElement.classList.contains(
         "mobile-login-pending",
       ),
       shellVisibility: getComputedStyle(shell).visibility,
       gateHidden: gate.hidden,
+      introDisplay: getComputedStyle(intro).display,
+      secureBadgeDisplay: getComputedStyle(secureBadge).display,
     };
   });
   expect(firstPaint.pending).toBe(true);
   expect(firstPaint.shellVisibility).toBe("hidden");
   expect(firstPaint.gateHidden).toBe(false);
+  expect(firstPaint.introDisplay).toBe("none");
+  expect(firstPaint.secureBadgeDisplay).toBe("none");
 
   await page.waitForLoadState("domcontentloaded");
   await expect(page.locator("#mobile-login-gate")).toBeVisible();
