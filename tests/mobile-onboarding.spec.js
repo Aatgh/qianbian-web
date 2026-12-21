@@ -147,6 +147,64 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   expect(Math.abs(resumed - paused)).toBeGreaterThan(3);
   await expect(page.locator(".user-message")).toHaveCount(0);
 
+  await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.25);
+  await page.mouse.down();
+  await page.mouse.move(
+    box.x + box.width * 0.12,
+    box.y + box.height * 0.25,
+    { steps: 10 },
+  );
+  await page.mouse.up();
+  const crossRow = await page.evaluate(() => {
+    const loop = document
+      .querySelector(".mobile-onboarding-chat-loop")
+      .getBoundingClientRect();
+    const chips = Array.from(
+      document.querySelectorAll(".mobile-onboarding-chat-chip"),
+    )
+      .map((chip) => ({
+        label: chip.dataset.onboardingChatLabel,
+        rect: chip.getBoundingClientRect(),
+      }))
+      .filter(
+        ({ rect }) =>
+          rect.right > loop.left && rect.left < loop.right,
+      );
+    const overlaps = [];
+    [0, 1].forEach((row) => {
+      const rowChips = chips
+        .filter(({ rect }) =>
+          row === 0
+            ? rect.top < loop.top + loop.height / 2
+            : rect.top >= loop.top + loop.height / 2,
+        )
+        .sort((left, right) => left.rect.left - right.rect.left);
+      rowChips.slice(1).forEach((item, index) => {
+        const gap = item.rect.left - rowChips[index].rect.right;
+        if (gap < 5.5) {
+          overlaps.push({
+            row,
+            gap,
+            before: rowChips[index].label,
+            after: item.label,
+          });
+        }
+      });
+    });
+    const moved = chips.find(
+      ({ label }) => label === "帮我发布专业资料",
+    );
+    return {
+      overlaps,
+      movedToBottom:
+        Boolean(moved) &&
+        moved.rect.top >= loop.top + loop.height / 2,
+    };
+  });
+  expect(crossRow.overlaps).toEqual([]);
+  expect(crossRow.movedToBottom).toBe(true);
+  await page.waitForTimeout(200);
+
   const layout = await page.evaluate(() => {
     const loop = document
       .querySelector(".mobile-onboarding-chat-loop")
