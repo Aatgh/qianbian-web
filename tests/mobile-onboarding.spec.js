@@ -65,24 +65,32 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   await openAuthenticatedOnboarding(page, "onboarding-conversation");
 
   await expect(page.locator(".mobile-onboarding-chat-row")).toHaveCount(2);
-  const before = await page
-    .locator(".mobile-onboarding-chat-track")
-    .first()
-    .evaluate((node) => node.getBoundingClientRect().left);
+  const row = page.locator(".mobile-onboarding-chat-row").first();
+  const before = await row.evaluate((node) => node.scrollLeft);
   await page.waitForTimeout(320);
-  const motion = await page
-    .locator(".mobile-onboarding-chat-track")
-    .first()
-    .evaluate((node, initialLeft) => ({
-      animationNames: node
-        .getAnimations()
-        .map((animation) => animation.animationName),
-      delta: node.getBoundingClientRect().left - initialLeft,
-    }), before);
-  expect(motion.animationNames.join(" ")).toContain(
-    "onboarding-chips-marquee",
+  const autoAfter = await row.evaluate((node) => node.scrollLeft);
+  expect(autoAfter - before).toBeGreaterThan(2);
+
+  const box = await row.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    box.x + box.width * 0.7 - 90,
+    box.y + box.height / 2,
+    { steps: 6 },
   );
-  expect(Math.abs(motion.delta)).toBeGreaterThan(1);
+  await page.mouse.up();
+
+  const afterDrag = await row.evaluate((node) => node.scrollLeft);
+  expect(Math.abs(afterDrag - autoAfter)).toBeGreaterThan(40);
+  await page.waitForTimeout(450);
+  const paused = await row.evaluate((node) => node.scrollLeft);
+  expect(Math.abs(paused - afterDrag)).toBeLessThan(2);
+  await page.waitForTimeout(550);
+  const resumed = await row.evaluate((node) => node.scrollLeft);
+  expect(Math.abs(resumed - paused)).toBeGreaterThan(3);
+  await expect(page.locator(".user-message")).toHaveCount(0);
 
   const layout = await page.evaluate(() => {
     const rows = Array.from(
