@@ -168,7 +168,7 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
 
   await expect(page.locator(".history-screen")).toHaveCount(0);
   await expect(page.locator(".desktop-toast")).toHaveCount(0);
-  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(page.locator(".user-message")).toHaveCount(0);
   await expect(page.locator(".affinity-reminder-card")).toContainText(
     "电工证",
@@ -181,7 +181,7 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
   await expect(page.locator(".assistant-message").last()).toContainText(
     "收到，我已经把这条消息记在当前对话里",
   );
-  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
 
   await page.locator(".affinity-reminder-card").click();
   await expect(page.locator(".assistant-message").last()).toContainText(
@@ -216,7 +216,7 @@ test("long-press new chat defers onboarding without blocking the workspace", asy
 
   await expect(page.locator(".desktop-toast")).toHaveCount(0);
   await expect(page.locator(".user-message")).toHaveCount(0);
-  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(page.locator(".affinity-reminder-card")).toContainText(
     "电工证",
   );
@@ -274,7 +274,7 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
 
   await sendChatText(page, "同意");
 
-  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(page.locator(".user-message").first()).toContainText(
     "发布我的专业",
   );
@@ -282,4 +282,17 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
     "已经准备好了",
   );
   await expect(page.locator(".home-greeting-line")).toHaveCount(0);
+  await expect(
+    page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
+  ).toContainText(["发布我的专业", "找上门服务", "认识新朋友"]);
+
+  await page
+    .getByRole("button", { name: "认识新朋友", exact: true })
+    .click({ force: true });
+  await expect(page.locator(".user-message").last()).toContainText(
+    "认识新朋友",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "收到，我已经把这条消息记在当前对话里",
+  );
 });
