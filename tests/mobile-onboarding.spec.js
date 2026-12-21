@@ -801,6 +801,12 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
   await expect(gate.getByText("记住我", { exact: true })).toBeVisible();
   await expect(gate).not.toContainText("在这台设备保持登录");
+  await expect(page.locator(".mobile-auth-footer")).not.toContainText(
+    "你的内容只属于你",
+  );
+  await expect(page.locator(".mobile-auth-footer")).toContainText(
+    "湘ICP备2026043985号-3",
+  );
   await expect(
     gate.getByLabel("手机号 / 账号", { exact: true }),
   ).toBeVisible();
@@ -812,7 +818,13 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     exact: true,
   });
   await expect(codeModeButton).toBeVisible();
+  await expect(codeModeButton).toHaveCSS("color", "rgb(95, 107, 101)");
+  await expect(codeModeButton).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
   await expect(page.locator("#mobile-login-feedback")).toHaveText("");
+  await expect(page.locator(".mobile-auth-feedback-row")).toBeHidden();
   const secondShell = page.locator(
     "#mobile-auth-password-field .mobile-auth-input-shell",
   );
@@ -880,7 +892,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     ),
   }));
   expect(controlRadii.input).toBeGreaterThanOrEqual(27);
-  expect(controlRadii.modeChoice).toBeGreaterThanOrEqual(13);
+  expect(controlRadii.modeChoice).toBe(0);
   await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
 
   const loginPrompt = page.locator(
