@@ -84,15 +84,27 @@ test("new chat stays blocked and gives visible feedback during onboarding", asyn
   await expect(page.locator(".user-message")).toHaveCount(1);
 
   await page.getByRole("button", { name: "对话目录" }).click();
+  await expect(page.locator(".history-screen")).toBeVisible();
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await page.locator('.history-screen [data-action="new-chat"]').click();
 
   await expect(page.locator(".desktop-toast")).toContainText(
     "先完成当前引导，再新建会话",
   );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await expect(page.locator(".user-message")).toContainText("我想找兼职工作");
   await expect(page.locator(".assistant-message")).toContainText(
     "你主要做什么工作？",
   );
+
+  await page
+    .locator(".history-scrim")
+    .click({ position: { x: 410, y: 500 } });
+  await expect(page.locator(".history-screen")).toHaveCount(0);
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
+  await expect(
+    page.locator(".mobile-onboarding-chat-chip"),
+  ).toContainText(["电工", "水电工", "焊工"]);
 });
 
 test("long-press new chat cannot clear an active onboarding conversation", async ({
