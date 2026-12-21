@@ -855,6 +855,15 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     gate.getByLabel("手机号 / 账号", { exact: true }),
   ).toBeVisible();
   await expect(page.locator("#mobile-auth-second-label")).toHaveText("密码");
+  await gate
+    .getByLabel("手机号 / 账号", { exact: true })
+    .fill("demo");
+  await gate.getByRole("button", { name: "进入千变" }).click();
+  await expect(page.locator("#mobile-login-feedback")).toHaveText(
+    "请输入密码",
+  );
+  await gate.getByLabel("密码", { exact: true }).fill("admin123");
+  await expect(page.locator("#mobile-login-feedback")).toHaveText("");
   const submitRadius = await gate
     .getByRole("button", { name: "进入千变" })
     .evaluate((node) => Number.parseFloat(getComputedStyle(node).borderRadius));
