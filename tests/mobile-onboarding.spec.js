@@ -825,6 +825,29 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   );
   await expect(page.locator("#mobile-login-feedback")).toHaveText("");
   await expect(page.locator(".mobile-auth-feedback-row")).toBeHidden();
+  const optionsAlignment = await page.evaluate(() => {
+    const remember = document
+      .querySelector(".mobile-auth-remember")
+      .getBoundingClientRect();
+    const toggle = document
+      .querySelector("[data-auth-mode-toggle]")
+      .getBoundingClientRect();
+    const input = document
+      .querySelector("#mobile-auth-password-field .mobile-auth-input-shell")
+      .getBoundingClientRect();
+    return {
+      centerDelta: Math.abs(
+        remember.top +
+          remember.height / 2 -
+          (toggle.top + toggle.height / 2),
+      ),
+      toggleRightDelta: Math.abs(input.right - toggle.right),
+      toggleAfterRemember: toggle.left > remember.right,
+    };
+  });
+  expect(optionsAlignment.centerDelta).toBeLessThanOrEqual(2);
+  expect(optionsAlignment.toggleRightDelta).toBeLessThanOrEqual(2);
+  expect(optionsAlignment.toggleAfterRemember).toBe(true);
   const secondShell = page.locator(
     "#mobile-auth-password-field .mobile-auth-input-shell",
   );
