@@ -833,6 +833,43 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     "rgb(227, 232, 228)",
   ]).toContain(focusedInputStyle.shellBorderColor);
   expect(focusedInputStyle.shellBoxShadow).toBe("none");
+  const passwordVisibility = gate.getByRole("button", {
+    name: "显示密码",
+  });
+  await expect(passwordVisibility).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(passwordVisibility).toHaveCSS("border-radius", "0px");
+  await expect(
+    passwordVisibility.locator('[data-lucide="eye"]'),
+  ).toHaveCount(1);
+  await passwordVisibility.click();
+  const hidePasswordButton = gate.getByRole("button", {
+    name: "隐藏密码",
+  });
+  await expect(hidePasswordButton).toBeVisible();
+  await expect(hidePasswordButton).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(hidePasswordButton).toHaveCSS("color", "rgb(161, 31, 93)");
+  await expect(
+    hidePasswordButton.locator('[data-lucide="eye-off"]'),
+  ).toHaveCount(1);
+  await expect(gate.getByLabel("密码", { exact: true })).toHaveAttribute(
+    "type",
+    "text",
+  );
+  await hidePasswordButton.click();
+  await expect(passwordVisibility).toBeVisible();
+  await expect(
+    passwordVisibility.locator('[data-lucide="eye"]'),
+  ).toHaveCount(1);
+  await expect(gate.getByLabel("密码", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
   await expect(gate.getByLabel("验证码", { exact: true })).toBeHidden();
   await expect(page.locator(".mobile-auth-mode-switch")).toHaveCount(0);
   const codeModeButton = gate.getByRole("button", {
@@ -1067,7 +1104,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".affinity-popover")).toHaveCount(0);
   await page.getByRole("button", { name: "对话目录" }).click();
   await expect(page.locator(".history-screen")).toBeVisible();
-  await page.locator(".history-scrim").click();
+  await page
+    .locator(".history-scrim")
+    .click({ position: { x: 400, y: 100 } });
   await expect(page.locator(".history-screen")).toHaveCount(0);
 
   await page.evaluate(() => {
