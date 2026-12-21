@@ -111,8 +111,8 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
     };
   });
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
-  expect(layout.gap).toBeGreaterThanOrEqual(8);
-  expect(layout.gap).toBeLessThanOrEqual(14);
+  expect(layout.gap).toBeGreaterThanOrEqual(4);
+  expect(layout.gap).toBeLessThanOrEqual(8);
   expect(layout.dockHeight).toBeLessThanOrEqual(90);
   expect(layout.chipHeight).toBeLessThanOrEqual(38);
   expect(layout.chipShadow).toBe("none");
