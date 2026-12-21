@@ -1462,4 +1462,31 @@ test("history drawer follows a held touch drag before release", async ({
   expect(afterReleaseStability.sameDock).toBe(true);
   await page.locator("#history-search-input").fill("算一下我的八字");
   await expect(page.locator(".history-session-row:visible")).toHaveCount(1);
+  const dockPositions = () =>
+    page.locator(".mobile-onboarding-chat-row").evaluateAll((rows) =>
+      rows.map((row) => ({
+        scrollLeft: row.scrollLeft,
+        width:
+          row
+            .querySelector(".mobile-onboarding-chat-group")
+            ?.getBoundingClientRect().width || 0,
+      })),
+    );
+  const beforeClose = await dockPositions();
+  await page
+    .locator(".history-scrim")
+    .click({ position: { x: 400, y: 150 } });
+  await expect(page.locator(".history-screen")).toHaveCount(0);
+  await page.waitForTimeout(100);
+  const afterClose = await dockPositions();
+  for (let index = 0; index < afterClose.length; index += 1) {
+    const rawDelta = Math.abs(
+      afterClose[index].scrollLeft - beforeClose[index].scrollLeft,
+    );
+    const delta = Math.min(
+      rawDelta,
+      beforeClose[index].width - rawDelta,
+    );
+    expect(delta).toBeLessThanOrEqual(12);
+  }
 });
