@@ -966,6 +966,30 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(
     sheet.getByRole("button", { name: "手机号登录" }),
   ).toBeDisabled();
+  const termsLink = sheet.getByRole("button", { name: "《服务协议》" });
+  const privacyLink = sheet.getByRole("button", { name: "《隐私政策》" });
+  await expect(termsLink).toHaveCSS("color", "rgb(161, 31, 93)");
+  await expect(privacyLink).toHaveCSS("color", "rgb(161, 31, 93)");
+  await termsLink.click();
+  const legalDialog = page.locator("#mobile-auth-legal-dialog");
+  await expect(legalDialog).toBeVisible();
+  await expect(
+    legalDialog.getByRole("heading", { name: "服务条款" }),
+  ).toBeVisible();
+  await expect(legalDialog).toContainText("服务说明");
+  await legalDialog.getByRole("button", { name: "我知道了" }).click();
+  await expect(legalDialog).toBeHidden();
+  await privacyLink.click();
+  await expect(legalDialog).toBeVisible();
+  await expect(
+    legalDialog.getByRole("heading", { name: "隐私政策" }),
+  ).toBeVisible();
+  await expect(legalDialog).toContainText("我们收集的信息");
+  await legalDialog.getByRole("button", { name: "我知道了" }).click();
+  await expect(legalDialog).toBeHidden();
+  await expect(
+    sheet.locator("[data-mobile-login-consent]"),
+  ).not.toBeChecked();
   await expect(page.locator(".history-screen, .main-nav-screen")).toHaveCount(
     0,
   );
