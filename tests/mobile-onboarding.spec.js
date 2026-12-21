@@ -354,6 +354,9 @@ test("floating features vaporize into a bubble before AI replies", async ({
   expect(await page.locator(".feature-vapor-particle").count()).toBeGreaterThan(
     5,
   );
+  await expect(page.locator(".mobile-onboarding-chat-dock")).toHaveClass(
+    /is-vapor-dismissing/,
+  );
   const performance = await page.evaluate(() => {
     const ghost = document.querySelector(".feature-vapor-ghost");
     const mist = document.querySelector(".feature-vapor-mist");
@@ -377,6 +380,9 @@ test("floating features vaporize into a bubble before AI replies", async ({
       ghostShadow: ghostStyle.boxShadow,
       mistBackdrop: mistStyle.backdropFilter,
       mistShadow: mistStyle.boxShadow,
+      ghostDuration: animation?.effect?.getTiming().duration || 0,
+      mistDuration:
+        mist.getAnimations()[0]?.effect?.getTiming().duration || 0,
       animatedProperties: [...animatedProperties].sort(),
     };
   });
@@ -384,10 +390,25 @@ test("floating features vaporize into a bubble before AI replies", async ({
   expect(performance.ghostShadow).toBe("none");
   expect(performance.mistBackdrop).toBe("none");
   expect(performance.mistShadow).toBe("none");
+  expect(performance.ghostDuration).toBeGreaterThanOrEqual(800);
+  expect(performance.mistDuration).toBeGreaterThanOrEqual(820);
   expect(performance.animatedProperties).toEqual([
     "opacity",
     "transform",
   ]);
+  await page.waitForTimeout(360);
+  const dismissal = await page
+    .locator(".mobile-onboarding-chat-dock")
+    .evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        opacity: Number(style.opacity),
+        filter: style.filter,
+      };
+    });
+  expect(dismissal.opacity).toBeGreaterThan(0);
+  expect(dismissal.opacity).toBeLessThan(1);
+  expect(dismissal.filter).toContain("blur");
   await expect(page.locator(".user-message")).toHaveCount(0);
 
   await expect(
