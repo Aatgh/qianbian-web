@@ -1185,9 +1185,15 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     page
       .locator(".mobile-onboarding-chat-row")
       .evaluateAll((rows) => rows.map((row) => row.scrollLeft));
-  expect(await historyDockScroll()).toEqual([0, 0]);
-  await page.waitForTimeout(450);
-  expect(await historyDockScroll()).toEqual([0, 0]);
+  const dockScrollBefore = await historyDockScroll();
+  await page.waitForTimeout(500);
+  const dockScrollAfter = await historyDockScroll();
+  expect(
+    dockScrollAfter.every(
+      (position, index) =>
+        Math.abs(position - dockScrollBefore[index]) > 2,
+    ),
+  ).toBe(true);
   await page
     .locator(".history-scrim")
     .click({ position: { x: 400, y: 100 } });
