@@ -919,7 +919,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
 
   const sheet = page.locator(".mobile-login-method-sheet");
   const closeGuestSheet = async () => {
-    await page.locator(".mobile-login-method-close").click();
+    await page
+      .locator(".mobile-login-method-scrim")
+      .click({ position: { x: 20, y: 100 } });
     await expect(sheet).toBeHidden();
   };
   const chatInput = page.locator("#chat-input");
@@ -944,9 +946,6 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     const consent = node.querySelector(
       ".mobile-login-method-consent",
     ).getBoundingClientRect();
-    const close = node.querySelector(
-      ".mobile-login-method-close",
-    ).getBoundingClientRect();
     return {
       width: rect.width,
       height: rect.height,
@@ -955,7 +954,6 @@ test("guest can enter directly and logout stays in guest workspace", async ({
       primaryRight: rect.right - primary.right,
       primaryBottom: primary.bottom,
       consentTop: consent.top,
-      closeRight: rect.right - close.right,
     };
   });
   expect(sheetLayout.overflow).toBeLessThanOrEqual(0);
@@ -965,7 +963,6 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   expect(sheetLayout.consentTop).toBeGreaterThanOrEqual(
     sheetLayout.primaryBottom + 10,
   );
-  expect(sheetLayout.closeRight).toBeGreaterThanOrEqual(16);
   await expect(
     sheet.getByRole("button", { name: "手机号登录" }),
   ).toBeDisabled();
