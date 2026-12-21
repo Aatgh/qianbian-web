@@ -247,7 +247,7 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
   await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(page.locator(".user-message")).toHaveCount(0);
   await expect(page.locator(".affinity-reminder-card")).toContainText(
-    "电工证",
+    "林知夏想约你喝咖啡",
   );
 
   await sendChatText(page, "今天先随便聊聊");
@@ -258,13 +258,10 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
     "收到，我已经把这条消息记在当前对话里",
   );
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
-
-  await page.locator(".affinity-reminder-card").click();
-  await expect(page.locator(".assistant-message").last()).toContainText(
-    "我们继续完善资料",
-  );
-  await expect(page.locator(".user-message")).toContainText(
-    "今天先随便聊聊",
+  await expect(
+    page.locator(".affinity-reminder-card.is-incoming-contact"),
+  ).toContainText(
+    "林知夏想约你喝咖啡",
   );
 });
 
@@ -297,7 +294,7 @@ test("long-press new chat defers onboarding without blocking the workspace", asy
   await expect(page.locator(".user-message")).toHaveCount(0);
   await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(page.locator(".affinity-reminder-card")).toContainText(
-    "电工证",
+    "林知夏想约你喝咖啡",
   );
 
   await sendChatText(page, "今天天气怎么样");
@@ -743,6 +740,10 @@ test("incoming contact reminder glows and opens invitation details", async ({
   expect(style.animationName).toContain("incoming-contact-bounce");
   expect(style.background).toContain("gradient");
   expect(style.boxShadow).not.toBe("none");
+
+  await page.waitForTimeout(5000);
+  await expect(alert).toBeVisible();
+  await expect(alert).toContainText("林知夏想约你喝咖啡");
 
   await alert.evaluate((node) => node.click());
 
