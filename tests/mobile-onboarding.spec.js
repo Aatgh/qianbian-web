@@ -812,9 +812,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     exact: true,
   });
   await expect(codeModeButton).toBeVisible();
-  await expect(page.locator("#mobile-login-feedback")).toHaveText(
-    "使用千变账号和密码登录",
-  );
+  await expect(page.locator("#mobile-login-feedback")).toHaveText("");
   const secondShell = page.locator(
     "#mobile-auth-password-field .mobile-auth-input-shell",
   );
@@ -850,9 +848,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     };
   });
   expect(frameAfter).toEqual(frameBefore);
-  await expect(page.locator("#mobile-login-feedback")).toHaveText(
-    "使用千变账号和密码登录",
-  );
+  await expect(page.locator("#mobile-login-feedback")).toHaveText("");
   await expect(codeModeButton).toHaveText("验证码");
   await codeModeButton.click();
   await expect(
