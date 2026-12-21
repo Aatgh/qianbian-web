@@ -790,6 +790,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   const loginUrl = new URL(mobileUrl);
   loginUrl.searchParams.set("auth", "1");
   loginUrl.hash = "/login";
+  await page.route("**/version.json", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
   await page.goto(loginUrl.href, { waitUntil: "domcontentloaded" });
 
   const gate = page.locator("#mobile-login-gate");
@@ -798,28 +801,40 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
   await expect(gate.getByText("记住我", { exact: true })).toBeVisible();
   await expect(gate).not.toContainText("在这台设备保持登录");
+  await expect(
+    gate.getByLabel("手机号 / 账号", { exact: true }),
+  ).toBeVisible();
+  await expect(gate.getByLabel("密码", { exact: true })).toBeVisible();
+  await expect(gate.getByLabel("验证码", { exact: true })).toBeHidden();
+  await expect(page.locator(".mobile-auth-mode-switch")).toHaveCount(0);
+  const codeModeButton = gate.getByRole("button", {
+    name: "使用验证码登录",
+  });
+  await expect(codeModeButton).toBeVisible();
+  await codeModeButton.click();
+  await expect(gate.getByLabel("手机号", { exact: true })).toBeVisible();
+  await expect(gate.getByLabel("验证码", { exact: true })).toBeVisible();
+  await gate.getByRole("button", { name: "使用密码登录" }).click();
+  await expect(
+    gate.getByLabel("手机号 / 账号", { exact: true }),
+  ).toBeVisible();
   const submitRadius = await gate
     .getByRole("button", { name: "进入千变" })
     .evaluate((node) => Number.parseFloat(getComputedStyle(node).borderRadius));
   expect(submitRadius).toBeGreaterThanOrEqual(27);
   const controlRadii = await page.evaluate(() => ({
-    modeSwitch: Number.parseFloat(
-      getComputedStyle(document.querySelector(".mobile-auth-mode-switch"))
-        .borderRadius,
-    ),
-    modeButton: Number.parseFloat(
-      getComputedStyle(
-        document.querySelector(".mobile-auth-mode-switch button"),
-      ).borderRadius,
-    ),
     input: Number.parseFloat(
       getComputedStyle(document.querySelector(".mobile-auth-input-shell"))
         .borderRadius,
     ),
+    modeChoice: Number.parseFloat(
+      getComputedStyle(
+        document.querySelector(".mobile-auth-mode-choice button:not([hidden])"),
+      ).borderRadius,
+    ),
   }));
-  expect(controlRadii.modeSwitch).toBeGreaterThanOrEqual(21);
-  expect(controlRadii.modeButton).toBeGreaterThanOrEqual(18);
   expect(controlRadii.input).toBeGreaterThanOrEqual(27);
+  expect(controlRadii.modeChoice).toBeGreaterThanOrEqual(13);
   await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
 
   const loginPrompt = page.locator(
@@ -840,8 +855,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   expect(activeLoginUrl.searchParams.get("auth")).toBe("1");
   expect(activeLoginUrl.hash).toBe("#/login");
 
-  await page.getByLabel("手机号").fill("13800001234");
-  await page.getByLabel("验证码").fill("123456");
+  await page.getByRole("button", { name: "使用验证码登录" }).click();
+  await page.getByLabel("手机号", { exact: true }).fill("13800001234");
+  await page.getByLabel("验证码", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "进入千变" }).click();
   await expect(gate).toBeHidden({ timeout: 5000 });
 
@@ -882,6 +898,10 @@ test("login route paints before the previous workspace on refresh", async ({
     const gate = document.getElementById("mobile-login-gate");
     const intro = document.querySelector(".mobile-auth-intro");
     const secureBadge = document.querySelector(".mobile-auth-secure");
+    const passwordPanel = document.getElementById(
+      "mobile-auth-password-panel",
+    );
+    const codePanel = document.getElementById("mobile-auth-code-panel");
     return {
       pending: document.documentElement.classList.contains(
         "mobile-login-pending",
@@ -890,6 +910,8 @@ test("login route paints before the previous workspace on refresh", async ({
       gateHidden: gate.hidden,
       introDisplay: getComputedStyle(intro).display,
       secureBadgeDisplay: getComputedStyle(secureBadge).display,
+      passwordPanelHidden: passwordPanel.hidden,
+      codePanelHidden: codePanel.hidden,
     };
   });
   expect(firstPaint.pending).toBe(true);
@@ -897,6 +919,8 @@ test("login route paints before the previous workspace on refresh", async ({
   expect(firstPaint.gateHidden).toBe(false);
   expect(firstPaint.introDisplay).toBe("none");
   expect(firstPaint.secureBadgeDisplay).toBe("none");
+  expect(firstPaint.passwordPanelHidden).toBe(false);
+  expect(firstPaint.codePanelHidden).toBe(true);
 
   await page.waitForLoadState("domcontentloaded");
   await expect(page.locator("#mobile-login-gate")).toBeVisible();
