@@ -1044,6 +1044,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .getByRole("button", { name: "帮我发布专业资料" })
     .click();
   await expect(methodSheet).toBeVisible();
+  await expect(guestDock).toBeHidden();
   await expect(page.locator(".user-message")).toHaveCount(0);
   await expect(page.locator(".mobile-onboarding-card")).toHaveCount(0);
   await closeMethodSheet();
