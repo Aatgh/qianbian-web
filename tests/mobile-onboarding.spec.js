@@ -1154,6 +1154,17 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   });
   await expect(page.locator(".settings-page")).toBeVisible();
   await page
+    .getByRole("button", { name: "始终语音", exact: true })
+    .click();
+  await expect(page.locator(".desktop-toast, .phone-toast")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        localStorage.getItem("qianbian-voice-reply-mode"),
+      ),
+    )
+    .toBe("always");
+  await page
     .getByRole("button", { name: /ICP备案信息/ })
     .click();
   const registrationPage = page.locator(".registration-page");
