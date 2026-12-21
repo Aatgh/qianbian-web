@@ -64,7 +64,7 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
 }) => {
   await openAuthenticatedOnboarding(page, "onboarding-conversation");
 
-  await expect(page.locator(".mobile-onboarding-chat-loop")).toHaveCount(1);
+  await expect(page.locator(".mobile-onboarding-chat-row")).toHaveCount(2);
   await expect(
     page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
   ).toContainText([
@@ -80,135 +80,53 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   await expect(
     page.getByRole("button", { name: "先体验一下", exact: true }),
   ).toHaveCount(0);
-  const visibleChip = () =>
-    page.evaluate(() => {
-      const loop = document
-        .querySelector(".mobile-onboarding-chat-loop")
-        .getBoundingClientRect();
-      const chips = Array.from(
-        document.querySelectorAll(
-          ".mobile-onboarding-chat-chip:not(.is-clone)",
-        ),
-      );
-      return chips
-        .map((chip) => ({
-          label: chip.dataset.onboardingChatLabel,
-          rect: chip.getBoundingClientRect(),
-        }))
-        .find(
-          ({ rect }) =>
-            rect.top < loop.top + loop.height / 2 &&
-            rect.left > loop.left + 20 &&
-            rect.right < loop.right - 20,
-        );
-    });
-  const beforeChip = await visibleChip();
-  expect(beforeChip).toBeTruthy();
+  const firstRow = page.locator(".mobile-onboarding-chat-row").first();
+  const secondRow = page.locator(".mobile-onboarding-chat-row").last();
+  const before = await firstRow.evaluate((node) => node.scrollLeft);
+  const beforeReverse = await secondRow.evaluate(
+    (node) => node.scrollLeft,
+  );
   await page.waitForTimeout(320);
-  const autoAfter = await page
-    .locator(
-      `.mobile-onboarding-chat-chip[data-onboarding-chat-label="${beforeChip.label}"]`,
-    )
-    .first()
-    .evaluate((node) => node.getBoundingClientRect().left);
-  expect(beforeChip.rect.left - autoAfter).toBeGreaterThan(2);
+  const autoAfter = await firstRow.evaluate(
+    (node) => node.scrollLeft,
+  );
+  const autoAfterReverse = await secondRow.evaluate(
+    (node) => node.scrollLeft,
+  );
+  expect(autoAfter - before).toBeGreaterThan(2);
+  expect(beforeReverse - autoAfterReverse).toBeGreaterThan(2);
 
-  const box = await page
-    .locator(".mobile-onboarding-chat-loop")
-    .boundingBox();
+  const box = await firstRow.boundingBox();
   expect(box).not.toBeNull();
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.25);
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(
     box.x + box.width * 0.7 - 90,
-    box.y + box.height * 0.25,
+    box.y + box.height / 2,
     { steps: 6 },
   );
   await page.mouse.up();
 
-  const chipLocator = page
-    .locator(
-      `.mobile-onboarding-chat-chip[data-onboarding-chat-label="${beforeChip.label}"]`,
-    )
-    .first();
-  const afterDrag = await chipLocator.evaluate(
-    (node) => node.getBoundingClientRect().left,
+  const afterDrag = await firstRow.evaluate(
+    (node) => node.scrollLeft,
   );
-  expect(autoAfter - afterDrag).toBeGreaterThan(40);
+  expect(Math.abs(afterDrag - autoAfter)).toBeGreaterThan(40);
   await page.waitForTimeout(450);
-  const paused = await chipLocator.evaluate(
-    (node) => node.getBoundingClientRect().left,
+  const paused = await firstRow.evaluate(
+    (node) => node.scrollLeft,
   );
   expect(Math.abs(paused - afterDrag)).toBeLessThan(2);
   await page.waitForTimeout(550);
-  const resumed = await chipLocator.evaluate(
-    (node) => node.getBoundingClientRect().left,
+  const resumed = await firstRow.evaluate(
+    (node) => node.scrollLeft,
   );
   expect(Math.abs(resumed - paused)).toBeGreaterThan(3);
   await expect(page.locator(".user-message")).toHaveCount(0);
 
-  await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.25);
-  await page.mouse.down();
-  await page.mouse.move(
-    box.x + box.width * 0.12,
-    box.y + box.height * 0.25,
-    { steps: 10 },
-  );
-  await page.mouse.up();
-  const crossRow = await page.evaluate(() => {
-    const loop = document
-      .querySelector(".mobile-onboarding-chat-loop")
-      .getBoundingClientRect();
-    const chips = Array.from(
-      document.querySelectorAll(".mobile-onboarding-chat-chip"),
-    )
-      .map((chip) => ({
-        label: chip.dataset.onboardingChatLabel,
-        rect: chip.getBoundingClientRect(),
-      }))
-      .filter(
-        ({ rect }) =>
-          rect.right > loop.left && rect.left < loop.right,
-      );
-    const overlaps = [];
-    [0, 1].forEach((row) => {
-      const rowChips = chips
-        .filter(({ rect }) =>
-          row === 0
-            ? rect.top < loop.top + loop.height / 2
-            : rect.top >= loop.top + loop.height / 2,
-        )
-        .sort((left, right) => left.rect.left - right.rect.left);
-      rowChips.slice(1).forEach((item, index) => {
-        const gap = item.rect.left - rowChips[index].rect.right;
-        if (gap < 5.5) {
-          overlaps.push({
-            row,
-            gap,
-            before: rowChips[index].label,
-            after: item.label,
-          });
-        }
-      });
-    });
-    const moved = chips.find(
-      ({ label }) => label === "帮我发布专业资料",
-    );
-    return {
-      overlaps,
-      movedToBottom:
-        Boolean(moved) &&
-        moved.rect.top >= loop.top + loop.height / 2,
-    };
-  });
-  expect(crossRow.overlaps).toEqual([]);
-  expect(crossRow.movedToBottom).toBe(true);
-  await page.waitForTimeout(200);
-
   const layout = await page.evaluate(() => {
-    const loop = document
-      .querySelector(".mobile-onboarding-chat-loop")
-      ?.getBoundingClientRect();
+    const rows = Array.from(
+      document.querySelectorAll(".mobile-onboarding-chat-row"),
+    );
     const composer = document
       .querySelector(".chat-composer-wrap")
       ?.getBoundingClientRect();
@@ -220,36 +138,29 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
     );
     const chipRect = chip?.getBoundingClientRect();
     const chipStyle = chip ? getComputedStyle(chip) : null;
-    const topChips = Array.from(
-      document.querySelectorAll(
-        ".mobile-onboarding-chat-chip:not(.is-clone)",
-      ),
-    )
-      .map((item) => item.getBoundingClientRect())
-      .filter(
-        (rect) =>
-          loop &&
-          rect.top < loop.top + loop.height / 2 &&
-          rect.left >= loop.left &&
-          rect.right <= loop.right,
-      )
-      .sort((left, right) => left.left - right.left);
-    const visibleGaps = topChips
-      .slice(1)
-      .map(
-        (rect, index) => rect.left - topChips[index].right,
-      );
+    const groups = Array.from(
+      rows[0]?.querySelectorAll(".mobile-onboarding-chat-group") || [],
+    );
+    const firstGroupButtons = groups[0]
+      ? Array.from(groups[0].children)
+      : [];
+    const secondGroupFirst = groups[1]?.firstElementChild;
+    const boundaryGap =
+      secondGroupFirst && firstGroupButtons.length
+        ? secondGroupFirst.getBoundingClientRect().left -
+          firstGroupButtons.at(-1).getBoundingClientRect().right
+        : 0;
     return {
       innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
       gap:
         (composer?.top ?? 0) -
-        (loop?.bottom ?? 0),
+        (rows.at(-1)?.getBoundingClientRect().bottom ?? 0),
       dockHeight: dock?.height ?? 0,
       chipHeight: chipRect?.height ?? 0,
       chipWidth: chipRect?.width ?? 0,
       chipShadow: chipStyle?.boxShadow ?? "",
-      visibleGap: visibleGaps.length ? Math.min(...visibleGaps) : 0,
+      boundaryGap,
     };
   });
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
@@ -259,8 +170,7 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   expect(layout.chipHeight).toBeLessThanOrEqual(38);
   expect(layout.chipWidth).toBeLessThanOrEqual(150);
   expect(layout.chipShadow).toBe("none");
-  expect(layout.visibleGap).toBeGreaterThan(0);
-  expect(layout.visibleGap).toBeLessThanOrEqual(8);
+  expect(layout.boundaryGap).toBeLessThanOrEqual(8);
 
   await page
     .getByRole("button", { name: "帮我发布专业资料", exact: true })
@@ -683,7 +593,7 @@ test("late care sync does not rebuild an empty conversation", async ({
     window.__phoneMutations = 0;
     window.__dockReplacements = 0;
     window.__lastDock =
-      document.querySelector(".mobile-onboarding-chat-loop");
+      document.querySelector(".mobile-onboarding-chat-row");
     new MutationObserver(() => {
       window.__phoneMutations += 1;
     }).observe(document.querySelector("#phone-screen"), {
@@ -691,7 +601,7 @@ test("late care sync does not rebuild an empty conversation", async ({
     });
     new MutationObserver(() => {
       const nextDock =
-        document.querySelector(".mobile-onboarding-chat-loop");
+        document.querySelector(".mobile-onboarding-chat-row");
       if (nextDock !== window.__lastDock) {
         window.__dockReplacements += 1;
         window.__lastDock = nextDock;
@@ -749,11 +659,11 @@ test("late backend hydration does not recreate the floating dock", async ({
   await page.evaluate(() => {
     window.__hydrateDockReplacements = 0;
     window.__originalDock = document.querySelector(
-      ".mobile-onboarding-chat-loop",
+      ".mobile-onboarding-chat-row",
     );
     new MutationObserver(() => {
       const current = document.querySelector(
-        ".mobile-onboarding-chat-loop",
+        ".mobile-onboarding-chat-row",
       );
       if (current !== window.__originalDock) {
         window.__hydrateDockReplacements += 1;
