@@ -182,6 +182,9 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
     .click({ force: true });
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "哪一类专业服务",
+  );
   await sendChatText(page, "电工");
   await expect(page.locator(".assistant-message").last()).toContainText(
     "点击左下角 +",
@@ -225,6 +228,9 @@ test("long-press new chat defers onboarding without blocking the workspace", asy
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
     .click({ force: true });
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "哪一类专业服务",
+  );
   await sendChatText(page, "电工");
   await expect(page.locator(".assistant-message").last()).toContainText(
     "点击左下角 +",
@@ -260,6 +266,9 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
     .click({ force: true });
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "哪一类专业服务",
+  );
   await sendChatText(page, "电工");
   await expect(page.locator(".assistant-message").last()).toContainText(
     "点击左下角 +",
@@ -326,6 +335,100 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
     "收到，我已经把这条消息记在当前对话里",
   );
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+});
+
+test("floating features vaporize into a bubble before AI replies", async ({
+  page,
+}) => {
+  await openAuthenticatedOnboarding(page, "onboarding-vapor");
+
+  await page
+    .getByRole("button", { name: "发布我的专业", exact: true })
+    .click({ force: true });
+
+  await expect(page.locator(".feature-vapor-layer")).toBeVisible();
+  await expect(page.locator(".feature-vapor-ghost")).toContainText(
+    "发布我的专业",
+  );
+  expect(await page.locator(".feature-vapor-particle").count()).toBeGreaterThan(
+    5,
+  );
+  await expect(page.locator(".user-message")).toHaveCount(0);
+
+  await expect(
+    page.locator(".user-message.is-vapor-condensing"),
+  ).toBeVisible({ timeout: 2500 });
+  await expect(page.locator(".assistant-message")).toHaveCount(0);
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "哪一类专业服务",
+    { timeout: 2500 },
+  );
+});
+
+test("late care sync does not rebuild an empty conversation", async ({
+  page,
+}) => {
+  await page.route("**/api/care/unread", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ unread: false }),
+    });
+  });
+  await page.context().addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("qianbian-mobile-auth", "true");
+    localStorage.setItem(
+      "qianbian-mobile-profile",
+      JSON.stringify({
+        accountId: "carestable",
+        nickname: "用户",
+        loggedIn: true,
+        authMode: "demo",
+        onboardingCompleted: true,
+      }),
+    );
+    localStorage.setItem(
+      "qianbian-mobile-onboarding-v1:carestable:complete",
+      "true",
+    );
+  });
+
+  await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
+  await page.evaluate(() => {
+    window.__phoneMutations = 0;
+    window.__dockReplacements = 0;
+    window.__lastDock =
+      document.querySelector(".mobile-onboarding-chat-row");
+    new MutationObserver(() => {
+      window.__phoneMutations += 1;
+    }).observe(document.querySelector("#phone-screen"), {
+      childList: true,
+    });
+    new MutationObserver(() => {
+      const nextDock =
+        document.querySelector(".mobile-onboarding-chat-row");
+      if (nextDock !== window.__lastDock) {
+        window.__dockReplacements += 1;
+        window.__lastDock = nextDock;
+      }
+    }).observe(document.querySelector("#mobile-onboarding-root"), {
+      childList: true,
+      subtree: true,
+    });
+  });
+
+  await page.waitForTimeout(3400);
+  const result = await page.evaluate(() => ({
+    phoneMutations: window.__phoneMutations,
+    dockReplacements: window.__dockReplacements,
+  }));
+  expect(result).toEqual({
+    phoneMutations: 0,
+    dockReplacements: 0,
+  });
 });
 
 test("history presents interactive cases for floating features", async ({
