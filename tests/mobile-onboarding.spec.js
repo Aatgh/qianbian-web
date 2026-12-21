@@ -350,9 +350,44 @@ test("floating features vaporize into a bubble before AI replies", async ({
   await expect(page.locator(".feature-vapor-ghost")).toContainText(
     "发布我的专业",
   );
+  await expect(page.locator(".feature-vapor-mist")).toHaveCount(1);
   expect(await page.locator(".feature-vapor-particle").count()).toBeGreaterThan(
     5,
   );
+  const performance = await page.evaluate(() => {
+    const ghost = document.querySelector(".feature-vapor-ghost");
+    const mist = document.querySelector(".feature-vapor-mist");
+    const ghostStyle = getComputedStyle(ghost);
+    const mistStyle = getComputedStyle(mist);
+    const animation = ghost.getAnimations()[0];
+    const animatedProperties = new Set();
+    animation?.effect?.getKeyframes().forEach((frame) => {
+      Object.keys(frame).forEach((key) => {
+        if (
+          !["offset", "computedOffset", "easing", "composite"].includes(
+            key,
+          )
+        ) {
+          animatedProperties.add(key);
+        }
+      });
+    });
+    return {
+      ghostBackdrop: ghostStyle.backdropFilter,
+      ghostShadow: ghostStyle.boxShadow,
+      mistBackdrop: mistStyle.backdropFilter,
+      mistShadow: mistStyle.boxShadow,
+      animatedProperties: [...animatedProperties].sort(),
+    };
+  });
+  expect(performance.ghostBackdrop).toBe("none");
+  expect(performance.ghostShadow).toBe("none");
+  expect(performance.mistBackdrop).toBe("none");
+  expect(performance.mistShadow).toBe("none");
+  expect(performance.animatedProperties).toEqual([
+    "opacity",
+    "transform",
+  ]);
   await expect(page.locator(".user-message")).toHaveCount(0);
 
   await expect(
