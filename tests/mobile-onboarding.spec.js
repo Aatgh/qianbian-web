@@ -917,8 +917,44 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   expect(loginEntryStyle.boxShadow).toBe("none");
   expect(loginEntryStyle.color).toBe("rgb(66, 103, 213)");
 
-  await loginPrompt.click();
   const sheet = page.locator(".mobile-login-method-sheet");
+  const closeGuestSheet = async () => {
+    await page.locator(".mobile-login-method-close").click();
+    await expect(sheet).toBeHidden();
+  };
+  const chatInput = page.locator("#chat-input");
+  await expect(chatInput).toHaveAttribute("readonly", "");
+  await expect(chatInput).toHaveAttribute("aria-disabled", "true");
+  await expect(chatInput).toHaveAttribute("placeholder", "登录后发消息");
+  await expect(
+    page.getByRole("button", { name: "登录后查看对话" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "登录后查看对话" })
+    .click();
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".history-screen, .main-nav-screen")).toHaveCount(
+    0,
+  );
+  await closeGuestSheet();
+
+  await page
+    .getByRole("button", { name: "登录后查看契合度和积分" })
+    .click();
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".affinity-popover")).toHaveCount(0);
+  await closeGuestSheet();
+
+  await page.getByRole("button", { name: "登录后发送" }).click();
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".user-message")).toHaveCount(0);
+  await closeGuestSheet();
+
+  await chatInput.click({ force: true });
+  await expect(sheet).toBeVisible();
+  await closeGuestSheet();
+
+  await loginPrompt.click();
   await expect(sheet).toBeVisible();
   await sheet.locator("[data-mobile-login-consent]").check();
   await sheet.getByRole("button", { name: "手机号登录" }).click();
@@ -936,6 +972,29 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await page.getByLabel("验证码", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "进入千变" }).click();
   await expect(gate).toBeHidden({ timeout: 5000 });
+  await expect(page.locator("#chat-input")).not.toHaveAttribute(
+    "readonly",
+    "",
+  );
+  await expect(page.locator("#chat-input")).toHaveAttribute(
+    "placeholder",
+    "发消息给千变",
+  );
+  await expect(
+    page.getByRole("button", { name: "对话目录" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /查看 Agent 契合度/ })
+    .click();
+  await expect(page.locator(".affinity-popover")).toBeVisible();
+  await page
+    .getByRole("button", { name: "关闭契合度窗口" })
+    .click({ position: { x: 4, y: 4 } });
+  await expect(page.locator(".affinity-popover")).toHaveCount(0);
+  await page.getByRole("button", { name: "对话目录" }).click();
+  await expect(page.locator(".history-screen")).toBeVisible();
+  await page.locator(".history-scrim").click();
+  await expect(page.locator(".history-screen")).toHaveCount(0);
 
   await page.evaluate(() => {
     location.hash = "/account";
@@ -946,6 +1005,10 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
   await expect(page).not.toHaveURL(/[?&]auth=1(?:&|#)/);
   await expect(loginPrompt).toBeVisible();
+  await expect(page.locator("#chat-input")).toHaveAttribute("readonly", "");
+  await expect(
+    page.getByRole("button", { name: "登录后查看对话" }),
+  ).toBeVisible();
 });
 
 test("login route paints before the previous workspace on refresh", async ({
