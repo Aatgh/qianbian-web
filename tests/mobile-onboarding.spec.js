@@ -812,6 +812,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await sheet.locator("[data-mobile-login-consent]").check();
   await sheet.getByRole("button", { name: "手机号登录" }).click();
   await expect(gate).toBeVisible();
+  const activeLoginUrl = new URL(page.url());
+  expect(activeLoginUrl.searchParams.get("auth")).toBe("1");
+  expect(activeLoginUrl.hash).toBe("#/login");
 
   await page.getByLabel("手机号").fill("13800001234");
   await page.getByLabel("验证码").fill("123456");
@@ -827,4 +830,45 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
   await expect(page).not.toHaveURL(/[?&]auth=1(?:&|#)/);
   await expect(loginPrompt).toBeVisible();
+});
+
+test("login route paints before the previous workspace on refresh", async ({
+  page,
+}) => {
+  await page.context().addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  const loginUrl = new URL(mobileUrl);
+  loginUrl.searchParams.set("auth", "1");
+  loginUrl.hash = "/login";
+
+  await page.route("**/version.json", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await page.route("**/mobile-login.js*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.goto(loginUrl.href, { waitUntil: "commit" });
+  await page.waitForSelector("#app-shell", { state: "attached" });
+
+  const firstPaint = await page.evaluate(() => {
+    const shell = document.getElementById("app-shell");
+    const gate = document.getElementById("mobile-login-gate");
+    return {
+      pending: document.documentElement.classList.contains(
+        "mobile-login-pending",
+      ),
+      shellVisibility: getComputedStyle(shell).visibility,
+      gateHidden: gate.hidden,
+    };
+  });
+  expect(firstPaint.pending).toBe(true);
+  expect(firstPaint.shellVisibility).toBe("hidden");
+  expect(firstPaint.gateHidden).toBe(false);
+
+  await page.waitForLoadState("domcontentloaded");
+  await expect(page.locator("#mobile-login-gate")).toBeVisible();
+  await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
 });
