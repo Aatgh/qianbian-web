@@ -149,43 +149,53 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 });
 
-test("new chat stays blocked and gives visible feedback during onboarding", async ({
+test("new chat defers onboarding and keeps normal chatting available", async ({
   page,
 }) => {
-  await openAuthenticatedOnboarding(page, "onboarding-new-chat-guard");
+  await openAuthenticatedOnboarding(page, "onboarding-new-chat-defer");
+
+  await page
+    .getByRole("button", { name: "发布我的专业", exact: true })
+    .click({ force: true });
+  await sendChatText(page, "电工");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
+  );
 
   await page.getByRole("button", { name: "对话目录" }).click();
   await expect(page.locator(".history-screen")).toBeVisible();
-  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await page.locator('.history-screen [data-action="new-chat"]').click();
 
-  await expect(page.locator(".desktop-toast")).toContainText(
-    "先完成当前引导，再新建会话",
-  );
+  await expect(page.locator(".history-screen")).toHaveCount(0);
+  await expect(page.locator(".desktop-toast")).toHaveCount(0);
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await expect(page.locator(".user-message")).toHaveCount(0);
+  await expect(page.locator(".affinity-reminder-card")).toContainText(
+    "电工证",
+  );
 
-  await page
-    .locator(".history-scrim")
-    .click({ position: { x: 410, y: 500 } });
-  await expect(page.locator(".history-screen")).toHaveCount(0);
-  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
-  await expect(
-    page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
-  ).toContainText([
-    "发布我的专业",
-    "找上门服务",
-    "认识新朋友",
-    "完善资料",
-    "我想找份兼职",
-    "先体验一下",
-  ]);
+  await sendChatText(page, "今天先随便聊聊");
+  await expect(page.locator(".user-message")).toContainText(
+    "今天先随便聊聊",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "收到，我已经把这条消息记在当前对话里",
+  );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+
+  await page.locator(".affinity-reminder-card").click();
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "我们继续完善资料",
+  );
+  await expect(page.locator(".user-message")).toContainText(
+    "今天先随便聊聊",
+  );
 });
 
-test("long-press new chat cannot clear an active onboarding conversation", async ({
+test("long-press new chat defers onboarding without blocking the workspace", async ({
   page,
 }) => {
-  await openAuthenticatedOnboarding(page, "onboarding-long-press-guard");
+  await openAuthenticatedOnboarding(page, "onboarding-long-press-defer");
 
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
@@ -204,32 +214,16 @@ test("long-press new chat cannot clear an active onboarding conversation", async
   await page.waitForTimeout(600);
   await page.mouse.up();
 
-  await expect(page.locator(".desktop-toast")).toContainText(
-    "先完成当前引导，再新建会话",
-  );
-  await expect(page.locator(".user-message")).toHaveCount(2);
-  await expect(page.locator(".assistant-message")).toHaveCount(2);
-  await expect(page.locator(".assistant-message").last()).toContainText(
-    "点击左下角 +",
-  );
-  await expect(page.locator(".affinity-reminder-text")).not.toContainText(
-    "已新建会话",
+  await expect(page.locator(".desktop-toast")).toHaveCount(0);
+  await expect(page.locator(".user-message")).toHaveCount(0);
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+  await expect(page.locator(".affinity-reminder-card")).toContainText(
+    "电工证",
   );
 
-  const geometry = await page.evaluate(() => {
-    const toast = document
-      .querySelector(".desktop-toast")
-      ?.getBoundingClientRect();
-    const composer = document
-      .querySelector(".chat-composer-wrap")
-      ?.getBoundingClientRect();
-    return {
-      toastBottom: toast?.bottom ?? 0,
-      composerTop: composer?.top ?? 0,
-    };
-  });
-  expect(geometry.toastBottom).toBeLessThanOrEqual(
-    geometry.composerTop - 8,
+  await sendChatText(page, "今天天气怎么样");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "收到，我已经把这条消息记在当前对话里",
   );
 });
 
