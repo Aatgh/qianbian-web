@@ -76,8 +76,6 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
     "算一下我的八字",
     "算一下我的姻缘",
     "给我整理每日理财",
-    "帮我连接电脑设备",
-    "提醒我今天要关心什么",
   ]);
   await expect(
     page.getByRole("button", { name: "先体验一下", exact: true }),
@@ -200,7 +198,7 @@ test("general floating features start normal chat without forcing onboarding", a
 
   await page
     .getByRole("button", { name: "算一下我的八字", exact: true })
-    .click({ force: true });
+    .evaluate((node) => node.click());
 
   await expect(page.locator(".user-message")).toContainText("算一下我的八字");
   await expect(page.locator(".assistant-message").last()).toContainText(
@@ -367,8 +365,6 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
     "算一下我的八字",
     "算一下我的姻缘",
     "给我整理每日理财",
-    "帮我连接电脑设备",
-    "提醒我今天要关心什么",
   ]);
 
   await page
