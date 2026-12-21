@@ -351,7 +351,7 @@ test("floating features vaporize into a bubble before AI replies", async ({
     "发布我的专业",
   );
   await expect(page.locator(".feature-vapor-mist")).toHaveCount(1);
-  await expect(page.locator(".feature-dock-fog")).toHaveCount(1);
+  await expect(page.locator(".feature-dock-fog")).toHaveCount(0);
   expect(await page.locator(".feature-vapor-particle").count()).toBeGreaterThan(
     5,
   );
@@ -362,10 +362,9 @@ test("floating features vaporize into a bubble before AI replies", async ({
     const ghost = document.querySelector(".feature-vapor-ghost");
     const mist = document.querySelector(".feature-vapor-mist");
     const dock = document.querySelector(".mobile-onboarding-chat-dock");
-    const dockFog = document.querySelector(".feature-dock-fog");
     const ghostStyle = getComputedStyle(ghost);
     const mistStyle = getComputedStyle(mist);
-    const dockFogStyle = getComputedStyle(dockFog);
+    const dockStyle = getComputedStyle(dock);
     const animation = ghost.getAnimations()[0];
     const animatedProperties = new Set();
     animation?.effect?.getKeyframes().forEach((frame) => {
@@ -396,6 +395,33 @@ test("floating features vaporize into a bubble before AI replies", async ({
       });
       return [...result].sort();
     };
+    const visibleChips = Array.from(
+      dock.querySelectorAll(
+        ".mobile-onboarding-chat-chip:not(.is-vaporizing)",
+      ),
+    ).filter((chip) => {
+      const rect = chip.getBoundingClientRect();
+      return rect.right > 0 && rect.left < window.innerWidth;
+    });
+    const animatedChips = visibleChips.filter(
+      (chip) => chip.getAnimations().length,
+    );
+    const chipProperties = new Set();
+    animatedChips.forEach((chip) => {
+      chip.getAnimations().forEach((item) => {
+        item.effect?.getKeyframes().forEach((frame) => {
+          Object.keys(frame).forEach((key) => {
+            if (
+              !["offset", "computedOffset", "easing", "composite"].includes(
+                key,
+              )
+            ) {
+              chipProperties.add(key);
+            }
+          });
+        });
+      });
+    });
     return {
       ghostBackdrop: ghostStyle.backdropFilter,
       ghostShadow: ghostStyle.boxShadow,
@@ -405,11 +431,10 @@ test("floating features vaporize into a bubble before AI replies", async ({
       mistDuration:
         mist.getAnimations()[0]?.effect?.getTiming().duration || 0,
       animatedProperties: [...animatedProperties].sort(),
-      dockFogFilter: dockFogStyle.filter,
-      dockFogBackdrop: dockFogStyle.backdropFilter,
-      dockFogBackground: dockFogStyle.backgroundImage,
-      dockProperties: keyframeProperties(dock),
-      dockFogProperties: keyframeProperties(dockFog),
+      dockAnimations: dock.getAnimations().length,
+      dockFilter: dockStyle.filter,
+      animatedChipCount: animatedChips.length,
+      chipProperties: [...chipProperties].sort(),
     };
   });
   expect(performance.ghostBackdrop).toBe("none");
@@ -422,32 +447,47 @@ test("floating features vaporize into a bubble before AI replies", async ({
     "opacity",
     "transform",
   ]);
-  expect(performance.dockFogFilter).toBe("none");
-  expect(performance.dockFogBackdrop).toBe("none");
-  expect(performance.dockFogBackground).toContain("gradient");
-  expect(performance.dockProperties).toEqual(["opacity", "transform"]);
-  expect(performance.dockFogProperties).toEqual(["opacity", "transform"]);
+  expect(performance.dockAnimations).toBe(0);
+  expect(performance.dockFilter).toBe("none");
+  expect(performance.animatedChipCount).toBeGreaterThanOrEqual(4);
+  expect(performance.chipProperties).toEqual(["opacity", "transform"]);
   await page.waitForTimeout(360);
   const dismissal = await page
     .locator(".mobile-onboarding-chat-dock")
     .evaluate((node) => {
       const style = getComputedStyle(node);
-    const fogStyle = getComputedStyle(
-      document.querySelector(".feature-dock-fog"),
-    );
+      const chips = Array.from(
+        node.querySelectorAll(
+          ".mobile-onboarding-chat-chip:not(.is-vaporizing)",
+        ),
+      ).filter((chip) => {
+        const rect = chip.getBoundingClientRect();
+        return (
+          chip.getAnimations().length &&
+          rect.right > 0 &&
+          rect.left < window.innerWidth
+        );
+      });
+      const fadingChips = chips.filter((chip) => {
+        const opacity = Number(getComputedStyle(chip).opacity);
+        return opacity > 0.01 && opacity < 0.99;
+      });
+      const transformedChips = fadingChips.filter(
+        (chip) => getComputedStyle(chip).transform !== "none",
+      );
       return {
         opacity: Number(style.opacity),
         filter: style.filter,
-      fogOpacity: Number(fogStyle.opacity),
-      fogFilter: fogStyle.filter,
+        transform: style.transform,
+        fadingChipCount: fadingChips.length,
+        transformedChipCount: transformedChips.length,
       };
     });
-  expect(dismissal.opacity).toBeGreaterThan(0);
-  expect(dismissal.opacity).toBeLessThan(1);
+  expect(dismissal.opacity).toBe(1);
   expect(dismissal.filter).toBe("none");
-  expect(dismissal.fogOpacity).toBeGreaterThan(0);
-  expect(dismissal.fogOpacity).toBeLessThan(1);
-  expect(dismissal.fogFilter).toBe("none");
+  expect(dismissal.transform).toBe("none");
+  expect(dismissal.fadingChipCount).toBeGreaterThanOrEqual(2);
+  expect(dismissal.transformedChipCount).toBeGreaterThanOrEqual(2);
   await expect(page.locator(".user-message")).toHaveCount(0);
 
   await expect(
