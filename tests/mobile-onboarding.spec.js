@@ -731,14 +731,21 @@ test("incoming contact reminder glows and opens invitation details", async ({
   );
   const style = await alert.evaluate((node) => {
     const computed = getComputedStyle(node);
+    const text = node.querySelector(".affinity-reminder-text");
     return {
       animationName: computed.animationName,
+      textAnimationName: getComputedStyle(text).animationName,
+      borderColor: computed.borderColor,
       background: computed.backgroundImage,
       boxShadow: computed.boxShadow,
     };
   });
-  expect(style.animationName).toContain("incoming-contact-bounce");
-  expect(style.background).toContain("gradient");
+  expect(style.animationName).toBe("none");
+  expect(style.textAnimationName).toContain(
+    "incoming-contact-text-bounce",
+  );
+  expect(style.borderColor).toContain("224");
+  expect(style.background).toBe("none");
   expect(style.boxShadow).not.toBe("none");
 
   await page.waitForTimeout(5000);
