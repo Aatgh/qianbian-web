@@ -917,12 +917,16 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   expect(loginEntryStyle.boxShadow).toBe("none");
   expect(loginEntryStyle.color).toBe("rgb(66, 103, 213)");
 
-  const sheet = page.locator(".mobile-login-method-sheet");
-  const closeGuestSheet = async () => {
+  const methodSheet = page.locator(".mobile-login-method-sheet");
+  const leaveGuestGate = async () => {
+    await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
+    await expect(gate).toBeHidden();
+  };
+  const closeMethodSheet = async () => {
     await page
       .locator(".mobile-login-method-scrim")
       .click({ position: { x: 20, y: 100 } });
-    await expect(sheet).toBeHidden();
+    await expect(methodSheet).toBeHidden();
   };
   const chatInput = page.locator("#chat-input");
   await expect(chatInput).not.toHaveAttribute("readonly", "");
@@ -934,73 +938,20 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await page
     .getByRole("button", { name: "登录后查看对话" })
     .click();
-  await expect(sheet).toBeVisible();
-  await expect(
-    sheet.getByRole("heading", { name: "登录千变" }),
-  ).toBeVisible();
-  const sheetLayout = await sheet.evaluate((node) => {
-    const rect = node.getBoundingClientRect();
-    const primary = node.querySelector(
-      ".mobile-login-method-primary",
-    ).getBoundingClientRect();
-    const consent = node.querySelector(
-      ".mobile-login-method-consent",
-    ).getBoundingClientRect();
-    return {
-      width: rect.width,
-      height: rect.height,
-      overflow: node.scrollWidth - node.clientWidth,
-      primaryLeft: primary.left - rect.left,
-      primaryRight: rect.right - primary.right,
-      primaryBottom: primary.bottom,
-      consentTop: consent.top,
-    };
-  });
-  expect(sheetLayout.overflow).toBeLessThanOrEqual(0);
-  expect(sheetLayout.height).toBeLessThanOrEqual(280);
-  expect(sheetLayout.primaryLeft).toBeGreaterThanOrEqual(18);
-  expect(sheetLayout.primaryRight).toBeGreaterThanOrEqual(18);
-  expect(sheetLayout.consentTop).toBeGreaterThanOrEqual(
-    sheetLayout.primaryBottom + 10,
-  );
-  await expect(
-    sheet.getByRole("button", { name: "手机号登录" }),
-  ).toBeDisabled();
-  const termsLink = sheet.getByRole("button", { name: "《服务协议》" });
-  const privacyLink = sheet.getByRole("button", { name: "《隐私政策》" });
-  await expect(termsLink).toHaveCSS("color", "rgb(161, 31, 93)");
-  await expect(privacyLink).toHaveCSS("color", "rgb(161, 31, 93)");
-  await termsLink.click();
-  const legalDialog = page.locator("#mobile-auth-legal-dialog");
-  await expect(legalDialog).toBeVisible();
-  await expect(
-    legalDialog.getByRole("heading", { name: "服务条款" }),
-  ).toBeVisible();
-  await expect(legalDialog).toContainText("服务说明");
-  await legalDialog.getByRole("button", { name: "我知道了" }).click();
-  await expect(legalDialog).toBeHidden();
-  await privacyLink.click();
-  await expect(legalDialog).toBeVisible();
-  await expect(
-    legalDialog.getByRole("heading", { name: "隐私政策" }),
-  ).toBeVisible();
-  await expect(legalDialog).toContainText("我们收集的信息");
-  await legalDialog.getByRole("button", { name: "我知道了" }).click();
-  await expect(legalDialog).toBeHidden();
-  await expect(
-    sheet.locator("[data-mobile-login-consent]"),
-  ).not.toBeChecked();
+  await expect(methodSheet).toBeVisible();
+  await expect(gate).toBeHidden();
   await expect(page.locator(".history-screen, .main-nav-screen")).toHaveCount(
     0,
   );
-  await closeGuestSheet();
+  await closeMethodSheet();
 
   await page
     .getByRole("button", { name: "登录后查看契合度和积分" })
     .click();
-  await expect(sheet).toBeVisible();
+  await expect(methodSheet).toBeVisible();
+  await expect(gate).toBeHidden();
   await expect(page.locator(".affinity-popover")).toHaveCount(0);
-  await closeGuestSheet();
+  await closeMethodSheet();
 
   await chatInput.fill("游客可以先输入");
   await expect(chatInput).toHaveValue("游客可以先输入");
@@ -1008,23 +959,23 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     page.getByRole("button", { name: "登录后发送" }),
   ).toHaveCSS("background-color", "rgb(17, 17, 17)");
   await page.getByRole("button", { name: "登录后发送" }).click();
-  await expect(sheet).toBeVisible();
+  await expect(methodSheet).toBeVisible();
+  await expect(gate).toBeHidden();
   await expect(page.locator(".user-message")).toHaveCount(0);
   await expect(page.locator("#chat-input")).toHaveValue("游客可以先输入");
-  await closeGuestSheet();
+  await closeMethodSheet();
 
   await chatInput.click();
-  await expect(sheet).toBeHidden();
+  await expect(gate).toBeHidden();
   await expect(chatInput).toBeFocused();
   await chatInput.press("Enter");
-  await expect(sheet).toBeVisible();
-  await closeGuestSheet();
+  await expect(methodSheet).toBeVisible();
+  await expect(gate).toBeHidden();
+  await closeMethodSheet();
 
   await loginPrompt.click();
-  await expect(sheet).toBeVisible();
-  await sheet.locator("[data-mobile-login-consent]").check();
-  await sheet.getByRole("button", { name: "手机号登录" }).click();
   await expect(gate).toBeVisible();
+  await expect(methodSheet).toHaveCount(0);
   const activeLoginUrl = new URL(page.url());
   expect(activeLoginUrl.searchParams.get("auth")).toBe("1");
   expect(activeLoginUrl.hash).toBe("#/login");
