@@ -947,6 +947,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
 
   await chatInput.fill("游客可以先输入");
   await expect(chatInput).toHaveValue("游客可以先输入");
+  await expect(
+    page.getByRole("button", { name: "登录后发送" }),
+  ).toHaveCSS("background-color", "rgb(17, 17, 17)");
   await page.getByRole("button", { name: "登录后发送" }).click();
   await expect(sheet).toBeVisible();
   await expect(page.locator(".user-message")).toHaveCount(0);
