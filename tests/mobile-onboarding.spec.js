@@ -736,6 +736,7 @@ test("incoming contact reminder glows and opens invitation details", async ({
       animationName: computed.animationName,
       textAnimationName: getComputedStyle(text).animationName,
       borderColor: computed.borderColor,
+      backdropFilter: computed.backdropFilter,
       background: computed.backgroundImage,
       boxShadow: computed.boxShadow,
     };
@@ -744,7 +745,8 @@ test("incoming contact reminder glows and opens invitation details", async ({
   expect(style.textAnimationName).toContain(
     "incoming-contact-text-bounce",
   );
-  expect(style.borderColor).toContain("224");
+  expect(style.borderColor).toContain("159");
+  expect(style.backdropFilter).toContain("blur");
   expect(style.background).toBe("none");
   expect(style.boxShadow).not.toBe("none");
 
