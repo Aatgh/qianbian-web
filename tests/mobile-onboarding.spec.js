@@ -775,3 +775,62 @@ test("incoming contact reminder glows and opens invitation details", async ({
     page.locator(".affinity-reminder-card.is-incoming-contact"),
   ).toHaveCount(0);
 });
+
+test("guest is prompted to log in from the top bar and right swipe", async ({
+  page,
+}) => {
+  await page.context().addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem(
+      "qianbian-mobile-profile",
+      JSON.stringify({ loggedIn: false }),
+    );
+  });
+  await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+
+  const loginPrompt = page.locator(
+    ".affinity-reminder-card.is-login-prompt",
+  );
+  await expect(loginPrompt).toBeVisible();
+  await expect(loginPrompt).toContainText("立即登录，解锁更多功能");
+  await expect(loginPrompt).toHaveAttribute(
+    "data-action",
+    "open-mobile-login-sheet",
+  );
+
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [
+      { x: 110, y: 360, radiusX: 2, radiusY: 2, force: 1, id: 1 },
+    ],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [
+      { x: 260, y: 362, radiusX: 2, radiusY: 2, force: 1, id: 1 },
+    ],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+
+  const sheet = page.locator(".mobile-login-method-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText("登录后解锁更多功能");
+  await expect(sheet).toContainText("手机号登录");
+  await expect(sheet).not.toContainText("抖音一键登录");
+  await expect(sheet).not.toContainText("飞书账号一键登录");
+
+  const phoneLogin = sheet.getByRole("button", {
+    name: "手机号登录",
+  });
+  await expect(phoneLogin).toBeDisabled();
+  await sheet.locator("[data-mobile-login-consent]").check();
+  await expect(phoneLogin).toBeEnabled();
+  await phoneLogin.click();
+
+  await expect(page.locator("#mobile-login-gate")).toBeVisible();
+});
