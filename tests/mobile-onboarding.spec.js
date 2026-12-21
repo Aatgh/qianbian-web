@@ -1146,40 +1146,40 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   );
   await page.waitForTimeout(350);
   const historyDockLayout = await page.evaluate(() => {
+    const root = document.getElementById("mobile-onboarding-root");
     const dock = document
       .querySelector(".mobile-onboarding-chat-dock")
       .getBoundingClientRect();
     const history = document
       .querySelector(".history-screen")
       .getBoundingClientRect();
-    const list = document
-      .querySelector(".history-list")
-      .getBoundingClientRect();
-    const footer = document
-      .querySelector(".history-footer")
-      .getBoundingClientRect();
+    const leftStack = document.elementsFromPoint(200, 800);
+    const rightStack = document.elementsFromPoint(400, 800);
     return {
-      dockLeft: dock.left,
       dockRight: dock.right,
-      dockTop: dock.top,
-      dockBottom: dock.bottom,
-      historyLeft: history.left,
       historyRight: history.right,
-      listBottom: list.bottom,
-      footerTop: footer.top,
+      parentId: root.parentElement?.id || "",
+      rootZ: Number(getComputedStyle(root).zIndex),
+      historyZ: Number(
+        getComputedStyle(document.querySelector(".history-screen")).zIndex,
+      ),
+      historyBeforeDockLeft:
+        leftStack.findIndex((node) => node.closest(".history-screen")) >= 0 &&
+        leftStack.findIndex((node) =>
+          node.closest(".mobile-onboarding-chat-dock"),
+        ) >
+          leftStack.findIndex((node) => node.closest(".history-screen")),
+      dockVisibleOnRight: rightStack.some((node) =>
+        node.closest(".mobile-onboarding-chat-dock"),
+      ),
     };
   });
-  expect(historyDockLayout.dockLeft).toBeGreaterThanOrEqual(
-    historyDockLayout.historyLeft,
-  );
-  expect(historyDockLayout.dockRight).toBeLessThanOrEqual(
+  expect(historyDockLayout.parentId).toBe("phone-screen");
+  expect(historyDockLayout.rootZ).toBeLessThan(historyDockLayout.historyZ);
+  expect(historyDockLayout.historyBeforeDockLeft).toBe(true);
+  expect(historyDockLayout.dockVisibleOnRight).toBe(true);
+  expect(historyDockLayout.dockRight).toBeGreaterThan(
     historyDockLayout.historyRight,
-  );
-  expect(historyDockLayout.listBottom).toBeLessThanOrEqual(
-    historyDockLayout.dockTop - 4,
-  );
-  expect(historyDockLayout.dockBottom).toBeLessThanOrEqual(
-    historyDockLayout.footerTop - 4,
   );
   const historyDockScroll = async () =>
     page
@@ -1192,6 +1192,15 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .locator(".history-scrim")
     .click({ position: { x: 400, y: 100 } });
   await expect(page.locator(".history-screen")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.getElementById("mobile-onboarding-root")
+            .parentElement === document.body,
+      ),
+    )
+    .toBe(true);
 
   await page.evaluate(() => {
     location.hash = "/settings";
