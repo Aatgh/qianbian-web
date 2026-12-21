@@ -808,9 +808,31 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     "湘ICP备2026043985号-3",
   );
   await expect(
-    gate.getByLabel("手机号 / 账号", { exact: true }),
+    gate.getByLabel("账号 / 手机号 / 邮箱", { exact: true }),
   ).toBeVisible();
+  await expect(
+    gate.getByLabel("账号 / 手机号 / 邮箱", { exact: true }),
+  ).toHaveAttribute("placeholder", "请输入账号、手机号或邮箱");
   await expect(gate.getByLabel("密码", { exact: true })).toBeVisible();
+  await gate.getByLabel("密码", { exact: true }).focus();
+  const focusedInputStyle = await page.evaluate(() => {
+    const input = document.getElementById("mobile-login-password");
+    const shell = input.closest(".mobile-auth-input-shell");
+    const inputStyle = getComputedStyle(input);
+    const shellStyle = getComputedStyle(shell);
+    return {
+      inputOutlineStyle: inputStyle.outlineStyle,
+      inputOutlineWidth: inputStyle.outlineWidth,
+      shellBorderColor: shellStyle.borderColor,
+      shellBoxShadow: shellStyle.boxShadow,
+    };
+  });
+  expect(focusedInputStyle.inputOutlineStyle).toBe("none");
+  expect([
+    "rgb(200, 208, 204)",
+    "rgb(227, 232, 228)",
+  ]).toContain(focusedInputStyle.shellBorderColor);
+  expect(focusedInputStyle.shellBoxShadow).toBe("none");
   await expect(gate.getByLabel("验证码", { exact: true })).toBeHidden();
   await expect(page.locator(".mobile-auth-mode-switch")).toHaveCount(0);
   const codeModeButton = gate.getByRole("button", {
@@ -864,7 +886,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   });
   await codeModeButton.click();
   await expect(
-    gate.getByLabel("手机号 / 账号", { exact: true }),
+    gate.getByLabel("账号 / 手机号 / 邮箱", { exact: true }),
   ).toBeVisible();
   await expect(gate.getByLabel("验证码", { exact: true })).toBeVisible();
   await expect(gate.getByRole("button", { name: "获取验证码" })).toBeVisible();
@@ -887,11 +909,11 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(codeModeButton).toHaveText("验证码");
   await codeModeButton.click();
   await expect(
-    gate.getByLabel("手机号 / 账号", { exact: true }),
+    gate.getByLabel("账号 / 手机号 / 邮箱", { exact: true }),
   ).toBeVisible();
   await expect(page.locator("#mobile-auth-second-label")).toHaveText("密码");
   await gate
-    .getByLabel("手机号 / 账号", { exact: true })
+    .getByLabel("账号 / 手机号 / 邮箱", { exact: true })
     .fill("demo");
   await gate.getByRole("button", { name: "进入千变" }).click();
   await expect(page.locator("#mobile-login-feedback")).toHaveText(
@@ -1019,7 +1041,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .getByRole("button", { name: "验证码", exact: true })
     .click();
   await page
-    .getByLabel("手机号 / 账号", { exact: true })
+    .getByLabel("账号 / 手机号 / 邮箱", { exact: true })
     .fill("13800001234");
   await page.getByLabel("验证码", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "进入千变" }).click();
