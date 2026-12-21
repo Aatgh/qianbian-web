@@ -14,6 +14,11 @@ test.use({
   deviceScaleFactor: 2,
 });
 
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nH0AAAAASUVORK5CYII=",
+  "base64",
+);
+
 async function openAuthenticatedOnboarding(page, accountId) {
   await page.context().addInitScript(({ owner }) => {
     if (!sessionStorage.getItem("qianbian-onboarding-test-ready")) {
@@ -36,52 +41,103 @@ async function openAuthenticatedOnboarding(page, accountId) {
   await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
 }
 
-test("onboarding keeps the full conversation while suggestions advance", async ({
+async function sendChatText(page, text) {
+  await page.locator("#chat-input").fill(text);
+  await page.getByRole("button", { name: "发送", exact: true }).click();
+}
+
+async function attachImageFromPlus(page, name) {
+  await page.getByRole("button", { name: "添加内容", exact: true }).click();
+  const chooserPromise = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "相册", exact: true }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name,
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await expect(page.locator(".composer-attachment.is-image")).toHaveCount(1);
+}
+
+test("purpose suggestions loop horizontally and follow-up stays in chat", async ({
   page,
 }) => {
   await openAuthenticatedOnboarding(page, "onboarding-conversation");
 
-  await page.getByRole("button", { name: "我想找兼职工作", exact: true }).click();
+  await expect(page.locator(".mobile-onboarding-chat-row")).toHaveCount(2);
+  const before = await page
+    .locator(".mobile-onboarding-chat-track")
+    .first()
+    .evaluate((node) => node.getBoundingClientRect().left);
+  await page.waitForTimeout(320);
+  const motion = await page
+    .locator(".mobile-onboarding-chat-track")
+    .first()
+    .evaluate((node, initialLeft) => ({
+      animationNames: node
+        .getAnimations()
+        .map((animation) => animation.animationName),
+      delta: node.getBoundingClientRect().left - initialLeft,
+    }), before);
+  expect(motion.animationNames.join(" ")).toContain(
+    "onboarding-chips-marquee",
+  );
+  expect(Math.abs(motion.delta)).toBeGreaterThan(1);
 
-  await expect(page.locator(".user-message")).toContainText("我想找兼职工作");
-  await expect(page.locator(".assistant-message")).toContainText(
-    "你主要做什么工作？",
+  const layout = await page.evaluate(() => {
+    const rows = Array.from(
+      document.querySelectorAll(".mobile-onboarding-chat-row"),
+    );
+    const composer = document
+      .querySelector(".chat-composer-wrap")
+      ?.getBoundingClientRect();
+    return {
+      innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      gap:
+        (composer?.top ?? 0) -
+        (rows.at(-1)?.getBoundingClientRect().bottom ?? 0),
+    };
+  });
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
+  expect(layout.gap).toBeGreaterThanOrEqual(12);
+
+  await page
+    .getByRole("button", { name: "发布我的专业", exact: true })
+    .click({ force: true });
+
+  await expect(page.locator(".user-message")).toContainText("发布我的专业");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "哪一类专业服务",
   );
   await expect(page.locator(".home-greeting-line")).toHaveCount(0);
-  await expect(
-    page.locator(".mobile-onboarding-chat-chip"),
-  ).toContainText(["电工", "水电工", "焊工"]);
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 
-  await page.getByRole("button", { name: "电工", exact: true }).click();
-
+  await sendChatText(page, "电工");
   await expect(page.locator(".user-message")).toHaveCount(2);
   await expect(page.locator(".assistant-message")).toHaveCount(2);
-  await expect(page.locator(".user-message").first()).toContainText(
-    "我想找兼职工作",
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
   );
   await expect(page.locator(".assistant-message").last()).toContainText(
-    "你是电工。你有多少年相关经验？",
+    "电工证",
   );
-  await expect(
-    page.locator(".mobile-onboarding-chat-chip"),
-  ).toContainText(["1 年以内", "1–3 年", "3–5 年"]);
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 
   await page.reload({ waitUntil: "domcontentloaded" });
 
   await expect(page.locator(".user-message")).toHaveCount(2);
   await expect(page.locator(".assistant-message")).toHaveCount(2);
-  await expect(
-    page.locator(".mobile-onboarding-chat-chip"),
-  ).toContainText(["1 年以内", "1–3 年", "3–5 年"]);
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
+  );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 });
 
 test("new chat stays blocked and gives visible feedback during onboarding", async ({
   page,
 }) => {
   await openAuthenticatedOnboarding(page, "onboarding-new-chat-guard");
-
-  await page.getByRole("button", { name: "我想找兼职工作", exact: true }).click();
-  await expect(page.locator(".user-message")).toHaveCount(1);
 
   await page.getByRole("button", { name: "对话目录" }).click();
   await expect(page.locator(".history-screen")).toBeVisible();
@@ -92,10 +148,7 @@ test("new chat stays blocked and gives visible feedback during onboarding", asyn
     "先完成当前引导，再新建会话",
   );
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
-  await expect(page.locator(".user-message")).toContainText("我想找兼职工作");
-  await expect(page.locator(".assistant-message")).toContainText(
-    "你主要做什么工作？",
-  );
+  await expect(page.locator(".user-message")).toHaveCount(0);
 
   await page
     .locator(".history-scrim")
@@ -103,8 +156,15 @@ test("new chat stays blocked and gives visible feedback during onboarding", asyn
   await expect(page.locator(".history-screen")).toHaveCount(0);
   await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(
-    page.locator(".mobile-onboarding-chat-chip"),
-  ).toContainText(["电工", "水电工", "焊工"]);
+    page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
+  ).toContainText([
+    "发布我的专业",
+    "找上门服务",
+    "认识新朋友",
+    "完善资料",
+    "我想找份兼职",
+    "先体验一下",
+  ]);
 });
 
 test("long-press new chat cannot clear an active onboarding conversation", async ({
@@ -112,7 +172,14 @@ test("long-press new chat cannot clear an active onboarding conversation", async
 }) => {
   await openAuthenticatedOnboarding(page, "onboarding-long-press-guard");
 
-  await page.getByRole("button", { name: "我想找兼职工作", exact: true }).click();
+  await page
+    .getByRole("button", { name: "发布我的专业", exact: true })
+    .click({ force: true });
+  await sendChatText(page, "电工");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
+  );
+
   const reminder = page.locator(".affinity-reminder-card");
   const box = await reminder.boundingBox();
   expect(box).not.toBeNull();
@@ -125,9 +192,10 @@ test("long-press new chat cannot clear an active onboarding conversation", async
   await expect(page.locator(".desktop-toast")).toContainText(
     "先完成当前引导，再新建会话",
   );
-  await expect(page.locator(".user-message")).toContainText("我想找兼职工作");
-  await expect(page.locator(".assistant-message")).toContainText(
-    "你主要做什么工作？",
+  await expect(page.locator(".user-message")).toHaveCount(2);
+  await expect(page.locator(".assistant-message")).toHaveCount(2);
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
   );
   await expect(page.locator(".affinity-reminder-text")).not.toContainText(
     "已新建会话",
@@ -137,32 +205,69 @@ test("long-press new chat cannot clear an active onboarding conversation", async
     const toast = document
       .querySelector(".desktop-toast")
       ?.getBoundingClientRect();
-    const chips = document
-      .querySelector(".mobile-onboarding-chat-dock")
+    const composer = document
+      .querySelector(".chat-composer-wrap")
       ?.getBoundingClientRect();
     return {
       toastBottom: toast?.bottom ?? 0,
-      chipsTop: chips?.top ?? 0,
+      composerTop: composer?.top ?? 0,
     };
   });
-  expect(geometry.toastBottom).toBeLessThanOrEqual(geometry.chipsTop - 8);
+  expect(geometry.toastBottom).toBeLessThanOrEqual(
+    geometry.composerTop - 8,
+  );
 });
 
-test("finishing onboarding leaves the completed chat in the main conversation", async ({
+test("AI guides certificate and photo uploads through the composer plus menu", async ({
   page,
 }) => {
-  await openAuthenticatedOnboarding(page, "onboarding-complete-chat");
+  await openAuthenticatedOnboarding(page, "onboarding-plus-upload");
 
-  await page.getByRole("button", { name: "先完善资料", exact: true }).click();
+  await page
+    .getByRole("button", { name: "发布我的专业", exact: true })
+    .click({ force: true });
+  await sendChatText(page, "电工");
   await expect(page.locator(".assistant-message").last()).toContainText(
-    "确认后我就带你进去",
+    "点击左下角 +",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "电工证",
   );
 
-  await page.getByRole("button", { name: "同意并进入千变", exact: true }).click();
+  await attachImageFromPlus(page, "certificate.png");
+  await page.getByRole("button", { name: "发送", exact: true }).click();
+  await expect(page.locator(".user-message").last()).toContainText(
+    "上传了 1 张作业证书",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "证书已经收到",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "最擅长",
+  );
+
+  await sendChatText(page, "电路检修");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "点击左下角 +",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "工作照片",
+  );
+
+  await attachImageFromPlus(page, "work.png");
+  await page.getByRole("button", { name: "发送", exact: true }).click();
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "照片已经收到",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "同意",
+  );
+
+  await sendChatText(page, "同意");
 
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await expect(page.locator(".user-message").first()).toContainText(
-    "先完善资料",
+    "发布我的专业",
   );
   await expect(page.locator(".assistant-message").last()).toContainText(
     "已经准备好了",
