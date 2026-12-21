@@ -923,9 +923,9 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     await expect(sheet).toBeHidden();
   };
   const chatInput = page.locator("#chat-input");
-  await expect(chatInput).toHaveAttribute("readonly", "");
-  await expect(chatInput).toHaveAttribute("aria-disabled", "true");
-  await expect(chatInput).toHaveAttribute("placeholder", "登录后发消息");
+  await expect(chatInput).not.toHaveAttribute("readonly", "");
+  await expect(chatInput).not.toHaveAttribute("aria-disabled", "true");
+  await expect(chatInput).toHaveAttribute("placeholder", "发消息给千变");
   await expect(
     page.getByRole("button", { name: "登录后查看对话" }),
   ).toBeVisible();
@@ -945,12 +945,18 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".affinity-popover")).toHaveCount(0);
   await closeGuestSheet();
 
+  await chatInput.fill("游客可以先输入");
+  await expect(chatInput).toHaveValue("游客可以先输入");
   await page.getByRole("button", { name: "登录后发送" }).click();
   await expect(sheet).toBeVisible();
   await expect(page.locator(".user-message")).toHaveCount(0);
+  await expect(page.locator("#chat-input")).toHaveValue("游客可以先输入");
   await closeGuestSheet();
 
-  await chatInput.click({ force: true });
+  await chatInput.click();
+  await expect(sheet).toBeHidden();
+  await expect(chatInput).toBeFocused();
+  await chatInput.press("Enter");
   await expect(sheet).toBeVisible();
   await closeGuestSheet();
 
@@ -1005,7 +1011,12 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
   await expect(page).not.toHaveURL(/[?&]auth=1(?:&|#)/);
   await expect(loginPrompt).toBeVisible();
-  await expect(page.locator("#chat-input")).toHaveAttribute("readonly", "");
+  await expect(page.locator("#chat-input")).not.toHaveAttribute(
+    "readonly",
+    "",
+  );
+  await page.locator("#chat-input").fill("退出后仍可输入");
+  await expect(page.locator("#chat-input")).toHaveValue("退出后仍可输入");
   await expect(
     page.getByRole("button", { name: "登录后查看对话" }),
   ).toBeVisible();
