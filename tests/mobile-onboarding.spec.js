@@ -884,12 +884,38 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
 
   const loginPrompt = page.locator(
-    ".affinity-reminder-card.is-login-prompt",
+    ".mobile-login-entry",
   );
   await expect(gate).toBeHidden();
   await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
   await expect(loginPrompt).toBeVisible();
   await expect(loginPrompt).toContainText("立即登录，解锁更多功能");
+  await expect(loginPrompt.locator("svg")).toHaveCount(1);
+  await expect(
+    page.locator(".affinity-reminder-card.is-login-prompt"),
+  ).toHaveCount(0);
+  const loginEntryStyle = await loginPrompt.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const ring = node
+      .closest(".top-progress-wrap")
+      .querySelector(".top-progress-cluster")
+      .getBoundingClientRect();
+    return {
+      topGap: rect.top - ring.bottom,
+      borderWidth: style.borderWidth,
+      backgroundColor: style.backgroundColor,
+      backgroundImage: style.backgroundImage,
+      boxShadow: style.boxShadow,
+      color: style.color,
+    };
+  });
+  expect(loginEntryStyle.topGap).toBeGreaterThanOrEqual(10);
+  expect(loginEntryStyle.borderWidth).toBe("0px");
+  expect(loginEntryStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(loginEntryStyle.backgroundImage).toBe("none");
+  expect(loginEntryStyle.boxShadow).toBe("none");
+  expect(loginEntryStyle.color).toBe("rgb(66, 103, 213)");
 
   await loginPrompt.click();
   const sheet = page.locator(".mobile-login-method-sheet");
