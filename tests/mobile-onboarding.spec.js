@@ -800,6 +800,24 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .getByRole("button", { name: "进入千变" })
     .evaluate((node) => Number.parseFloat(getComputedStyle(node).borderRadius));
   expect(submitRadius).toBeGreaterThanOrEqual(27);
+  const controlRadii = await page.evaluate(() => ({
+    modeSwitch: Number.parseFloat(
+      getComputedStyle(document.querySelector(".mobile-auth-mode-switch"))
+        .borderRadius,
+    ),
+    modeButton: Number.parseFloat(
+      getComputedStyle(
+        document.querySelector(".mobile-auth-mode-switch button"),
+      ).borderRadius,
+    ),
+    input: Number.parseFloat(
+      getComputedStyle(document.querySelector(".mobile-auth-input-shell"))
+        .borderRadius,
+    ),
+  }));
+  expect(controlRadii.modeSwitch).toBeGreaterThanOrEqual(21);
+  expect(controlRadii.modeButton).toBeGreaterThanOrEqual(18);
+  expect(controlRadii.input).toBeGreaterThanOrEqual(27);
   await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
 
   const loginPrompt = page.locator(
