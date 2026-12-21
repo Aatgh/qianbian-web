@@ -1355,3 +1355,71 @@ test("official page keeps filing information out of public footer", async ({
     page.locator('a[href*="beian.miit.gov.cn"]'),
   ).toHaveCount(0);
 });
+
+test("history drawer follows a held touch drag before release", async ({
+  page,
+}) => {
+  await page.context().addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("qianbian-mobile-auth", "true");
+    localStorage.setItem(
+      "qianbian-mobile-profile",
+      JSON.stringify({
+        accountId: "drawer-drag-test",
+        nickname: "用户",
+        loggedIn: true,
+        authMode: "demo",
+      }),
+    );
+  });
+  await page.route("**/version.json", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [
+      { x: 70, y: 480, radiusX: 2, radiusY: 2, force: 1, id: 1 },
+    ],
+  });
+  await page.waitForTimeout(600);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [
+      { x: 170, y: 482, radiusX: 2, radiusY: 2, force: 1, id: 1 },
+    ],
+  });
+  await expect(page.locator(".history-screen")).toHaveCount(1);
+  const duringDrag = await page.locator(".history-screen").evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return {
+      left: rect.left,
+      width: rect.width,
+      transform: getComputedStyle(node).transform,
+    };
+  });
+  expect(duringDrag.left).toBeGreaterThan(-duringDrag.width);
+  expect(duringDrag.left).toBeLessThan(-20);
+  expect(duringDrag.transform).not.toBe("none");
+
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [
+      { x: 330, y: 484, radiusX: 2, radiusY: 2, force: 1, id: 1 },
+    ],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() =>
+      page.locator(".history-screen").evaluate((node) => {
+        return node.getBoundingClientRect().left;
+      }),
+    )
+    .toBeGreaterThanOrEqual(-1);
+});
