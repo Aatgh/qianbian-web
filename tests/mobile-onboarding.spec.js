@@ -351,7 +351,7 @@ test("floating features vaporize into a bubble before AI replies", async ({
     "发布我的专业",
   );
   await expect(page.locator(".feature-vapor-mist")).toHaveCount(1);
-  await expect(page.locator(".feature-dock-mist")).toHaveCount(1);
+  await expect(page.locator(".feature-dock-fog")).toHaveCount(1);
   expect(await page.locator(".feature-vapor-particle").count()).toBeGreaterThan(
     5,
   );
@@ -362,10 +362,10 @@ test("floating features vaporize into a bubble before AI replies", async ({
     const ghost = document.querySelector(".feature-vapor-ghost");
     const mist = document.querySelector(".feature-vapor-mist");
     const dock = document.querySelector(".mobile-onboarding-chat-dock");
-    const dockMist = document.querySelector(".feature-dock-mist");
+    const dockFog = document.querySelector(".feature-dock-fog");
     const ghostStyle = getComputedStyle(ghost);
     const mistStyle = getComputedStyle(mist);
-    const dockMistStyle = getComputedStyle(dockMist);
+    const dockFogStyle = getComputedStyle(dockFog);
     const animation = ghost.getAnimations()[0];
     const animatedProperties = new Set();
     animation?.effect?.getKeyframes().forEach((frame) => {
@@ -405,10 +405,11 @@ test("floating features vaporize into a bubble before AI replies", async ({
       mistDuration:
         mist.getAnimations()[0]?.effect?.getTiming().duration || 0,
       animatedProperties: [...animatedProperties].sort(),
-      dockMistFilter: dockMistStyle.filter,
-      dockMistBackdrop: dockMistStyle.backdropFilter,
+      dockFogFilter: dockFogStyle.filter,
+      dockFogBackdrop: dockFogStyle.backdropFilter,
+      dockFogBackground: dockFogStyle.backgroundImage,
       dockProperties: keyframeProperties(dock),
-      dockMistProperties: keyframeProperties(dockMist),
+      dockFogProperties: keyframeProperties(dockFog),
     };
   });
   expect(performance.ghostBackdrop).toBe("none");
@@ -421,31 +422,32 @@ test("floating features vaporize into a bubble before AI replies", async ({
     "opacity",
     "transform",
   ]);
-  expect(performance.dockMistFilter).toContain("blur");
-  expect(performance.dockMistBackdrop).toBe("none");
+  expect(performance.dockFogFilter).toBe("none");
+  expect(performance.dockFogBackdrop).toBe("none");
+  expect(performance.dockFogBackground).toContain("gradient");
   expect(performance.dockProperties).toEqual(["opacity", "transform"]);
-  expect(performance.dockMistProperties).toEqual(["opacity"]);
+  expect(performance.dockFogProperties).toEqual(["opacity", "transform"]);
   await page.waitForTimeout(360);
   const dismissal = await page
     .locator(".mobile-onboarding-chat-dock")
     .evaluate((node) => {
       const style = getComputedStyle(node);
-    const mistStyle = getComputedStyle(
-      document.querySelector(".feature-dock-mist"),
+    const fogStyle = getComputedStyle(
+      document.querySelector(".feature-dock-fog"),
     );
       return {
         opacity: Number(style.opacity),
         filter: style.filter,
-      mistOpacity: Number(mistStyle.opacity),
-      mistFilter: mistStyle.filter,
+      fogOpacity: Number(fogStyle.opacity),
+      fogFilter: fogStyle.filter,
       };
     });
   expect(dismissal.opacity).toBeGreaterThan(0);
   expect(dismissal.opacity).toBeLessThan(1);
   expect(dismissal.filter).toBe("none");
-  expect(dismissal.mistOpacity).toBeGreaterThan(0);
-  expect(dismissal.mistOpacity).toBeLessThan(1);
-  expect(dismissal.mistFilter).toContain("blur");
+  expect(dismissal.fogOpacity).toBeGreaterThan(0);
+  expect(dismissal.fogOpacity).toBeLessThan(1);
+  expect(dismissal.fogFilter).toBe("none");
   await expect(page.locator(".user-message")).toHaveCount(0);
 
   await expect(
