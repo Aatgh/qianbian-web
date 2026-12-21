@@ -1203,7 +1203,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
       page.evaluate(
         () =>
           document.getElementById("mobile-onboarding-root")
-            .parentElement === document.body,
+            .parentElement?.id === "phone-screen",
       ),
     )
     .toBe(true);
@@ -1377,6 +1377,20 @@ test("history drawer follows a held touch drag before release", async ({
     route.fulfill({ status: 200, body: "" }),
   );
   await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.getElementById("mobile-onboarding-root")
+            ?.parentElement?.id,
+      ),
+    )
+    .toBe("phone-screen");
+  await page.evaluate(() => {
+    globalThis.__featureDockNode = document.querySelector(
+      ".mobile-onboarding-chat-dock",
+    );
+  });
 
   const client = await page.context().newCDPSession(page);
   await client.send("Input.dispatchTouchEvent", {
@@ -1404,6 +1418,15 @@ test("history drawer follows a held touch drag before release", async ({
   expect(duringDrag.left).toBeGreaterThan(-duringDrag.width);
   expect(duringDrag.left).toBeLessThan(-20);
   expect(duringDrag.transform).not.toBe("none");
+  const duringDragStability = await page.evaluate(() => ({
+    sameDock:
+      globalThis.__featureDockNode ===
+      document.querySelector(".mobile-onboarding-chat-dock"),
+    parentId:
+      document.getElementById("mobile-onboarding-root")?.parentElement?.id,
+  }));
+  expect(duringDragStability.sameDock).toBe(true);
+  expect(duringDragStability.parentId).toBe("phone-screen");
 
   await client.send("Input.dispatchTouchEvent", {
     type: "touchMove",
