@@ -776,7 +776,7 @@ test("incoming contact reminder glows and opens invitation details", async ({
   ).toHaveCount(0);
 });
 
-test("guest is prompted to log in from the top bar and right swipe", async ({
+test("signed-out guest and logout return directly to mobile login", async ({
   page,
 }) => {
   await page.context().addInitScript(() => {
@@ -789,48 +789,25 @@ test("guest is prompted to log in from the top bar and right swipe", async ({
   });
   await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
 
-  const loginPrompt = page.locator(
-    ".affinity-reminder-card.is-login-prompt",
-  );
-  await expect(loginPrompt).toBeVisible();
-  await expect(loginPrompt).toContainText("立即登录，解锁更多功能");
-  await expect(loginPrompt).toHaveAttribute(
-    "data-action",
-    "open-mobile-login-sheet",
-  );
+  const gate = page.locator("#mobile-login-gate");
+  await expect(gate).toBeVisible();
+  await expect(gate.getByRole("heading", { name: "登录" })).toBeVisible();
+  await expect(page.getByLabel("手机号")).toBeVisible();
+  await expect(page.getByLabel("验证码")).toBeVisible();
+  await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
+  await expect(page.locator(".mobile-login-method-sheet")).toHaveCount(0);
 
-  const client = await page.context().newCDPSession(page);
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [
-      { x: 110, y: 360, radiusX: 2, radiusY: 2, force: 1, id: 1 },
-    ],
-  });
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchMove",
-    touchPoints: [
-      { x: 260, y: 362, radiusX: 2, radiusY: 2, force: 1, id: 1 },
-    ],
-  });
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
+  await page.getByLabel("手机号").fill("13800001234");
+  await page.getByLabel("验证码").fill("123456");
+  await page.getByRole("button", { name: "进入千变" }).click();
+  await expect(gate).toBeHidden({ timeout: 5000 });
 
-  const sheet = page.locator(".mobile-login-method-sheet");
-  await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText("登录后解锁更多功能");
-  await expect(sheet).toContainText("手机号登录");
-  await expect(sheet).not.toContainText("抖音一键登录");
-  await expect(sheet).not.toContainText("飞书账号一键登录");
-
-  const phoneLogin = sheet.getByRole("button", {
-    name: "手机号登录",
+  await page.evaluate(() => {
+    location.hash = "/account";
   });
-  await expect(phoneLogin).toBeDisabled();
-  await sheet.locator("[data-mobile-login-consent]").check();
-  await expect(phoneLogin).toBeEnabled();
-  await phoneLogin.click();
+  await page.locator('[data-action="logout"]').click();
 
-  await expect(page.locator("#mobile-login-gate")).toBeVisible();
+  await expect(gate).toBeVisible();
+  await expect(page).toHaveURL(/[?&]auth=1(?:&|#)/);
+  await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
 });
