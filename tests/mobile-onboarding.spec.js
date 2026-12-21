@@ -107,6 +107,19 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
     );
     const chipRect = chip?.getBoundingClientRect();
     const chipStyle = chip ? getComputedStyle(chip) : null;
+    const firstRow = rows[0];
+    const groups = Array.from(
+      firstRow?.querySelectorAll(".mobile-onboarding-chat-group") || [],
+    );
+    const firstGroupButtons = groups[0]
+      ? Array.from(groups[0].children)
+      : [];
+    const secondGroupFirst = groups[1]?.firstElementChild;
+    const boundaryGap =
+      secondGroupFirst && firstGroupButtons.length
+        ? secondGroupFirst.getBoundingClientRect().left -
+          firstGroupButtons.at(-1).getBoundingClientRect().right
+        : 0;
     return {
       innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -115,7 +128,9 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
         (rows.at(-1)?.getBoundingClientRect().bottom ?? 0),
       dockHeight: dock?.height ?? 0,
       chipHeight: chipRect?.height ?? 0,
+      chipWidth: chipRect?.width ?? 0,
       chipShadow: chipStyle?.boxShadow ?? "",
+      boundaryGap,
     };
   });
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
@@ -123,11 +138,13 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   expect(layout.gap).toBeLessThanOrEqual(8);
   expect(layout.dockHeight).toBeLessThanOrEqual(90);
   expect(layout.chipHeight).toBeLessThanOrEqual(38);
+  expect(layout.chipWidth).toBeLessThanOrEqual(114);
   expect(layout.chipShadow).toBe("none");
+  expect(layout.boundaryGap).toBeLessThanOrEqual(8);
 
   await page
     .getByRole("button", { name: "发布我的专业", exact: true })
-    .click({ force: true });
+    .evaluate((node) => node.click());
 
   await expect(page.locator(".user-message")).toContainText("发布我的专业");
   await expect(page.locator(".assistant-message").last()).toContainText(
