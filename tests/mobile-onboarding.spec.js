@@ -933,6 +933,42 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .getByRole("button", { name: "登录后查看对话" })
     .click();
   await expect(sheet).toBeVisible();
+  await expect(
+    sheet.getByRole("heading", { name: "登录千变" }),
+  ).toBeVisible();
+  const sheetLayout = await sheet.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    const primary = node.querySelector(
+      ".mobile-login-method-primary",
+    ).getBoundingClientRect();
+    const consent = node.querySelector(
+      ".mobile-login-method-consent",
+    ).getBoundingClientRect();
+    const close = node.querySelector(
+      ".mobile-login-method-close",
+    ).getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      overflow: node.scrollWidth - node.clientWidth,
+      primaryLeft: primary.left - rect.left,
+      primaryRight: rect.right - primary.right,
+      primaryBottom: primary.bottom,
+      consentTop: consent.top,
+      closeRight: rect.right - close.right,
+    };
+  });
+  expect(sheetLayout.overflow).toBeLessThanOrEqual(0);
+  expect(sheetLayout.height).toBeLessThanOrEqual(280);
+  expect(sheetLayout.primaryLeft).toBeGreaterThanOrEqual(18);
+  expect(sheetLayout.primaryRight).toBeGreaterThanOrEqual(18);
+  expect(sheetLayout.consentTop).toBeGreaterThanOrEqual(
+    sheetLayout.primaryBottom + 10,
+  );
+  expect(sheetLayout.closeRight).toBeGreaterThanOrEqual(16);
+  await expect(
+    sheet.getByRole("button", { name: "手机号登录" }),
+  ).toBeDisabled();
   await expect(page.locator(".history-screen, .main-nav-screen")).toHaveCount(
     0,
   );
