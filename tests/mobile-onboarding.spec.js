@@ -65,6 +65,23 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   await openAuthenticatedOnboarding(page, "onboarding-conversation");
 
   await expect(page.locator(".mobile-onboarding-chat-row")).toHaveCount(2);
+  await expect(
+    page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
+  ).toContainText([
+    "帮我发布专业资料",
+    "帮我找上门服务",
+    "帮我认识新朋友",
+    "帮我完善个人资料",
+    "帮我找份兼职",
+    "算一下我的八字",
+    "算一下我的姻缘",
+    "给我整理每日理财",
+    "帮我连接电脑设备",
+    "提醒我今天要关心什么",
+  ]);
+  await expect(
+    page.getByRole("button", { name: "先体验一下", exact: true }),
+  ).toHaveCount(0);
   const row = page.locator(".mobile-onboarding-chat-row").first();
   const before = await row.evaluate((node) => node.scrollLeft);
   await page.waitForTimeout(320);
@@ -138,15 +155,17 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   expect(layout.gap).toBeLessThanOrEqual(8);
   expect(layout.dockHeight).toBeLessThanOrEqual(90);
   expect(layout.chipHeight).toBeLessThanOrEqual(38);
-  expect(layout.chipWidth).toBeLessThanOrEqual(114);
+  expect(layout.chipWidth).toBeLessThanOrEqual(150);
   expect(layout.chipShadow).toBe("none");
   expect(layout.boundaryGap).toBeLessThanOrEqual(8);
 
   await page
-    .getByRole("button", { name: "发布我的专业", exact: true })
+    .getByRole("button", { name: "帮我发布专业资料", exact: true })
     .evaluate((node) => node.click());
 
-  await expect(page.locator(".user-message")).toContainText("发布我的专业");
+  await expect(page.locator(".user-message")).toContainText(
+    "帮我发布专业资料",
+  );
   await expect(page.locator(".assistant-message").last()).toContainText(
     "哪一类专业服务",
   );
@@ -174,13 +193,29 @@ test("purpose suggestions loop horizontally and follow-up stays in chat", async 
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 });
 
+test("general floating features start normal chat without forcing onboarding", async ({
+  page,
+}) => {
+  await openAuthenticatedOnboarding(page, "onboarding-general-entry");
+
+  await page
+    .getByRole("button", { name: "算一下我的八字", exact: true })
+    .click({ force: true });
+
+  await expect(page.locator(".user-message")).toContainText("算一下我的八字");
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "收到，我已经把这条消息记在当前对话里",
+  );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+});
+
 test("new chat defers onboarding and keeps normal chatting available", async ({
   page,
 }) => {
   await openAuthenticatedOnboarding(page, "onboarding-new-chat-defer");
 
   await page
-    .getByRole("button", { name: "发布我的专业", exact: true })
+    .getByRole("button", { name: "帮我发布专业资料", exact: true })
     .click({ force: true });
   await expect(page.locator(".assistant-message").last()).toContainText(
     "哪一类专业服务",
@@ -226,7 +261,7 @@ test("long-press new chat defers onboarding without blocking the workspace", asy
   await openAuthenticatedOnboarding(page, "onboarding-long-press-defer");
 
   await page
-    .getByRole("button", { name: "发布我的专业", exact: true })
+    .getByRole("button", { name: "帮我发布专业资料", exact: true })
     .click({ force: true });
   await expect(page.locator(".assistant-message").last()).toContainText(
     "哪一类专业服务",
@@ -264,7 +299,7 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
   await openAuthenticatedOnboarding(page, "onboarding-plus-upload");
 
   await page
-    .getByRole("button", { name: "发布我的专业", exact: true })
+    .getByRole("button", { name: "帮我发布专业资料", exact: true })
     .click({ force: true });
   await expect(page.locator(".assistant-message").last()).toContainText(
     "哪一类专业服务",
@@ -310,7 +345,7 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
 
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await expect(page.locator(".user-message").first()).toContainText(
-    "发布我的专业",
+    "帮我发布专业资料",
   );
   await expect(page.locator(".assistant-message").last()).toContainText(
     "已经准备好了",
@@ -323,13 +358,24 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
   await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(
     page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
-  ).toContainText(["发布我的专业", "找上门服务", "认识新朋友"]);
+  ).toContainText([
+    "帮我发布专业资料",
+    "帮我找上门服务",
+    "帮我认识新朋友",
+    "帮我完善个人资料",
+    "帮我找份兼职",
+    "算一下我的八字",
+    "算一下我的姻缘",
+    "给我整理每日理财",
+    "帮我连接电脑设备",
+    "提醒我今天要关心什么",
+  ]);
 
   await page
-    .getByRole("button", { name: "认识新朋友", exact: true })
+    .getByRole("button", { name: "帮我认识新朋友", exact: true })
     .evaluate((node) => node.click());
   await expect(page.locator(".user-message").last()).toContainText(
-    "认识新朋友",
+    "帮我认识新朋友",
   );
   await expect(page.locator(".assistant-message").last()).toContainText(
     "收到，我已经把这条消息记在当前对话里",
@@ -343,12 +389,12 @@ test("floating features vaporize into a bubble before AI replies", async ({
   await openAuthenticatedOnboarding(page, "onboarding-vapor");
 
   await page
-    .getByRole("button", { name: "发布我的专业", exact: true })
+    .getByRole("button", { name: "帮我发布专业资料", exact: true })
     .click({ force: true });
 
   await expect(page.locator(".feature-vapor-layer")).toBeVisible();
   await expect(page.locator(".feature-vapor-ghost")).toContainText(
-    "发布我的专业",
+    "帮我发布专业资料",
   );
   await expect(page.locator(".feature-vapor-mist")).toHaveCount(1);
   await expect(page.locator(".feature-dock-fog")).toHaveCount(0);
@@ -566,6 +612,69 @@ test("late care sync does not rebuild an empty conversation", async ({
   });
 });
 
+test("late backend hydration does not recreate the floating dock", async ({
+  page,
+}) => {
+  await page.route("**/api/health", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await page.context().addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("qianbian-mobile-auth", "true");
+    localStorage.setItem(
+      "qianbian-mobile-profile",
+      JSON.stringify({
+        accountId: "hydratestable",
+        nickname: "用户",
+        loggedIn: true,
+        authMode: "demo",
+        onboardingCompleted: true,
+      }),
+    );
+    localStorage.setItem(
+      "qianbian-mobile-onboarding-v1:hydratestable:complete",
+      "true",
+    );
+  });
+
+  await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
+  await page.evaluate(() => {
+    window.__hydrateDockReplacements = 0;
+    window.__originalDock = document.querySelector(
+      ".mobile-onboarding-chat-row",
+    );
+    new MutationObserver(() => {
+      const current = document.querySelector(
+        ".mobile-onboarding-chat-row",
+      );
+      if (current !== window.__originalDock) {
+        window.__hydrateDockReplacements += 1;
+        window.__originalDock = current;
+      }
+    }).observe(document.querySelector("#mobile-onboarding-root"), {
+      childList: true,
+      subtree: true,
+    });
+  });
+
+  await page.waitForTimeout(2300);
+  const result = await page.evaluate(() => ({
+    replacements: window.__hydrateDockReplacements,
+    connected: Boolean(window.__originalDock?.isConnected),
+  }));
+  expect(result).toEqual({
+    replacements: 0,
+    connected: true,
+  });
+});
+
 test("history presents interactive cases for floating features", async ({
   page,
 }) => {
@@ -578,6 +687,9 @@ test("history presents interactive cases for floating features", async ({
   await expect(history).toContainText("完善我的资料");
   await expect(history).toContainText("我想找一份兼职");
   await expect(history).toContainText("先体验一下千变");
+  await expect(history).toContainText("算一下我的八字");
+  await expect(history).toContainText("算一下我的姻缘");
+  await expect(history).toContainText("给我整理每日理财");
 
   await page
     .locator(
