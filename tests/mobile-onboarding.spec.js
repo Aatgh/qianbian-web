@@ -796,6 +796,8 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(gate).toBeVisible();
   await expect(gate.getByRole("heading", { name: "登录" })).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
+  await expect(gate.getByText("记住我", { exact: true })).toBeVisible();
+  await expect(gate).not.toContainText("在这台设备保持登录");
   const submitRadius = await gate
     .getByRole("button", { name: "进入千变" })
     .evaluate((node) => Number.parseFloat(getComputedStyle(node).borderRadius));
