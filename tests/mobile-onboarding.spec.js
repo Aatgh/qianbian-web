@@ -206,7 +206,7 @@ test("new chat defers onboarding and keeps normal chatting available", async ({
   await expect(page.locator(".assistant-message").last()).toContainText(
     "收到，我已经把这条消息记在当前对话里",
   );
-  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 
   await page.locator(".affinity-reminder-card").click();
   await expect(page.locator(".assistant-message").last()).toContainText(
@@ -299,7 +299,7 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
 
   await sendChatText(page, "同意");
 
-  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
   await expect(page.locator(".user-message").first()).toContainText(
     "发布我的专业",
   );
@@ -307,17 +307,52 @@ test("AI guides certificate and photo uploads through the composer plus menu", a
     "已经准备好了",
   );
   await expect(page.locator(".home-greeting-line")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "对话目录" }).click();
+  await page.locator('.history-screen [data-action="new-chat"]').click();
+  await expect(page.locator(".user-message")).toHaveCount(0);
+  await expect(page.locator("#mobile-onboarding-root")).toBeVisible();
   await expect(
     page.locator(".mobile-onboarding-chat-chip:not(.is-clone)"),
   ).toContainText(["发布我的专业", "找上门服务", "认识新朋友"]);
 
   await page
     .getByRole("button", { name: "认识新朋友", exact: true })
-    .click({ force: true });
+    .evaluate((node) => node.click());
   await expect(page.locator(".user-message").last()).toContainText(
     "认识新朋友",
   );
   await expect(page.locator(".assistant-message").last()).toContainText(
     "收到，我已经把这条消息记在当前对话里",
   );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
+});
+
+test("history presents interactive cases for floating features", async ({
+  page,
+}) => {
+  await openAuthenticatedOnboarding(page, "history-feature-cases");
+
+  await page.getByRole("button", { name: "对话目录" }).click();
+  const history = page.locator(".history-screen");
+  await expect(history).toBeVisible();
+  await expect(history).toContainText("发布我的专业");
+  await expect(history).toContainText("完善我的资料");
+  await expect(history).toContainText("我想找一份兼职");
+  await expect(history).toContainText("先体验一下千变");
+
+  await page
+    .locator(
+      '.history-session-row:has-text("发布我的专业") .history-session',
+    )
+    .click();
+
+  await expect(page.locator(".history-screen")).toHaveCount(0);
+  await expect(page.locator(".user-message")).toContainText(
+    "我想发布自己的专业服务",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "电工证",
+  );
+  await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 });
