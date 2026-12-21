@@ -1427,6 +1427,11 @@ test("history drawer follows a held touch drag before release", async ({
   }));
   expect(duringDragStability.sameDock).toBe(true);
   expect(duringDragStability.parentId).toBe("phone-screen");
+  await page.evaluate(() => {
+    globalThis.__historyOverlayNode = document.querySelector(
+      ".history-screen",
+    );
+  });
 
   await client.send("Input.dispatchTouchEvent", {
     type: "touchMove",
@@ -1445,4 +1450,16 @@ test("history drawer follows a held touch drag before release", async ({
       }),
     )
     .toBeGreaterThanOrEqual(-1);
+  const afterReleaseStability = await page.evaluate(() => ({
+    sameOverlay:
+      globalThis.__historyOverlayNode ===
+      document.querySelector(".history-screen"),
+    sameDock:
+      globalThis.__featureDockNode ===
+      document.querySelector(".mobile-onboarding-chat-dock"),
+  }));
+  expect(afterReleaseStability.sameOverlay).toBe(true);
+  expect(afterReleaseStability.sameDock).toBe(true);
+  await page.locator("#history-search-input").fill("算一下我的八字");
+  await expect(page.locator(".history-session-row:visible")).toHaveCount(1);
 });
