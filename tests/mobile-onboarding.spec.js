@@ -717,3 +717,42 @@ test("history presents interactive cases for floating features", async ({
   );
   await expect(page.locator("#mobile-onboarding-root")).toBeHidden();
 });
+
+test("incoming contact reminder glows and opens invitation details", async ({
+  page,
+}) => {
+  await openAuthenticatedOnboarding(page, "incoming-contact-alert");
+
+  const alert = page.locator(
+    ".affinity-reminder-card.is-incoming-contact",
+  );
+  await expect(alert).toBeVisible({ timeout: 7000 });
+  await expect(alert).toContainText("林知夏想约你喝咖啡");
+  await expect(alert).toHaveAttribute(
+    "data-action",
+    "open-incoming-contact",
+  );
+  const style = await alert.evaluate((node) => {
+    const computed = getComputedStyle(node);
+    return {
+      animationName: computed.animationName,
+      background: computed.backgroundImage,
+      boxShadow: computed.boxShadow,
+    };
+  });
+  expect(style.animationName).toContain("incoming-contact-bounce");
+  expect(style.background).toContain("gradient");
+  expect(style.boxShadow).not.toBe("none");
+
+  await alert.evaluate((node) => node.click());
+
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "林知夏向你发起了邀约",
+  );
+  await expect(page.locator(".assistant-message").last()).toContainText(
+    "周六下午 3:00",
+  );
+  await expect(
+    page.locator(".affinity-reminder-card.is-incoming-contact"),
+  ).toHaveCount(0);
+});
