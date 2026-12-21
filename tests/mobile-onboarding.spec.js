@@ -732,9 +732,15 @@ test("incoming contact reminder glows and opens invitation details", async ({
   const style = await alert.evaluate((node) => {
     const computed = getComputedStyle(node);
     const text = node.querySelector(".affinity-reminder-text");
+    const dot = getComputedStyle(node, "::before");
     return {
       animationName: computed.animationName,
       textAnimationName: getComputedStyle(text).animationName,
+      dotContent: dot.content,
+      dotColor: dot.backgroundColor,
+      dotWidth: dot.width,
+      dotHeight: dot.height,
+      dotAnimation: dot.animationName,
       borderColor: computed.borderColor,
       backdropFilter: computed.backdropFilter,
       background: computed.backgroundImage,
@@ -742,9 +748,12 @@ test("incoming contact reminder glows and opens invitation details", async ({
     };
   });
   expect(style.animationName).toBe("none");
-  expect(style.textAnimationName).toContain(
-    "incoming-contact-text-bounce",
-  );
+  expect(style.textAnimationName).toBe("none");
+  expect(style.dotContent).not.toBe("none");
+  expect(style.dotColor).toContain("217");
+  expect(style.dotWidth).toBe("7px");
+  expect(style.dotHeight).toBe("7px");
+  expect(style.dotAnimation).toBe("none");
   expect(style.borderColor).toContain("159");
   expect(style.backdropFilter).toContain("blur");
   expect(style.background).toBe("none");
