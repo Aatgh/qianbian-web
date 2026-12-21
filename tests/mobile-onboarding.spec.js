@@ -776,7 +776,7 @@ test("incoming contact reminder glows and opens invitation details", async ({
   ).toHaveCount(0);
 });
 
-test("signed-out guest and logout return directly to mobile login", async ({
+test("guest can enter directly and logout stays in guest workspace", async ({
   page,
 }) => {
   await page.context().addInitScript(() => {
@@ -787,15 +787,31 @@ test("signed-out guest and logout return directly to mobile login", async ({
       JSON.stringify({ loggedIn: false }),
     );
   });
-  await page.goto(mobileUrl, { waitUntil: "domcontentloaded" });
+  const loginUrl = new URL(mobileUrl);
+  loginUrl.searchParams.set("auth", "1");
+  loginUrl.hash = "/login";
+  await page.goto(loginUrl.href, { waitUntil: "domcontentloaded" });
 
   const gate = page.locator("#mobile-login-gate");
   await expect(gate).toBeVisible();
   await expect(gate.getByRole("heading", { name: "登录" })).toBeVisible();
-  await expect(page.getByLabel("手机号")).toBeVisible();
-  await expect(page.getByLabel("验证码")).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
-  await expect(page.locator(".mobile-login-method-sheet")).toHaveCount(0);
+  await gate.getByRole("button", { name: "暂不登录，直接进入" }).click();
+
+  const loginPrompt = page.locator(
+    ".affinity-reminder-card.is-login-prompt",
+  );
+  await expect(gate).toBeHidden();
+  await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
+  await expect(loginPrompt).toBeVisible();
+  await expect(loginPrompt).toContainText("立即登录，解锁更多功能");
+
+  await loginPrompt.click();
+  const sheet = page.locator(".mobile-login-method-sheet");
+  await expect(sheet).toBeVisible();
+  await sheet.locator("[data-mobile-login-consent]").check();
+  await sheet.getByRole("button", { name: "手机号登录" }).click();
+  await expect(gate).toBeVisible();
 
   await page.getByLabel("手机号").fill("13800001234");
   await page.getByLabel("验证码").fill("123456");
@@ -807,7 +823,8 @@ test("signed-out guest and logout return directly to mobile login", async ({
   });
   await page.locator('[data-action="logout"]').click();
 
-  await expect(gate).toBeVisible();
-  await expect(page).toHaveURL(/[?&]auth=1(?:&|#)/);
-  await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
+  await expect(gate).toBeHidden();
+  await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
+  await expect(page).not.toHaveURL(/[?&]auth=1(?:&|#)/);
+  await expect(loginPrompt).toBeVisible();
 });
