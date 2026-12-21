@@ -801,12 +801,10 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
   await expect(gate.getByText("记住我", { exact: true })).toBeVisible();
   await expect(gate).not.toContainText("在这台设备保持登录");
-  await expect(page.locator(".mobile-auth-footer")).not.toContainText(
-    "你的内容只属于你",
+  await expect(page.locator(".mobile-auth-footer, .icp-footer")).toHaveCount(
+    0,
   );
-  await expect(page.locator(".mobile-auth-footer")).toContainText(
-    "湘ICP备2026043985号-3",
-  );
+  await expect(gate).not.toContainText("湘ICP备2026043985号-3");
   await expect(
     gate.getByLabel("账号 / 手机号 / 邮箱", { exact: true }),
   ).toBeVisible();
@@ -985,6 +983,10 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".app-shell")).not.toHaveAttribute("inert", "");
   await expect(loginPrompt).toBeVisible();
   await expect(loginPrompt).toContainText("立即登录，解锁更多功能");
+  await expect(page.locator(".icp-footer")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(
+    "湘ICP备2026043985号-3",
+  );
   await expect(loginPrompt.locator("svg")).toHaveCount(1);
   await expect(
     page.locator(".affinity-reminder-card.is-login-prompt"),
@@ -1111,6 +1113,24 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".history-screen")).toHaveCount(0);
 
   await page.evaluate(() => {
+    location.hash = "/settings";
+  });
+  await expect(page.locator(".settings-page")).toBeVisible();
+  await page
+    .getByRole("button", { name: /ICP备案信息/ })
+    .click();
+  const registrationPage = page.locator(".registration-page");
+  await expect(registrationPage).toBeVisible();
+  await expect(registrationPage).toContainText("湘ICP备2026043985号-3");
+  const beianLink = registrationPage.getByRole("link", {
+    name: /工信部备案查询/,
+  });
+  await expect(beianLink).toHaveAttribute(
+    "href",
+    "https://beian.miit.gov.cn/",
+  );
+
+  await page.evaluate(() => {
     location.hash = "/account";
   });
   await page.locator('[data-action="logout"]').click();
@@ -1184,4 +1204,18 @@ test("login route paints before the previous workspace on refresh", async ({
   await page.waitForLoadState("domcontentloaded");
   await expect(page.locator("#mobile-login-gate")).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveAttribute("inert", "");
+});
+
+test("official page keeps filing information out of public footer", async ({
+  page,
+}) => {
+  const officialUrl = new URL("official.html", mobileUrl);
+  await page.goto(officialUrl.href, { waitUntil: "domcontentloaded" });
+
+  const footer = page.locator(".site-footer");
+  await expect(footer).toBeVisible();
+  await expect(footer).not.toContainText("湘ICP备2026043985号-3");
+  await expect(
+    page.locator('a[href*="beian.miit.gov.cn"]'),
+  ).toHaveCount(0);
 });
