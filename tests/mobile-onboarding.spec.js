@@ -1153,6 +1153,35 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     location.hash = "/settings";
   });
   await expect(page.locator(".settings-page")).toBeVisible();
+  const settingsLayout = await page.evaluate(() => {
+    const row = document.querySelector(
+      ".settings-page .phone-row:has(.phone-segment)",
+    );
+    const segment = row.querySelector(".phone-segment");
+    const rowRect = row.getBoundingClientRect();
+    const segmentRect = segment.getBoundingClientRect();
+    const buttons = Array.from(segment.querySelectorAll("button")).map(
+      (button) => button.getBoundingClientRect().width,
+    );
+    const description = row
+      .querySelector(".phone-row-description")
+      .getBoundingClientRect();
+    const select = document.querySelector(
+      ".settings-page .phone-row-select",
+    );
+    return {
+      segmentInside:
+        segmentRect.left >= rowRect.left &&
+        segmentRect.right <= rowRect.right,
+      buttonWidthDelta: Math.max(...buttons) - Math.min(...buttons),
+      descriptionHeight: description.height,
+      selectRadius: getComputedStyle(select).borderRadius,
+    };
+  });
+  expect(settingsLayout.segmentInside).toBe(true);
+  expect(settingsLayout.buttonWidthDelta).toBeLessThanOrEqual(1);
+  expect(settingsLayout.descriptionHeight).toBeLessThanOrEqual(20);
+  expect(settingsLayout.selectRadius).toBe("999px");
   await page
     .getByRole("button", { name: "始终语音", exact: true })
     .click();
