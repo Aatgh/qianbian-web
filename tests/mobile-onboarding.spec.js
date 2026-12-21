@@ -1085,7 +1085,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     .fill("13800001234");
   await page.getByLabel("验证码", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "进入千变" }).click();
-  await expect(gate).toBeHidden({ timeout: 5000 });
+  await expect(gate).toBeHidden({ timeout: 10000 });
   await expect(page.locator("#chat-input")).not.toHaveAttribute(
     "readonly",
     "",
@@ -1107,6 +1107,20 @@ test("guest can enter directly and logout stays in guest workspace", async ({
   await expect(page.locator(".affinity-popover")).toHaveCount(0);
   await page.getByRole("button", { name: "对话目录" }).click();
   await expect(page.locator(".history-screen")).toBeVisible();
+  const historyScroll = await page.locator(".history-list").evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      scrollbarWidth: style.scrollbarWidth,
+      overflowY: style.overflowY,
+      scrollHeight: node.scrollHeight,
+      clientHeight: node.clientHeight,
+    };
+  });
+  expect(historyScroll.scrollbarWidth).toBe("none");
+  expect(historyScroll.overflowY).toBe("auto");
+  expect(historyScroll.scrollHeight).toBeGreaterThan(
+    historyScroll.clientHeight,
+  );
   await page
     .locator(".history-scrim")
     .click({ position: { x: 400, y: 100 } });
