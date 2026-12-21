@@ -840,6 +840,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     "background-color",
     "rgba(0, 0, 0, 0)",
   );
+  await expect(passwordVisibility).toHaveCSS("color", "rgb(133, 142, 137)");
   await expect(passwordVisibility).toHaveCSS("border-radius", "0px");
   await expect(
     passwordVisibility.locator('[data-lucide="eye"]'),
@@ -853,7 +854,7 @@ test("guest can enter directly and logout stays in guest workspace", async ({
     "background-color",
     "rgba(0, 0, 0, 0)",
   );
-  await expect(hidePasswordButton).toHaveCSS("color", "rgb(161, 31, 93)");
+  await expect(hidePasswordButton).toHaveCSS("color", "rgb(74, 85, 79)");
   await expect(
     hidePasswordButton.locator('[data-lucide="eye-off"]'),
   ).toHaveCount(1);
